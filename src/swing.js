@@ -21,7 +21,7 @@ export function read(P, S, yaw, side) {
   const x = d.dot(r), z = d.dot(f), az = Math.atan2(x, Math.max(z, -.3) + 1e-6), el = Math.asin(clamp(d.y, -1, 1));
   const high = smooth(.42, .95, el), low = smooth(-.3, -.75, el), front = S.wrong ? S.wrong[side > 0 ? 3 : 2] * (1 - high) * (1 - low) : (1 - high) * (1 - low) * (1 - (side > 0 ? smooth(.04, -.3, az) : smooth(.4, 1, -az)));
   // the face the place does not ask for (inside face on the left, outside face on the right): the shaft points out past the body, as in a body defence
-  const cross = S.wrong ? S.wrong[side > 0 ? 1 : 0] : (1 - high) * smooth(-1.15, -.8, el) * (side > 0 ? smooth(.04, -.3, az) : smooth(-.45, -.05, az));
+  const cross = S.wrong ? S.wrong[side > 0 ? 1 : 0] : (1 - high) * smooth(-1.15, -.8, el) * (side > 0 ? smooth(.04, -.3, az) : S.turned ? smooth(-.1, .4, az) : smooth(-.45, -.05, az)); // turned: the trunk has come round with the stroke, a shuttle ahead is in front of the outside face
   return { vin: S.vin || null, aid: S.aid ?? 1, aim: S.aim || 0, mid: Math.atan2(-P.x * r.x * .8, Math.abs(P.z) + 4), lane: S.wrong ? S.wrong[4] : az, d, R, f, r, az, el, high, low, front, side, cross, up: S.up || 0, z: Math.abs(P.z), y: P.y }; // S.up: off the ground in a jump, 0..1
 }
 /** Speed of the strings' middle that this place and this force give. From under, the arm lifts: full force at the net is a shuttle on the far base line. */
@@ -45,7 +45,7 @@ export function lay(c, h, p, idle = 0, want = null) {
   // the steepest the body will close the strings from here: as far down as the net lets a shuttle go (tape 1.55, a hand's breadth over it)
   const { f, r, d, az, high, low, front, side } = c, down = -Math.atan((c.y - 1.7) / Math.max(1, c.z)), zf = clamp(d.dot(f), -.4, 1), sg = side > 0 ? 1 : -1;
   // a place out in front sends across the body, one beside or behind sends out past the line on that side
-  const lat = d.dot(r) * c.R + .17, go = want ? 0 : MID * mix(.3, 1, c.aid) * clamp(c.mid, -.4, .4) + LAT * Math.tanh((lat - (side > 0 ? mix(.34, .28, high) : mix(.06, .26, high))) / .45) + .22 * Math.tanh(c.aim * r.x / .3), turn = want || !c.vin ? go : go + BACK * c.aid * clamp(facing_(go, c, p) - go, -.3, .3); // the court is 5.2 m wide: a quarter of a radian each way is its corners
+  const lat = Math.max(d.dot(r) * c.R + .17, high > .99 ? -.28 : -9) /* over the other shoulder it is the reach that is long, not the shot that is wide */, go = want ? 0 : MID * mix(.3, 1, c.aid) * clamp(c.mid, -.4, .4) + LAT * Math.tanh((lat - (side > 0 ? mix(.34, .28, high) : mix(.06, .26, high))) / .45) + .22 * Math.tanh(c.aim * r.x / .3), turn = want || !c.vin ? go : go + BACK * c.aid * clamp(facing_(go, c, p) - go, -.3, .3); // the court is 5.2 m wide: a quarter of a radian each way is its corners
   // low places open the strings, high ones in front close them, high ones over the head open them again
   const side0 = mix(.06, .95, smooth(1.7, .3, h)) + (1 - p) * .2 * smooth(1.9, 1.2, h), over = mix(.62 - .8 * p * smooth(5.2, 2.8, c.z), clamp(down + .1 + (1 - p) * .1, -.4, .1), smooth(.12 - .5 * c.up, .72 - .2 * c.up, zf)) + (1 - p) * .1;
   const net = mix(mix(1.14, mix(.92, .5, smooth(.5, 1.45, h)), Math.sqrt(p)), clamp(down + .04 + (1 - p) * .08, -.3, .3), smooth(1.45, 1.7, h));
@@ -58,6 +58,9 @@ export function lay(c, h, p, idle = 0, want = null) {
     a = mix(a, mix(-.85, .8, smooth(.55, 1.45, h)), c.cross); const z = K.dot(f) * (1 - c.cross); K.copy(o).multiplyScalar(Math.cos(a)).addScaledVector(UP, Math.sin(a)).addScaledVector(f, z);
   }
   K.addScaledVector(N, -K.dot(N)).normalize();
+  { // down in a lunge the shoulder is low too: the shaft lies flatter in the strings' plane, so that the hand is not over it (the joint is about .1 m under the place d counts from)
+    const most = (1 - idle) * (1 - high), y = Math.min(0, (d.y * c.R + .2) / SWEET), H = V().crossVectors(UP, N), l = H.length(); if (most > 0 && K.y < y && l > .2) { H.multiplyScalar(1 / l); const E = V().crossVectors(N, H), b = clamp(mix(K.y, y, most) / E.y, -1, 1), s = Math.abs(K.dot(H)) > .02 ? Math.sign(K.dot(H)) : Math.sign(H.dot(r) * sg) || 1; K.copy(E).multiplyScalar(b).addScaledVector(H, s * Math.sqrt(1 - b * b)); }
+  }
   if (idle > 0) { const k = idle * (1 - low) * (1 - .8 * high), Ki = UP.clone().multiplyScalar(.5).addScaledVector(f, .3).addScaledVector(d, .1).addScaledVector(r, side > 0 ? -.62 : -.7).normalize(); K.lerp(Ki, k).normalize(); N.lerp(f, k); N.addScaledVector(K, -N.dot(K)).normalize(); }
   return { N, K };
 }
@@ -70,7 +73,7 @@ export function stroke(P, S, yaw, side, p, roll = 0, want = null, idle = 0) {
   const axis = K.clone().cross(N).normalize(), G = P.clone().addScaledVector(K, -SWEET);
   const pivot = S.clone(); if (side > 0) pivot.addScaledVector(r, .1 * (1 - high) * (1 - front)).addScaledVector(f, -.04 * (1 - high)); else pivot.addScaledVector(f, .2 * (1 - high)).addScaledVector(r, -.06);
   const arm = G.clone().sub(pivot), kap = mix(.5, .42, front) * smooth(-.22, .04, arm.dot(K)); // where the arm's circle would carry the hand back against the hit, forearm and wrist do it alone
-  const sp = speed(c, p), top = sp.top, v = want?.v ?? sp.v, tip = (a) => { const q = along({ ...c, P, axis, arm, kap, N, K, G, pivot, S, arc: 1.5, p, side }, a); return q.g.addScaledVector(V(0, SWEET, 0).applyQuaternion(q.q), 1); }, e = want ? .02 : .1, gain = Math.max(.12, v / 72, tip(e).sub(tip(-e)).dot(N) / (2 * e)), w = v / gain;
+  const sp = speed(c, p), top = sp.top, v = want?.v ?? sp.v, tip = (a) => { const q = along({ ...c, P, axis, arm, kap, N, K, G, pivot, S, arc: 1.5, p, side }, a); return q.g.addScaledVector(V(0, SWEET, 0).applyQuaternion(q.q), 1); }, e = want ? .02 : .1, gain = Math.max(.2, v / 56, tip(e).sub(tip(-e)).dot(N) / (2 * e)), w = v / gain;
   const big = side > 0 ? mix(mix(2.15, 2.1, low), 2.85, high) : mix(mix(1.75, 1.8, low), 2.1, high);
   const q = want ? clamp((v - 5) / (top - 5), 0, 1) : p, arc = mix(.62, mix(big, mix(1, .6, smooth(1.45, 1.7, P.y)), front), Math.pow(q, .85)) * mix(1, .6, c.cross), follow = mix(.45, side > 0 ? mix(1.6, 2.75, high) : 1.25, Math.sqrt(q)) * mix(1, .7, front);
   const n = 2.5, time = clamp(n * arc / w, .135, .27);
@@ -92,6 +95,8 @@ export function along(st, a, out = {}) {
   if (side > 0 && high < 1) { const e = g.clone().sub(st.S), w = smooth(.15, .9, -a) * (1 - high) * smooth(-.05, .35, st.P.clone().sub(st.S).dot(r)), dx = .12 - e.dot(r), dy = clamp((st.P.y - st.S.y) * .75, -.34, -.1) - e.y; if (dx > 0) g.addScaledVector(r, dx * w); if (dy < 0) g.addScaledVector(UP, dy * w); }
   // and for a shuttle on the other side the outside face waits at that hip, the elbow toward the shuttle
   if (side < 0 && high < 1) { const e = g.clone().sub(st.S), t = st.P.clone().sub(st.S).dot(r), w = smooth(.15, .9, -a) * (1 - high) * smooth(-.05, -.5, t), dx = -.27 - e.dot(r), y1 = mix(-.12, -.3, low), dy = y1 - e.y; if (dx < 0) g.addScaledVector(r, dx * w); g.addScaledVector(UP, dy * w * .8); const dz = .27 - g.clone().sub(st.S).dot(f); if (dz > 0) g.addScaledVector(f, dz * w); }
+  // into and through a hit beside or in front of the body the arm stays long for a while: the hand does not fall back to the chest with the strings still on their way
+  if (high < 1 && (a < 0 || side > 0)) { const C = st.S.clone(); if (st.lag) C.add(st.lag); const e = g.clone().sub(C), l = e.length(), min = st.G.distanceTo(C) * (a > 0 ? mix(1, .88, smooth(.3, 1.7, a)) : side > 0 ? mix(1, .55, smooth(.2, 1.9, -a)) : mix(1, .5, smooth(.1, 1.3, -a))); if (l < min) g.addScaledVector(e, (min / l - 1) * (1 - high) * smooth(0, .14, Math.abs(a))); }
   // drawn back or gone through, the hand never leaves the arm's length
   if (high < 1) { const e = g.clone().sub(st.S), l = e.length(), max = Math.max(.5, st.G.distanceTo(st.S)); if (l > max) g.addScaledVector(e, (max / l - 1) * (1 - high) * smooth(.04, .25, Math.abs(a))); }
   const K = st.K.clone().applyAxisAngle(axis, a), N = st.N.clone().applyAxisAngle(axis, a);

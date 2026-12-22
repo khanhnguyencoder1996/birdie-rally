@@ -12,13 +12,15 @@ import * as Court from './court.js';
 import * as Hall from './hall.js';
 import { PRESET, Feet, radar } from './assist.js';
 import * as A from './audio.js';
+import { Manner } from './between.js';
+import { Gaze } from './live.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search);
-const GAZE = .08; // share of the view's turn that the body takes while a shuttle is coming
+const NONE = new Set(), GAZE = .08; // share of the view's turn that the body takes while a shuttle is coming
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), ease = (x, g, k, dt) => x + (g - x) * (1 - Math.exp(-k * dt));
 const canvas = $('view'), scene = new T.Scene(), cam = new T.PerspectiveCamera(74, 1, .045, 90); cam.rotation.order = 'YXZ';
 /** Where a sound is for the player's ears: how far, and how much to one side of the way they look. */
 const heard = (X, d = 0) => { const dx = X.x - cam.position.x, dz = X.z - cam.position.z, dy = (X.y ?? 0) - cam.position.y, D = Math.hypot(dx, dy, dz) || 1, y = cam.rotation.y; return { dist: d || Math.max(.6, D), pan: (dx * Math.cos(y) - dz * Math.sin(y)) / D * .75 }; };
-const files = window.FILES || ((n) => fetch('../assets/' + n).then((r) => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }));
+const files = window.FILES || ((n) => fetch((Q.has('db') && n.startsWith('motion') ? Q.get('db') + '/' : '../assets/') + n).then((r) => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }));
 const json = async (n) => JSON.parse(new TextDecoder().decode(await files(n))), glb = async (n) => new GLTFLoader().parseAsync(await files(n), '');
 const say = (t) => { $('load').textContent = t; };
 say('Đang mở sân…');
@@ -33,7 +35,7 @@ function headSize(k) {
   if (!mine.rest.length) me.club.traverse((o) => { if (o.isMesh) { const g = o.geometry.clone(), a = g.attributes.position, p = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { p[i * 3] = a.getX(i); p[i * 3 + 1] = a.getY(i); p[i * 3 + 2] = a.getZ(i); } /* packed files hold whole numbers, several fields in one array: plain metres from here on */ g.setAttribute('position', new T.BufferAttribute(p.slice(), 3)); o.geometry = g; mine.rest.push({ o, p }); } });
   me.club.updateWorldMatrix(true, true); const inv = me.club.matrixWorld.clone().invert(), v = V();
   for (const { o, p } of mine.rest) { const mat = inv.clone().multiply(o.matrixWorld), back = mat.clone().invert(), a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(mat); const w = mix(1, k, smooth(.3, .338, v.y)), foot = .335, y = v.y; v.x *= w; v.z *= w; v.y = y >= foot ? .47 + (y - .47) * k : y > .11 ? .11 + (y - .11) * (.47 - (.47 - foot) * k - .11) / (foot - .11) : y; v.applyMatrix4(back); a.setXYZ(i, v.x, v.y, v.z); } a.needsUpdate = true; o.geometry.computeBoundingSphere(); }
-  mine.k = k; mine.r = new Racket(me.club, k); if (typeof game !== 'undefined' && game) game.rackets[0] = mine.r;
+  mine.k = k; me.life.head = k; mine.r = new Racket(me.club, k); if (typeof game !== 'undefined' && game) game.rackets[0] = mine.r;
 }
 const user = new Player(me, db, .8, 2.6, Math.PI), other = new Player(foe, db, -.9, -3.4, 0);
 // own head out of the eye view; the shadow and the mirror keep the whole body
@@ -44,30 +46,38 @@ heads.forEach((h) => { h.userData.seen = h.material; h.userData.ghost = new T.Me
 let firstEye = false; const face = (on) => heads.forEach((h) => { h.material = on ? h.userData.seen : h.userData.ghost; }); hall.mirrorHook?.((on) => face(on || !firstEye));
 // shuttle
 const shuttle = gS.scene; scene.add(shuttle); shuttle.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); hall.shuttle(shuttle);
-const opt = { fov: 76, sens: 1, follow: 1, assist: 'much', ...PRESET.much, map: true, shake: .7, guide: true, feed: 'high', slow: false, stretch: true, res: 'auto', level: 'easy', target: 11, sound: .8, mute: false, lens: -.02 }; try { const old = JSON.parse(localStorage.getItem('san05') || '{}'), now = JSON.parse(localStorage.getItem('san05b') || 'null'); if (now) { Object.assign(opt, now); if (now.fov === 82) opt.fov = 76; } else for (const k of ['sens', 'sound', 'res', 'level', 'target']) if (k in old) opt[k] = old[k]; } catch {}
+const opt = { view: 'back', dist: 4.2, fov: 76, sens: 1, follow: 1, assist: 'much', ...PRESET.much, map: true, shake: .7, guide: true, feed: 'high', slow: false, stretch: true, res: 'auto', level: 'easy', target: 11, sets: 1, sound: .8, steps: .5, mute: false, lens: -.02 }; try { const old = JSON.parse(localStorage.getItem('san05') || '{}'), now = JSON.parse(localStorage.getItem('san05b') || 'null'); if (now) { Object.assign(opt, now); if (now.fov === 82) opt.fov = 76; } else for (const k of ['sens', 'sound', 'res', 'level', 'target']) if (k in old) opt[k] = old[k]; } catch {}
 if (PRESET[Q.get('assist')]) Object.assign(opt, PRESET[Q.get('assist')], { assist: Q.get('assist') });
 if (Q.get('level')) opt.level = Q.get('level');
 const save = () => { try { localStorage.setItem('san05b', JSON.stringify(opt)); } catch {} };
-const S = { yaw: Math.PI, pitch: -.1, cx: 0, cy: 0, keys: new Set(), view: 0, paused: true, kick: 0, roll: 0, bob: V(), eye: null, playing: false, auto: Q.has('auto'), slowmo: 1, orbit: 0, hand: 0, share: .42 };
+const S = { yaw: Math.PI, pitch: -.1, cx: 0, cy: 0, keys: new Set(), view: 0, paused: true, kick: 0, roll: 0, bob: V(), eye: null, playing: false, cam: null, auto: Q.has('auto'), slowmo: 1, orbit: 0, hand: 0, share: .42 };
+const VIEWS = { back: 4, high: 5, eyes: 0 }, behind = () => S.view >= 4, playing = () => S.view === 0 || S.view >= 4; S.view = VIEWS[Q.get('view') || opt.view] ?? 4;
 const events = {
-  serve(i) { hud(); if (game.drill) { bot.serveAt = game.t + .8; return; } if (i === 1) bot.serveAt = game.t + 1.25 + Math.random() * 1.1; msg(i === 0 ? 'Bạn giao cầu · giữ rồi thả chuột' : 'Đối thủ giao cầu', 1.6); },
-  hit(i, h, tr) { const sp = h.out.length(), kind = h.kind; A.play(kind, { power: clamp(sp / 58, .02, 1), ...heard(h.pos, i ? 0 : .8), clean: kind === 'string' ? clamp(1 - Math.hypot(h.at.x, h.at.y - .47) * 5, .35, 1) : 1 }); last = { i, h, tr, t: game.t }; if (i === 0) { S.kick = clamp(h.approach / 26, .1, 1) * opt.shake; meter(h, tr); } if (!(game.drill && i === 0)) (i === 0 ? bot : pilot)?.read(tr, game.t); hall.hit?.(h); },
+  serve(i) { hud(); if (game.drill) { bot.serveAt = game.t + .8; return; } if (i === 1) bot.serveAt = game.t + (S.hurry ? .9 : 1.25) + Math.random() * (S.hurry ? .5 : 1.1); S.hurry = false; const B = game.score[0] + game.score[1] > 0 && game.brink; msg((B ? (B[1] ? 'Điểm kết thúc trận · ' : 'Điểm kết thúc ván · ') : '') + (!B && game.past.length && !(game.score[0] + game.score[1]) ? 'Ván ' + (game.past.length + 1) + ' · ' : '') + (i === 0 ? 'Bạn giao cầu' : 'Minh giao cầu'), B ? 2.2 : 1.6); },
+  hit(i, h, tr) { const sp = h.out.length(), kind = h.kind; (i ? foe : me).life.struck(clamp(sp / 60, .1, 1)); A.play(kind, { power: clamp(sp / 58, .02, 1), ...heard(h.pos, i ? 0 : .8), clean: kind === 'string' ? clamp(1 - Math.hypot(h.at.x, h.at.y - .47) * 5, .35, 1) : 1 }); last = { i, h, tr, t: game.t }; tally.hit[i]++; if (kind === 'string') { if (Math.hypot(h.at.x, h.at.y - .47) < .04) tally.mid[i]++; tally.fast[i] = Math.max(tally.fast[i], sp * 3.6); } if (i === 0 && !pilot && (opt.taught || 0) < 4 && kind === 'string') { opt.taught = (opt.taught || 0) + 1; save(); if (opt.taught === 4) msg('Chạy bằng W A S D để đón cầu xa hơn', 2.5); } if (i === 0) { S.kick = clamp(h.approach / 26, .1, 1) * opt.shake; meter(h, tr); } if (!(game.drill && i === 0)) (i === 0 ? bot : pilot)?.read(tr, game.t); hall.hit?.(h); },
   drill(r, p) { const D = game.drill; D.n++; if (r !== 'miss') D.hit++; if (r === 'in') D.in++; bot.rest(); hud(); msg({ in: 'Trong sân', out: 'Ra ngoài', net: 'Mắc lưới', miss: 'Hụt' }[r], .9); A.play(r === 'in' ? 'point' : 'lost'); if (r === 'in' || r === 'out') spotAt(p, r === 'in'); },
   net(p) { A.play('net', heard(p)); }, floor(p) { A.play('floor', heard(p)); hall.mark?.(p); },
-  point(w, why, n) { bot.rest(); pilot?.rest(); hud(); A.play(w === 0 ? 'point' : 'lost'); const t = { in: w === 0 ? 'Trong sân!' : 'Cầu vào sân của bạn', out: w === 0 ? 'Cầu ngoài sân' : 'Bạn đánh ra ngoài', net: w === 0 ? 'Đối thủ mắc lưới' : 'Mắc lưới', 'miss-serve': 'Giao hụt' }[why]; msg(game.over ? (w === 0 ? 'Bạn thắng trận' : 'Đối thủ thắng trận') + ' · nhấn N để chơi trận mới' : t, game.over ? 60 : 2); },
+  ready() { return game.t - game.deadAt > 1.1 && (stand[0] && stand[1] || game.t - game.deadAt > 6.5); },
+  point(w, why, n) { if (S.held) { S.held = false; S.wish = S.btn; if (user.state === 'wind') user.cancel(); } tally.n++; tally.all += n; tally.long = Math.max(tally.long, n); if (why === 'in') tally.won[w]++; else tally.gave[1 - w]++; stand[0] = stand[1] = false; manner[0].point(w === 0, n, game.over); manner[1].point(w === 1, n, game.over); bot.rest(); pilot?.rest(); hud(); A.play(w === 0 ? 'point' : 'lost'); const t = { in: w === 0 ? 'Điểm cho bạn!' : 'Cầu rơi trong sân bạn', out: n === 1 ? (w === 0 ? 'Minh giao ra ngoài ô' : 'Bạn giao ra ngoài ô') : w === 0 ? 'Minh đánh ra ngoài' : 'Bạn đánh ra ngoài', net: w === 0 ? 'Minh đánh mắc lưới' : 'Bạn đánh mắc lưới', 'miss-serve': w === 0 ? 'Minh giao hụt' : 'Bạn giao hụt' }[why]; msg(game.break ? (w === 0 ? 'Bạn thắng ván ' : 'Minh thắng ván ') + game.past.length : t, game.break ? 3 : 2); if (game.over) S.endAt = game.t + 2.6; },
 };
 let last = null;
-const bot = new Bot(other, user, -1, opt.level); let pilot = S.auto ? new Bot(user, other, 1, Q.get('auto') || 'hard') : null;
-const game = new Match({ players: [user, other], racket, events, target: opt.target });
+const bot = new Bot(other, user, -1, opt.level); other.long = true; let pilot = S.auto ? new Bot(user, other, 1, Q.get('auto') || 'hard') : null;  user.long = S.auto;
+const game = new Match({ players: [user, other], racket, events, target: opt.target }); game.need = opt.sets;
+/** What the match was like, for the card at its end. */
+let tally; const fresh = () => { tally = { long: 0, all: 0, n: 0, hit: [0, 0], mid: [0, 0], fast: [0, 0], won: [0, 0], gave: [0, 0] }; }; fresh();
 game.reset(Q.has('foe') ? 1 : 0);
+const manner = [new Manner(user, db), new Manner(other, db)], stand = [false, false];
 const feet = new Feet(user, other); headSize(opt.head);
+const gaze = [new Gaze(user, other, 0), new Gaze(other, user, 1)];
 
 // ---- the viewer's hands
+/** A service is given and taken inside the service court: outside it the player first walks back. */
+const astray = () => { if (game.drill || game.state !== 'serve' || game.bird.mode !== 'hand') return false; const x = user.pos.x * game.court(), z = user.pos.z; return x < -.1 || x > SIDE + .1 || z < 1.8 || z > HALF + .1; };
 /** face: 1 the inside of the racket (left button), -1 the outside (right button), 0 by the place. The other button while one is held changes the face and keeps the power. */
-function press(face = 0) { if (S.auto || S.paused) return false; const on = S.held && user.state === 'wind'; if (!on && !user.press()) return false; S.held = true; S.face = face; if (face) user.turn(face); return true; }
+function press(face = 0) { if (S.auto || S.paused || S.ended || game.state === 'point' && !game.drill || astray() || user.state === 'swing' && user.t < user.meet + .06) return false; /* a second click does not pull the racket out of a stroke that is on its way */ const on = S.held && user.state === 'wind'; if (!on && !user.press()) return false; S.held = true; S.face = face; if (face) user.turn(face); return true; }
 function letGo() {
   if (!S.held) return; S.held = false; if (user.state !== 'wind') return; const f = clamp(user.hold / FULL, 0, 1);
-  if (game.state === 'serve' && game.server === 0 && game.bird.mode === 'hand') { doServe(user, 0, f, S.cx * 1.5); return; }
+  if (game.state === 'serve' && game.server === 0 && game.bird.mode === 'hand') { doServe(user, 0, S.face < 0 ? f : Math.max(f, .3) /* a mere tap still gets over the net */, S.cx * 1.5); return; }
   // light help: the body times and places the last hand's breadth, no more
   let meet = 0; const I = user.input, st = user.strokeAt(f), b = game.bird; I.meetAt = I.lead = I.vin = S.lead = null; I.aim = 0;
   if (b.mode === 'fly' && game.last !== 0) {
@@ -87,7 +97,7 @@ function letGo() {
     } else if (best && best.off < .7 + .5 * smooth(.75, 1, h) && best.far < .3) {
       meet = best.t; S.lead = { X: best.X, vin: best.vin, e: best.e, h }; settle(); S.nudgeEnd = game.t + meet + .12; S.why = best; }
   }
-  user.release(null, meet, f); A.play('swing', { power: f, pan: S.cx * .5, dist: .8 });
+  user.release(null, meet, f);
 }
 /** The place on the shuttle's way is settled as the button is let go. Until the strings are there a hand that comes nearer to it, or to the
  *  shuttle itself, still brings the racket nearer; one that moves on does not pull it out of the stroke. */
@@ -99,30 +109,46 @@ function settle(again = false) {
   }
   I.lead = L.X.clone().add(L.e.clone().setLength(Math.max(0, L.e.length() - .15 * L.h - .6 * smooth(.75, 1, L.h))));
 }
-function doServe(p, i, force, bias, pick = null) { const side = i === 0 ? 1 : -1, h = game.hand(i); p.input.ray = null; const from = { x: h.x, y: h.y - .05, z: h.z }, d = game.drill && i ? feed(opt.feed, from) : service(from, side, game.court(i), force, bias, pick); p.input.target = h.clone().setY(h.y - .05); p.release(d, .2, clamp(d.v / 14, .1, .8)); game.launchServe(i, d, p.meet); (i === 0 ? pilot : bot)?.rest?.(); A.play('swing', { power: force * .6, ...heard(i ? other.pos : user.pos, i ? 0 : .8) }); }
+function doServe(p, i, force, bias, pick = null) { const side = i === 0 ? 1 : -1, h = game.met(i); p.input.ray = null; const from = { x: h.x, y: h.y, z: h.z }, d = game.drill && i ? feed(opt.feed, from) : service(from, side, game.court(i), force, bias, pick); if (p.serveAs === 'fs' && !(game.drill && i)) d.v *= .92; /* the long underarm swing brings the strings a little faster than asked */ p.input.target = h; p.release(d, p.serveAs === 'fs' ? .4 : .3, clamp(d.v / 14, .1, .8)); game.launchServe(i, d, p.meet); (i === 0 ? pilot : bot)?.rest?.(); }
 function mouse(dx, dy) {
-  if (S.view) { S.orbit -= dx * .004; return; } const k = .00165 * opt.sens, half = Math.tan(opt.fov * Math.PI / 360), a = cam.aspect; // the pointer runs over the picture and takes the view along
+  if (!playing()) { S.orbit -= dx * .004; return; } const k = .00165 * opt.sens, half = Math.tan((behind() ? 58 : opt.fov) * Math.PI / 360), a = cam.aspect;
+  if (behind()) { S.cx = clamp(S.cx + dx * k * .95 / (half * a), -.96, .96); S.cy = clamp(S.cy - dy * k * .95 / half, -.94, .94); S.hand = Math.min(4, (S.hand || 0) + Math.hypot(dx, dy) * k * 4); return; } // from behind the mouse moves the pointer alone: neither the view nor the way the keys go // the pointer runs over the picture and takes the view along
   S.cx += dx * k * 1.05 / (half * a); S.cy -= dy * k * 1.05 / half; const share = S.share = .42 * (1 - .8 * F.lock); S.hand = Math.min(4, (S.hand || 0) + Math.hypot(dx, dy) * k * 4); S.yaw -= dx * k * share; S.pitch -= dy * k * share;
   const mx = .72, my = .74; if (Math.abs(S.cx) > mx) { S.yaw -= (S.cx - Math.sign(S.cx) * mx) * half * a; S.cx = Math.sign(S.cx) * mx; } if (Math.abs(S.cy) > my) { S.pitch += (S.cy - Math.sign(S.cy) * my) * half; S.cy = Math.sign(S.cy) * my; } S.pitch = clamp(S.pitch, -1.15, 1.2);
 }
-addEventListener('mousemove', (e) => { if (!S.playing || S.paused) return; S.edge = document.pointerLockElement === canvas ? null : [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; mouse(e.movementX, e.movementY); });
+addEventListener('mousemove', (e) => { if (!S.playing || S.paused) return; S.edge = document.pointerLockElement === canvas ? null : [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; S.edgeAt = performance.now(); mouse(e.movementX, e.movementY); });
 /** Where the browser will not hold the pointer, a pointer at the window's edge goes on turning the view. */
-function edge(dt) { if (!S.edge || S.view) return; const g = (v) => Math.sign(v) * smooth(.86, 1, Math.abs(v)); S.yaw -= g(S.edge[0]) * 2.6 * dt; S.pitch = clamp(S.pitch - g(S.edge[1]) * 1.8 * dt, -1.15, 1.2); }
-canvas.addEventListener('mousedown', (e) => { if (e.button !== 0 && e.button !== 2 || S.paused) return; if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {}); if (press(e.button ? -1 : 1)) S.btn = e.button; }); addEventListener('mouseup', (e) => { if (e.button === S.btn) letGo(); });
+function edge(dt) { if (!S.edge || S.auto) return; if (behind()) { if (performance.now() - S.edgeAt > 700) return; const g = (v) => Math.sign(v) * smooth(.94, 1, Math.abs(v)); S.cx = clamp(S.cx + g(S.edge[0]) * 1.8 * dt, -.96, .96); S.cy = clamp(S.cy - g(S.edge[1]) * 1.8 * dt, -.94, .94); return; } if (S.view !== 0) return; const g = (v) => Math.sign(v) * smooth(.86, 1, Math.abs(v)); S.yaw -= g(S.edge[0]) * 2.6 * dt; S.pitch = clamp(S.pitch - g(S.edge[1]) * 1.8 * dt, -1.15, 1.2); }
+canvas.addEventListener('mousedown', (e) => { if (e.button !== 0 && e.button !== 2 || S.paused || S.ended) return; if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {}); S.wish = null; if (press(e.button ? -1 : 1)) S.btn = e.button; else { S.wish = e.button; if (game.state === 'point' && game.t - game.deadAt > .5) S.hurry = true; /* a click between the rallies: both walk back at once */ } /* too early: it begins as soon as it may, if the button is still down */ }); addEventListener('mouseup', (e) => { if (e.button === S.wish) S.wish = null; if (e.button === S.btn) letGo(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); S.roll = clamp(S.roll - Math.sign(e.deltaY) * .06, -.6, .6); hud(); }, { passive: false }); addEventListener('contextmenu', (e) => { if (!S.paused) e.preventDefault(); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.playing && !S.paused) pause(true); });
-addEventListener('keydown', (e) => { if (e.repeat) return; S.keys.add(e.code); if (e.code === 'KeyM') mute(); if (e.code === 'Escape' && !document.pointerLockElement) pause(!S.paused); if (S.paused) return; if (e.code === 'KeyV') { S.view = (S.view + 1) % 4; S.orbit = 0; } if (e.code === 'KeyN') drill(!!game.drill); if (e.code === 'KeyR') { S.roll = 0; S.yaw = Math.PI; S.pitch = -.08; S.cx = S.cy = 0; hud(); } if (e.code === 'Space') { e.preventDefault(); user.input.jump = true; } });
+addEventListener('keydown', (e) => { if (e.repeat) return; S.keys.add(e.code); if (e.code === 'KeyM' && e.target.tagName !== 'SELECT') mute(); if (S.ended) return; if (e.code === 'Escape' && !document.pointerLockElement) pause(!S.paused); if (S.paused) return; if (e.code === 'KeyV') look({ back: 'high', high: 'eyes', eyes: 'back' }[opt.view] || 'back'); if (e.code === 'KeyN') { const now = performance.now(); if (game.drill || !tally.n || now - (S.askN || -1e9) < 2500) { S.askN = 0; drill(!!game.drill); } else { S.askN = now; msg('Bấm N lần nữa để bỏ trận này', 2.4); } } if (e.code === 'KeyR') { S.roll = 0; S.yaw = Math.PI; S.pitch = -.08; S.cx = S.cy = 0; hud(); } if (e.code === 'Space') { e.preventDefault(); user.input.jump = true; } });
 addEventListener('keyup', (e) => S.keys.delete(e.code)); addEventListener('blur', () => { S.keys.clear(); if (S.playing) pause(true); });
+/** The view one plays from: behind the player, higher behind the court, or through the eyes. */
+function look(v) { opt.view = VIEWS[v] === undefined ? 'back' : v; S.view = VIEWS[opt.view]; S.orbit = 0; S.cam = null; S.yaw = Math.PI; S.pitch = -.08; $('o-view').value = opt.view; save(); }
 const loud = () => opt.mute ? 0 : opt.sound;
 /** Sound off or on, from the menu or with M. */
 function mute(on = !opt.mute) { opt.mute = on; $('o-mute').checked = on; A.volume(loud()); save(); if (!S.paused) msg(on ? 'Đã tắt tiếng' : 'Đã bật tiếng', 1); }
-function pause(on) { S.paused = on; $('menu').hidden = !on; document.body.classList.toggle('live', !on); if (on) document.exitPointerLock?.(); else { S.playing = true; A.start(); A.volume(loud()); canvas.requestPointerLock?.()?.catch?.(() => {}); } }
+/** The card at the end of the match: the two players go on behind it. */
+function finish(on) {
+  S.tour = 0; S.cam = null;
+  $('end').hidden = !on; document.body.classList.toggle('live', !on); S.ended = on; if (!on) return; S.cardAt = performance.now(); document.exitPointerLock?.(); const T = tally, w = game.sets[0] > game.sets[1], pc = (i) => T.hit[i] ? Math.round(T.mid[i] / T.hit[i] * 100) + ' %' : '0 %';
+  $('who').textContent = w ? 'Bạn thắng trận' : 'Minh thắng trận'; $('sets').textContent = game.past.map((s) => s.join(' : ')).join(', ');
+  $('stats').innerHTML = [['', 'Bạn', 'Minh'], ['Điểm ăn trực tiếp', ...T.won], ['Lỗi tự đánh hỏng', ...T.gave], ['Cú nhanh nhất', ...T.fast.map((v) => Math.round(v) + ' km/h')], ['Trúng giữa mặt vợt', pc(0), pc(1)], ['Loạt cầu dài nhất', T.long + ' cú', '']].map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join(''); const step = { easy: 'normal', normal: 'hard' }[opt.level], up = w && step; if (w) { (opt.won ||= {})[opt.level] = (opt.won[opt.level] || 0) + 1; save(); ranks(); }
+  $('next').hidden = $('next-t').hidden = !up; $('again').classList.toggle('b', !!up); if (up) { $('next-t').textContent = 'Minh sẽ chơi nghiêm túc hơn ở mức ' + LV[step] + '.'; $('next').textContent = 'Lên mức ' + LV[step]; } $(up ? 'next' : 'again').focus();
+}
+/** The three levels, each with a mark once it has been beaten. */
+const LV = { easy: 'Mới chơi', normal: 'Phong trào', hard: 'Thi đấu' }; function ranks() { for (const o of $('o-level').options) o.textContent = LV[o.value] + (opt.won?.[o.value] ? ' · đã thắng ' + opt.won[o.value] : ''); } ranks();
+$('end').addEventListener('click', (e) => { if (performance.now() - S.cardAt < 700) e.stopPropagation(); }, true); /* a click or a Space still meant for the rally */
+$('next').onclick = () => { opt.level = { easy: 'normal', normal: 'hard' }[opt.level] || 'hard'; $('o-level').value = opt.level; bot.lv = LEVELS[opt.level]; save(); finish(false); drill(false); pause(false); };
+$('again').onclick = () => { finish(false); drill(false); pause(false); }; $('e-drill').onclick = () => { finish(false); drill(true); pause(false); }; $('e-menu').onclick = () => { finish(false); drill(false); pause(true); $('go').textContent = 'Vào sân'; $('new').hidden = true; };
+function pause(on) { if (on && S.ended) return; if (on) { S.keys.clear(); S.wish = null; if (S.held) { S.held = false; if (user.state === 'wind') user.cancel(); } } else if (S.playing && S.paused && game.flying) S.wait = 1.2; /* back into a rally: a moment to find the shuttle again */ S.paused = on; $('menu').hidden = !on; document.body.classList.toggle('live', !on); if (on) document.exitPointerLock?.(); else { S.playing = true; $('new').hidden = false; $('go').textContent = 'Chơi tiếp'; A.start(); A.volume(loud()); canvas.requestPointerLock?.()?.catch?.(() => {}); } }
 $('go').onclick = () => pause(false);
 // practice: the other player only feeds, nothing is scored, the learner's shots leave their marks on the floor
 const marks = []; function spotAt(p, good) { let m = marks.length < 14 ? null : marks.shift(); if (!m) { m = new T.Mesh(new T.RingGeometry(.07, .11, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.renderOrder = 3; scene.add(m); } m.material.color.set(good ? 0xe9ff70 : 0xff7a45); m.position.set(p.x, .012, p.z); m.visible = true; marks.push(m); marks.forEach((q, i) => { q.material.opacity = .25 + .65 * (i + 1) / marks.length; }); }
-function drill(on) { game.drill = on ? { n: 0, hit: 0, in: 0, wait: FEEDS[opt.feed]?.wait } : null; marks.forEach((m) => { m.visible = false; }); if (user.state === 'wind') user.cancel(); S.held = false; bot.rest(); game.reset(on ? 1 : 0); place(); hud(); $('go').textContent = 'Chơi tiếp'; }
+function drill(on) { game.drill = on ? { n: 0, hit: 0, in: 0, wait: FEEDS[opt.feed]?.wait } : null; marks.forEach((m) => { m.visible = false; }); if (user.state === 'wind') user.cancel(); S.held = false; S.endAt = 0; if (S.ended) finish(false); fresh(); bot.rest(); game.reset(on ? 1 : 0); place(); hud(); $('go').textContent = 'Chơi tiếp'; }
 $('drillgo').onclick = () => { drill(true); pause(false); }; $('o-feed').value = opt.feed; $('o-feed').onchange = (e) => { opt.feed = e.target.value; save(); if (game.drill) game.drill.wait = FEEDS[opt.feed]?.wait; };
-function place() { user.walk.pos.copy(game.spot(0)); other.walk.pos.copy(game.spot(1)); for (const p of [user, other]) Object.assign(p.walk.sim, { x: p.pos.x, z: p.pos.z, vx: 0, vz: 0, ax: 0, az: 0 }); }
+function place() { user.walk.pos.copy(game.spot(0)); other.walk.pos.copy(game.spot(1)); for (const p of [user, other]) if (p.walk.action) { p.walk.action = null; p.walk.rate = 1; p.walk.clock = 0; } /* a step begun elsewhere does not carry him off again */ for (const p of [user, other]) Object.assign(p.walk.sim, { x: p.pos.x, z: p.pos.z, vx: 0, vz: 0, ax: 0, az: 0 }); }
 
 // ---- one step of everything
 const eye = V(), ray = { o: V(), d: V() }; let stepT = [0, 0];
@@ -130,27 +156,32 @@ function control(dt) {
   const I = user.input, held = game.state === 'serve' && game.bird.mode === 'hand', wait = game.state !== 'serve' ? null : null;
   if (S.nudgeEnd && game.t > S.nudgeEnd) { I.meetAt = I.lead = I.vin = S.lead = null; I.aim = 0; S.nudgeEnd = 0; } else if (S.lead && user.state === 'swing' && user.t < user.meet) settle(true);
   if (!pilot) {
-    const k = S.keys, x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), z = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-    const dv = wrap(S.yaw - Math.PI), live = game.flying && opt.follow > 0, { f, r } = facing(S.yaw); // the keys go by the eyes: W is where one looks, always
+    if (S.wish != null && !S.held && press(S.wish ? -1 : 1)) { S.btn = S.wish; S.wish = null; }
+    const k = astray() ? NONE : S.keys, x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), z = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+    if (behind()) S.yaw = Math.PI; // seen from behind, W is always toward the net, A and D are left and right on the picture; through the eyes the keys go where one looks
+    const dv = wrap(S.yaw - Math.PI), live = game.flying && opt.follow > 0, { f, r } = facing(S.yaw);
     // eyes follow a coming shuttle, the body goes on facing the net: it turns only for a look far round
     const come = game.flying && game.last !== 0 && !game.bird.fell; S.square = ease(S.square ?? 0, come || user.state === 'swing' || user.state === 'wind' ? 1 : 0, 10, dt);
-    I.help = opt.help; I.yaw = Math.PI + dv * mix(mix(.32, GAZE, S.square), 1, live ? 0 : smooth(mix(.7, 1.15, S.square), mix(1.4, 1.9, S.square), Math.abs(dv))); I.speed = k.has('ShiftLeft') ? 1.5 : mix(3.15, 4.1, opt.feet); I.mx = f.x * z + r.x * x; I.mz = f.z * z + r.z * x; I.roll = S.roll;
-    const moving = x || z; if (!moving && (game.state === 'point' && game.t - game.deadAt > .5 || held)) { const g = game.state === 'point' ? null : game.spot(0); if (g) { const d = g.sub(user.pos), l = d.length(); if (l > .08) { const q = clamp(l * 3, 0, .9) / l; I.mx = d.x * q; I.mz = d.z * q; I.speed = 2.6; } } }
+    I.help = opt.help; I.yaw = Math.PI + dv * mix(mix(.32, GAZE, S.square), 1, live ? 0 : smooth(mix(.7, 1.15, S.square), mix(1.4, 1.9, S.square), Math.abs(dv))); I.speed = k.has('ShiftLeft') ? 1.5 : mix(3.15, 4.1, opt.feet); I.mx = f.x * z + r.x * x; I.mz = f.z * z + r.z * x; I.roll = S.roll; I.free = !(x || z); I.to = null;
+    const moving = x || z, off = game.state === 'point' || held; I.easy = false; if (off && !moving && user.state === 'ready') stand[0] = manner[0].idle(dt, game.over ? user.pos : game.spot(0), !!game.drill || (S.hurry || game.t - game.deadAt > 4.6) && !game.over, game.state === 'serve'); else if (off && moving) stand[0] = user.pos.distanceTo(game.spot(0)) < .6; if (off && moving && user.walk.action?.kind === 'act') user.walk.action.quit = true;
     // the feet go by themselves to where the shuttle is met best; a key held takes over
     S.plan = null; if (opt.feet > 0 && game.flying && !game.bird.fell && !held) {
       const inc = game.last === 1, g = inc ? feet.think(game.bird.tr, game.bird.t0, game.t, S.held ? S.face : 0) : null; S.plan = g; const to = g ? g.at : inc && feet.left ? null : V(clamp((game.bird.tr.p?.x || 0) * .12, -.3, .3), 0, 3.35);
-      if (to && !moving) { const d = to.clone().sub(user.pos).setY(0), l = d.length(), q = l > .07 ? clamp(l * 3.6, 0, 1) / l * opt.feet : 0; I.mx = d.x * q; I.mz = d.z * q; } // a held key decides alone
+      if (to && !moving) { const d = to.clone().sub(user.pos).setY(0), l = d.length(), q = l > .07 ? clamp(l * 3.6, 0, 1) / l * opt.feet : 0; I.mx = d.x * q; I.mz = d.z * q; I.to = to; } // a held key decides alone
     }
     if (held && game.server === 0 && (user.state === 'swing' || user.state === 'wind')) I.mx = I.mz = 0;
+    if (held && moving && !game.drill) { const c = game.court(), X = c * user.pos.x; if (I.mx * c < 0 && X < .2 || I.mx * c > 0 && X > SIDE - .2) I.mx = 0; if (I.mz < 0 && user.pos.z < 2.25 || I.mz > 0 && user.pos.z > HALF - .3) I.mz = 0; }
     if (I.mz < 0 && user.pos.z < .42) I.mz = 0; if (I.mz > 0 && user.pos.z > 9) I.mz = 0; if (I.mx * user.pos.x > 0 && Math.abs(user.pos.x) > 5) I.mx = 0;
     if (opt.stretch && (moving || S.plan) && game.flying && game.last === 1 && !user.walk.action && !game.bird.fell) stretch(V(I.mx, 0, I.mz).normalize(), moving ? .75 : .45);
-    const serving = held && game.server === 0; if (serving) { I.ray = null; const h = game.drop?.h.clone() || game.hand(0); I.target = user.state === 'wind' || user.state === 'swing' ? h.setY(h.y - .05) : h.clone().addScaledVector(r, .2).addScaledVector(f, -.02).setY(1.0); user.fixedSide = user.state === 'ready' ? 1 : S.face || 1; } else if (user.state !== 'swing' || I.ray) { user.fixedSide = user.state === 'ready' ? 0 : S.face || 0; I.ray = ray; }
+    const serving = held && game.server === 0; if (!game.drop && user.state !== 'swing') user.serveAs = serving && (stand[0] || user.state === 'wind' || user.walk.action?.serve) ? (S.face || 1) < 0 ? 'bs' : 'fs' : null; if (serving) { I.ray = null; I.target = game.met(0); user.fixedSide = S.face || 1; } else if (user.state !== 'swing' || I.ray) { user.fixedSide = user.state === 'ready' ? 0 : S.face || 0; const near = !behind() || user.state !== 'ready' || game.flying && game.last !== 0 && F.m && F.m.t - (game.t - F.at) < .7; I.ray = near ? ray : null; if (!near) I.target = V(user.pos.x, 1.24, user.pos.z).addScaledVector(f, .6).addScaledVector(r, .16); }
     if (S.held && opt.help > .75 && user.state === 'wind' && game.flying && game.last === 1 && F.m && F.m.t - (game.t - F.at) < user.strokeAt(clamp(user.hold / FULL, 0, 1)).time + .012) letGo();
+    I.due = game.flying && game.last === 1 && !game.bird.fell && F.m ? { t: F.m.t - (game.t - F.at), P: V(F.m.p.x, F.m.p.y, F.m.p.z) } : null;
     // strings open to meet a shuttle that is nearly here
     const b = game.bird; user.alert = false; if (b.mode === 'fly' && game.last !== 0) { const p = at(b.tr, Math.min(b.tr.time, game.t - b.t0 + .16)); user.alert = V(p.x, p.y, p.z).distanceTo(user.P) < 1.1; }
-  } else { pilot.home = game.state !== 'rally' && !game.flying ? game.spot(0) : null; pilot.update(game.t, dt, game.flying); if (held && game.server === 0) autoServe(user, 0, pilot); }
-  bot.home = !game.flying ? game.spot(1) : null; bot.update(game.t, dt, !game.drill && game.flying && game.last !== 1); if (game.state === 'serve' && game.server === 1 && game.bird.mode === 'hand') autoServe(other, 1, bot);
-  const look = game.bird.p ? game.now() : null; other.input.look = look ? V(look.x, look.y, look.z) : null; I.look = pilot ? (look && V(look.x, look.y, look.z)) : user.pos.clone().addScaledVector(V(Math.sin(S.yaw) * Math.cos(S.pitch), Math.sin(S.pitch), Math.cos(S.yaw) * Math.cos(S.pitch)), 5).add(V(0, 1.5, 0));
+  } else { pilot.home = !game.flying ? game.spot(0) : null; I.easy = false; pilot.update(game.t, dt, game.flying); if (!game.flying && user.state === 'ready') stand[0] = manner[0].idle(dt, game.over ? user.pos : game.spot(0), game.t - game.deadAt > 4.6 && !game.over, game.state === 'serve'); if (held && game.server === 0) autoServe(user, 0, pilot); }
+  bot.home = !game.flying ? game.spot(1) : null; other.input.easy = false; bot.update(game.t, dt, !game.drill && game.flying && game.last !== 1); if (!game.flying && other.state === 'ready') stand[1] = manner[1].idle(dt, game.over ? other.pos : game.spot(1), !!game.drill || (S.hurry || game.t - game.deadAt > 4.6) && !game.over, game.state === 'serve');
+  if (game.flying && !game.drill) { const b = bot.plan, u = user.state === 'swing' ? user.meet - user.t : game.last === 1 && F.m ? F.m.t - (game.t - F.at) : 9; if (game.last === 0 && b) manner[0].split(bot.t0 + b.t - game.t, S.keys.size > 0 && !pilot); if (game.last === 1) manner[1].split(u, false); } if (game.state === 'serve' && game.server === 1 && game.bird.mode === 'hand') autoServe(other, 1, bot);
+  gaze[1].step(game, dt); I.quick = !(pilot || behind()); if (!I.quick) gaze[0].step(game, dt); else { I.gaze = 1; I.look = user.pos.clone().addScaledVector(V(Math.sin(S.yaw) * Math.cos(S.pitch), Math.sin(S.pitch), Math.cos(S.yaw) * Math.cos(S.pitch)), 5).add(V(0, 1.5, 0)); }
 }
 /** The feet's own long step: only the way the player is already running, only for a shuttle that running misses. */
 function stretch(along, fit) {
@@ -158,19 +189,26 @@ function stretch(along, fit) {
   for (let t = .18; t < .62; t += .02) { const p = at(b.tr, e + t); if (e + t > b.tr.time - .03 || p.y < .16) break; if (p.y > 1.9 || p.z < .1) continue; const X = V(p.x, p.y, p.z), Y = X.clone().sub(user.ahead(t, .9)), m = user.arm(Y); if (m.d <= m.R + .06 && p.y > 1.1) return; if (p.y > 1.3) continue; const v = -Math.abs(t - .4) - Math.abs(p.y - .8) * .15; if (!best || v > best.v) best = { v, X, t }; }
   if (best && best.t < .47) user.stretch(best.X, best.t, along, fit);
 }
-function autoServe(p, i, b) { const h = game.hand(i); p.input.target = h.clone().setY(h.y - .05); p.fixedSide = 1; b.serveAt ??= game.t + 1.4; if (game.t < b.serveAt - .5) return; if (p.state === 'ready' && p.pos.distanceTo(game.spot(i)) < .3) { p.press(); b.serveAt = game.t + .5; } else if (p.state === 'wind' && game.t >= b.serveAt && !game.drop) { const c = b.service(); doServe(p, i, c.z < 3 ? .1 : .85, 0, game.drill ? null : c); b.serveAt = undefined; } }
+function autoServe(p, i, b) { if (game.drop || p.state === 'swing') return; b.next ??= b.service(); const there = p.pos.distanceTo(game.spot(i)) < .3; p.serveAs = there || p.state !== 'ready' ? (b.next.z < 3 || b.next.name === 'flick') && !game.drill ? 'bs' : 'fs' : null; p.input.target = game.met(i); p.fixedSide = p.serveAs === 'bs' ? -1 : 1; b.serveAt ??= game.t + 1.4; if (game.t < b.serveAt - .5) return; if (p.state === 'ready' && there) { p.press(); b.serveAt = game.t + .5; } else if (p.state === 'wind' && game.t >= b.serveAt && !game.drop) { const c = b.next; doServe(p, i, c.z < 3 ? .1 : .85, 0, game.drill ? null : c); b.serveAt = b.next = undefined; } }
+/** The air of a swing, loudest as the strings meet the shuttle; the shirt with it, and now and then the breath on a hard stroke overhead. */
+function air(p, i) {
+  const left = p.state === 'swing' ? p.meet - p.t : 9; if (left > 1) { p.blew = false; return; } if (p.blew || left > A.LEAD + .02) return; p.blew = true; if (i && p.p < .5) return;
+  const X = heard(p.pos, i ? 0 : .8), o = { power: p.serveAs ? p.p * .6 : p.p, at: Math.max(.001, left / ((opt.slow ? .6 : 1) * (S.pace ?? 1))), ...X }; A.play('swing', o); if (i) return;
+  if (p.p > .35) A.play('cloth', o); if (p.p > .75 && game.flying && game.now().y > 1.9 && game.t - (p.puff ?? -9) > 4) { p.puff = game.t; A.play('breath', { ...X, power: p.p }); }
+}
 function step(dt) {
   control(dt); user.update(dt); other.update(dt); game.update(dt);
+  air(user, 0); air(other, 1);
   if (game.last === null && game.flying && game.bird.served) { /* the drop itself: nobody to warn */ }
-  [user, other].forEach((p, i) => { const w = p.walk, sp = Math.hypot(w.vel.x, w.vel.z); for (let s = 0; s < 2; s++) { const on = w.con[s] > 0; p.was ??= [1, 1]; p.air ??= [0, 0]; p.trod ??= -1; p.slid ??= -9; if (!on) p.air[s] += dt; /* a foot is heard when it comes down from a real step, and two feet are never heard as one */ if (on && !p.was[s] && (sp > .7 && p.air[s] > .07 && game.t - p.trod > .2 || w.action && game.t - p.trod > .14)) { p.trod = game.t; const at = i ? heard(p.pos) : { pan: s ? .12 : -.12, dist: 1.5 }; const big = w.action ? .45 : 0; A.play(w.action?.kind === 'jump' ? 'land' : 'step', { power: clamp(.12 + big + sp / 7, 0, 1), ...at }); const turn = Math.hypot(w.sim.ax, w.sim.az); if (game.t - p.slid > 1.6 && (w.action?.kind === 'lunge' || turn > 14 && Math.random() < .3)) { p.slid = game.t; A.play('squeak', { power: clamp(turn / 30, .2, .8), ...at }); } } p.was[s] = on ? 1 : 0; if (on) p.air[s] = 0; } });
+  [user, other].forEach((p, i) => { const w = p.walk, sp = Math.hypot(w.vel.x, w.vel.z); for (let s = 0; s < 2; s++) { const on = w.con[s] > 0; p.was ??= [1, 1]; p.air ??= [0, 0]; p.trod ??= -1; p.slid ??= -9; if (!on) p.air[s] += dt; /* the shuttle is what one listens to: only a real run is heard, every other foot of it, never on top of a hit; the opponent only when he hurries */ if (on && !p.was[s] && opt.steps > 0 && !(last && game.t - last.t < .16) && (sp > (i ? 2.6 : 1.7) && p.air[s] > .07 && game.t - p.trod > (i ? .95 : .75) || w.action && game.t - p.trod > .8)) { p.trod = game.t; const gain = opt.steps; const at = heard(p.pos, i ? 0 : 1.5); at.pan += s ? .04 : -.04; const big = w.action ? .45 : 0; A.play(w.action?.kind === 'jump' ? 'land' : 'step', { power: clamp(.12 + big + sp / 7, 0, 1), gain, ...at }); const turn = Math.hypot(w.sim.ax, w.sim.az); if (game.t - p.slid > 4 && w.action?.kind === 'lunge') { p.slid = game.t; A.play('squeak', { power: clamp(turn / 30, .2, .7), gain, ...at }); } } p.was[s] = on ? 1 : 0; if (on) p.air[s] = 0; } });
 }
 // ---- picture
 const shA = V(0, 1, 0), qa = new T.Quaternion(), qb = new T.Quaternion();
 function drawBird() {
   const b = game.bird, p = b.p && (b.mode === 'fly' ? game.now() : b.p); shuttle.visible = !!p; if (!p) return; shuttle.position.set(p.x, p.y, p.z); let d = V(-p.vx, -p.vy, -p.vz); if (d.lengthSq() < .01) d.set(0, 1, 0); d.normalize(); if (b.mode === 'dead') d.set(.93, .32, .2).normalize(); shuttle.quaternion.setFromUnitVectors(shA, d);
   if (b.mode === 'fly' && b.from) { const v0 = Math.hypot(p.vx, p.vy, p.vz), T0 = clamp(.29 / v0, .006, .035), e = game.t - b.t0; if (e < T0 * 6) { const a = b.from.clone().normalize(); if (e < T0) shuttle.quaternion.setFromUnitVectors(shA, a).slerp(qa.setFromUnitVectors(shA, d), smooth(0, 1, e / T0)); else { const ax = a.cross(d).normalize(); shuttle.quaternion.premultiply(qb.setFromAxisAngle(ax, .5 * Math.exp(-(e - T0) / (T0 * 2)) * Math.sin((e - T0) / T0 * 2.4))); } } shuttle.rotateY(e * 40); }
-  const far = cam.position.distanceTo(shuttle.position); shuttle.scale.setScalar(clamp(far * .2, 1, 1.75) * mix(1, clamp(far * .22, 1, 2.1), opt.draw)); /* far off it is drawn larger than it is, so that the eye keeps it; within reach it has its true size */
-  halo.visible = opt.draw > 0 && b.mode === 'fly' && S.view === 0 && !pilot; if (halo.visible) { halo.position.copy(shuttle.position); halo.scale.setScalar(far * .085 * Math.tan(cam.fov * Math.PI / 360)); halo.material.opacity = opt.draw * .9 * smooth(1.3, 3, far); halo.material.color.set(game.last === 1 ? 0xf2ff9a : 0xffffff); }
+  const far = cam.position.distanceTo(shuttle.position); shuttle.scale.setScalar(behind() ? clamp(far * .17, 1, 1.45) * mix(1, 1.3, opt.draw) : clamp(far * .2, 1, 1.75) * mix(1, clamp(far * .22, 1, 2.1), opt.draw)); /* far off it is drawn larger than it is, so that the eye keeps it; within reach it has its true size */
+  halo.visible = opt.draw > 0 && b.mode === 'fly' && playing() && !pilot; if (halo.visible) { halo.position.copy(shuttle.position); halo.scale.setScalar(far * (behind() ? .062 : .085) * Math.tan(cam.fov * Math.PI / 360)); halo.material.opacity = opt.draw * .9 * smooth(1.3, 3, far); halo.material.color.set(game.last === 1 ? 0xf2ff9a : 0xffffff); }
 }
 /** A thin ring round the shuttle while it is far off, the same size on the screen wherever it is. */
 const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 62); r.addColorStop(0, '#fff0'); r.addColorStop(.62, '#ffffff10'); r.addColorStop(.8, '#ffffffd0'); r.addColorStop(.88, '#ffffffd0'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); s.renderOrder = 6; s.visible = false; scene.add(s); return s; })();
@@ -188,6 +226,8 @@ function signs() {
 /** The view goes with the shuttle: with it while it is far, on to the place where it can be met as it comes near, and after the
  *  player's own hit with it to the other side. The pointer stays the player's: nothing here moves it over the picture. */
 const pt = V(); const F = { vy: 0, vp: 0, lock: 0, m: null, at: 0 };
+/** Where a coming shuttle will be met, looked at again twenty times a second. */
+function watch() { if (!(game.flying && game.last !== 0)) { F.m = null; F.tr = null; } else if (game.t - F.at > .05 || F.tr !== game.bird.tr) { F.m = meeting(); F.at = game.t; F.tr = game.bird.tr; } }
 function follow(dt) {
   const w = opt.follow; let y = null, p = null, gain = 0; if (w <= 0) { F.vy = F.vp = F.lock = 0; return; }
   const dir = (X) => { const x = X.x - eye.x, z = X.z - eye.z, h = Math.hypot(x, z); return { y: Math.atan2(x, z), p: Math.atan2(X.y - eye.y, h), h }; }, coming = game.flying && game.last !== 0;
@@ -195,7 +235,6 @@ function follow(dt) {
     const b = game.now(), D = dir(b);
     if (!coming) { const o = other.pos, O = dir({ x: o.x, y: 1.4, z: o.z }), k = .22 * smooth(.2, .8, game.t - game.hitAt); y = D.y + wrap(O.y - D.y) * k; p = clamp(mix(D.p, O.p, k), -.5, .8); gain = 6; }
     else {
-      if (game.t - F.at > .05 || F.tr !== game.bird.tr) { F.m = meeting(); F.at = game.t; F.tr = game.bird.tr; }
       const m = F.m, left = m ? m.t - (game.t - F.at) : 9, near = m ? .75 * smooth(.45, .16, left) : 0; y = D.y; p = D.p; let hold = smooth(.3, .95, D.h); // straight above there is no left or right
       if (m) { const M = dir(m.p); y = wrap(y + wrap(M.y - y) * Math.max(near, 1 - hold)); p = mix(p, M.p, near); hold = Math.max(hold, smooth(.15, .5, M.h) * near); }
       p = clamp(p - .03, -1.0, 1.15); gain = 10 * Math.max(.15, hold);
@@ -210,16 +249,18 @@ function follow(dt) {
   F.vy += (clamp(dead(ey, coming ? .03 : .06) * gain * w * busy, -7, 7) - F.vy) * k; F.vp += (clamp(dead(ep, coming ? .03 : .06) * gain * w * busy, -5, 5) - F.vp) * k; S.yaw += F.vy * dt; S.pitch = clamp(S.pitch + F.vp * dt, -1.15, 1.2); S.hand *= Math.exp(-dt * 9);
 }
 /** The pointer is drawn to where the shuttle will be met, the more so the nearer it is, and lets go the moment the hand moves. */
+/** Where the pointer waits on the picture from behind: in front of the player, on the racket's side. */
+function rest() { const X = pt.set(user.pos.x + .32, 1.45, user.pos.z - .6).project(cam); return { x: X.x, y: X.y }; }
 function draw(dt) {
-  if (!(opt.draw > 0) || !game.flying || user.state === 'swing' || S.view) return;
+  if (!(opt.draw > 0) || !game.flying || user.state === 'swing' || !playing()) return;
   { // while the shuttle is far the racket waits low on its side, out of the way of the eyes
-    const far = game.last === 0 ? smooth(.25, .5, game.t - game.hitAt) : game.last === 1 && F.m && user.state === 'ready' ? smooth(.75, 1, F.m.t - (game.t - F.at)) : 0, k = 1 - Math.exp(-dt * 5 * far * opt.draw * clamp(1 - S.hand * .9, 0, 1)); S.cx += (.3 - S.cx) * k; S.cy += (-.3 - S.cy) * k; if (game.last !== 1) return;
+    const far = game.last === 0 ? smooth(.25, .5, game.t - game.hitAt) : game.last === 1 && F.m && user.state === 'ready' ? smooth(.75, 1, F.m.t - (game.t - F.at)) : 0, k = 1 - Math.exp(-dt * 5 * far * opt.draw * clamp(1 - S.hand * .9, 0, 1)); const R = behind() ? rest() : { x: .3, y: -.3 }; S.cx += (R.x - S.cx) * k; S.cy += (R.y - S.cy) * k; if (game.last !== 1) return;
   } const m = F.m, left = m ? m.t - (game.t - F.at) : 9; if (!m) return;
   const X = pt.set(m.p.x, m.p.y, m.p.z).project(cam); if (X.z > 1) return; const pull = opt.draw * smooth(1.1, .25, left) * clamp(1 - S.hand * .9, 0, 1) * (Math.hypot(X.x - S.cx, X.y - S.cy) < 1.5 ? 1 : 0), k = 1 - Math.exp(-dt * 11 * pull);
-  S.cx += (clamp(X.x, -.72, .72) - S.cx) * k; S.cy += (clamp(X.y, -.74, .74) - S.cy) * k;
+  const bx = behind() ? .95 : .72, by = behind() ? .93 : .74; S.cx += (clamp(X.x, -bx, bx) - S.cx) * k; S.cy += (clamp(X.y, -by, by) - S.cy) * k;
 }
 function camera(dt) {
-  me.eyes(eye); const first = S.view === 0; firstEye = first; face(!first);
+  watch(); me.eyes(eye); const first = S.view === 0; firstEye = first; face(!first);
   if (first) {
     if (pilot) { const b = game.now?.(); if (game.bird.p && b) { const y = Math.atan2(b.x - eye.x, b.z - eye.z), dv = clamp(wrap(y - Math.PI), -.7, .7); S.yaw = ease(S.yaw, Math.PI + dv * .8, 5, dt); S.pitch = ease(S.pitch, clamp(Math.atan2(b.y - eye.y, Math.hypot(b.x - eye.x, b.z - eye.z)) * .7 - .08, -.5, .36), 5, dt); } }
     else { follow(dt); draw(dt); }
@@ -227,9 +268,26 @@ function camera(dt) {
     S.kick *= Math.exp(-dt * 13); const off = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(opt.lens).add(V(0, .05, 0)), rel = eye.clone().sub(user.pos); S.eye = S.eye ? S.eye.lerp(rel, 1 - Math.exp(-dt * 24)) : rel;
     cam.position.copy(user.pos).add(S.eye).add(off); const t = game.t; cam.rotation.set(S.pitch + S.kick * .018 * Math.sin(t * 95) + .0022 * Math.sin(t * 1.7) * opt.shake, S.yaw + Math.PI + S.kick * .01 * Math.sin(t * 71 + 1), S.kick * .014 * Math.sin(t * 83 + 2) + clamp(-user.walk.vel.x * .004, -.012, .012) * opt.shake);
     cam.fov = opt.fov;
-  } else { const p = user.pos, a = [0, .35, -1.57, 2.5][S.view] + S.orbit, d = [0, 3.4, 4.4, 4][S.view]; cam.position.set(p.x + Math.sin(a) * d, [0, 1.95, 1.35, 1.7][S.view], p.z + Math.cos(a) * d); cam.lookAt(p.x, 1.05, p.z); cam.fov = 48; }
+  } else if (S.ended) { // round to his face, a little to the left of the picture so that the card has its place
+    S.tour = Math.min(1, (S.tour || 0) + dt / 3.2); const u = smooth(0, 1, S.tour), a = 2.65 * u, d = mix(opt.dist, 2.7, u), p = user.pos, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, r = V(Math.cos(a), 0, -Math.sin(a)); cam.position.set(x, mix(2.5, 1.55, u), z); cam.lookAt(p.x + r.x * .62 * u, mix(1.3, 1.08, u), p.z + r.z * .62 * u); cam.fov = mix(52, 44, u);
+  } else if (behind()) { if (!pilot) draw(dt); S.hand *= Math.exp(-dt * 9); backCam(dt); }
+  else { const p = user.pos, a = [0, .35, -1.57, 2.5][S.view] + S.orbit, d = [0, 3.4, 4.4, 4][S.view]; cam.position.set(p.x + Math.sin(a) * d, [0, 1.95, 1.35, 1.7][S.view], p.z + Math.cos(a) * d); cam.lookAt(p.x, 1.05, p.z); cam.fov = 48; }
   cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-  ray.o.copy(first ? cam.position : eye); const h = Math.tan(opt.fov * Math.PI / 360); ray.d.set(S.cx * h * cam.aspect, S.cy * h, -1).normalize().applyEuler(new T.Euler(S.pitch + (first && !pilot ? F.vp * dt : 0), S.yaw + Math.PI + (first && !pilot ? F.vy * dt : 0), 0, 'YXZ')); /* the racket is posed for the next picture: the pointer's line is where the view will be by then */
+  ray.o.copy(first ? cam.position : eye); if (behind()) { const h = Math.tan(cam.fov * Math.PI / 360); ray.o.copy(cam.position); ray.d.set(S.cx * h * cam.aspect, S.cy * h, -1).normalize().applyQuaternion(cam.quaternion); return; }
+  const h = Math.tan(opt.fov * Math.PI / 360); ray.d.set(S.cx * h * cam.aspect, S.cy * h, -1).normalize().applyEuler(new T.Euler(S.pitch + (first && !pilot ? F.vp * dt : 0), S.yaw + Math.PI + (first && !pilot ? F.vy * dt : 0), 0, 'YXZ')); /* the racket is posed for the next picture: the pointer's line is where the view will be by then */
+}
+/** Behind the player, facing the net, always: it goes with him a little late, as somebody carrying a camera would, never turns with the mouse, and opens and
+ *  tilts just enough to keep a high shuttle, the player and the floor in the picture. */
+function backCam(dt) {
+  const p = user.pos, hi = S.view === 5, D = hi ? 5.4 : opt.dist, Y = hi ? 4.1 : 1.5 + .255 * D, C = S.cam ||= { x: p.x, z: p.z, vx: 0, vz: 0, up: 0, half: 26 * Math.PI / 180, kx: 0, ky: 0, vh: 0, vu: 0, far: 0, vf: 0 };
+  const spring = (k, v, g, w) => { const a = w * w * (g - C[k]) - 2 * w * C[v]; C[v] += a * dt; C[k] += C[v] * dt; }; const n = Math.max(1, Math.ceil(dt * 120)); { const d0 = dt; for (let i = 0; i < n; i++) { dt = d0 / n; spring('x', 'vx', p.x, 7); spring('z', 'vz', p.z, 5.5); } dt = d0; }
+  const x = C.x * .93, z = Math.min(C.z + D + C.far, 12.9), feet = Math.atan2(Y - .02, Math.max(1, z - C.z - .35)), base = (hi ? 21 : 9.5) * Math.PI / 180;
+  // the lowest and the highest thing to be seen, as angles from the level; when both do not fit the feet go first
+  const b = game.bird.p && (game.flying ? game.now() : null); let top = 0; if (b) for (let k = 0; k < (game.bird.fell ? 1 : 4); k++) { const q = k ? at(game.bird.tr, Math.min(game.bird.tr.time, game.t - game.bird.t0 + k * .12)) : b, d = Math.hypot(q.x - x, q.z - z); top = Math.max(top, Math.atan2(q.y - Y, Math.max(1.2, d)) + .06); } // it looks a third of a second ahead: a quick lift is not lost over the top
+  const least = Math.max(25.5 * Math.PI / 180, Math.atan(.6 / cam.aspect)) /* a narrow window sees the court's width too */, want = clamp((top + feet) / 2, least, Math.max(32.5 * Math.PI / 180, least)), waist = Math.atan2(Y - .9, z - C.z);
+  const up = Math.max(-base, Math.min(top - C.half, C.half - waist)); { const near = game.last === 1 && F.m ? Math.max(.01, F.m.t - (game.t - F.at)) : 0, d0 = dt; /* it steps back for a high one, and is close again when it is hit */ dt = d0 / n; for (let i = 0; i < n; i++) { spring('half', 'vh', want, want > C.half ? 9 : 3.2); spring('up', 'vu', up, up > C.up ? 10 : 4.5); spring('far', 'vf', hi ? 0 : 1.5 * smooth(.25, .6, top) * (near ? smooth(.45, 1, near) : 1), near ? 7 : 4); } dt = d0; }
+  S.kick *= Math.exp(-dt * 13); const t = game.t; cam.position.set(x, Y, z);
+  cam.rotation.set(C.up + S.kick * .006 * Math.sin(t * 95), clamp((C.x - x) * .02 - C.vx * .004, -.03, .03) + S.kick * .003 * Math.sin(t * 71 + 1), 0); cam.fov = C.half * 360 / Math.PI;
 }
 /** Where and when the shuttle comes within the arm's reach. */
 function meeting() {
@@ -238,23 +296,24 @@ function meeting() {
   return near;
 }
 function overlay() {
-  const map = $('map'), L = S.paused ? null : signs(); map.hidden = !opt.map || S.paused || !!pilot; if (!map.hidden) radar(map, { user: user.pos, other: other.pos, bird: game.bird.p && (game.flying ? game.now() : game.bird.p), land: L, yaw: S.yaw });
-  const show = S.view === 0 && !pilot && !S.paused, ring = $('ring'); ring.hidden = !show; if (!show) { $('net').hidden = true; return; } const W = innerWidth, H = innerHeight; ring.style.transform = `translate(${(.5 + S.cx / 2) * W}px,${(.5 - S.cy / 2) * H}px)`; const c = user.charge; $('arc').style.strokeDashoffset = 151 * (1 - c); ring.classList.toggle('full', c >= 1); ring.classList.toggle('hold', user.state === 'wind');
+  const map = $('map'), L = S.paused ? null : signs(); map.hidden = !opt.map || S.paused || S.ended || !!pilot; if (!map.hidden) radar(map, { user: user.pos, other: other.pos, bird: game.bird.p && (game.flying ? game.now() : game.bird.p), land: L, yaw: S.yaw });
+  const show = playing() && !pilot && !S.paused && !S.ended, ring = $('ring'); ring.hidden = !show; if (!show) { $('net').hidden = true; return; } const W = innerWidth, H = innerHeight; ring.style.transform = `translate(${(.5 + S.cx / 2) * W}px,${(.5 - S.cy / 2) * H}px)`; const c = user.charge; $('arc').style.strokeDashoffset = 151 * (1 - c); ring.classList.toggle('full', c >= 1); ring.classList.toggle('hold', user.state === 'wind');
   // which way the net is, whenever it is out of the picture
-  const nt = pt.set(clamp(user.pos.x, -1.5, 1.5), 1.45, 0).applyMatrix4(cam.matrixWorldInverse), T2 = Math.tan(cam.fov * Math.PI / 360), nx = nt.x / Math.max(.01, -nt.z) / T2 / cam.aspect, ny = nt.y / Math.max(.01, -nt.z) / T2, seen = nt.z < 0 && Math.abs(nx) < .9 && Math.abs(ny) < .86, ne = $('net'); ne.hidden = seen;
+  const nt = pt.set(clamp(user.pos.x, -1.5, 1.5), 1.45, 0).applyMatrix4(cam.matrixWorldInverse), T2 = Math.tan(cam.fov * Math.PI / 360), nx = nt.x / Math.max(.01, -nt.z) / T2 / cam.aspect, ny = nt.y / Math.max(.01, -nt.z) / T2, seen = nt.z < 0 && Math.abs(nx) < .9 && Math.abs(ny) < .86, ne = $('net'); ne.hidden = seen || behind();
   if (!seen) { const a = Math.atan2(nt.y * (nt.z > 0 ? .3 : 1), nt.x || .01), l = Math.max(Math.abs(Math.cos(a)) / .88, Math.abs(Math.sin(a)) / .78), x = Math.cos(a) / l, y = Math.sin(a) / l; ne.style.transform = `translate(${(.5 + x / 2) * W}px,${(.5 - y / 2) * H}px) translate(-50%,-50%)`; ne.firstElementChild.style.transform = `rotate(${(-Math.atan2(y * H, x * W)).toFixed(3)}rad)`; }
   // where the shuttle will pass within reach
   const g = $('guide'); let ok = false; const best = opt.guide && meeting(); if (best) { pt.set(best.p.x, best.p.y, best.p.z).project(cam); if (pt.z < 1 && Math.abs(pt.x) < 1 && Math.abs(pt.y) < 1) { ok = true; g.style.transform = `translate(${(.5 + pt.x / 2) * W}px,${(.5 - pt.y / 2) * H}px)`; const k = clamp((best.t - .16) / .6, 0, 1); g.style.setProperty('--r', 1 + k * 2.2); g.classList.toggle('now', best.t < .24); S.suit = user.suits(V(best.p.x, best.p.y, best.p.z).sub(user.ahead(best.t, .3)), S.suit || 0); g.classList.toggle('l', S.suit > 0); g.classList.toggle('r', S.suit < 0); } } g.hidden = !ok;
 }
 var msgT; function msg(t, s) { $('msg').textContent = t; $('msg').classList.add('on'); msgT = performance.now() + s * 1000; }
-function hud() { const D = game.drill; $('score').hidden = !!D; $('drill').hidden = !D; if (D) { $('d0').textContent = D.n; $('d1').textContent = D.hit; $('d2').textContent = D.in; } $('s0').textContent = game.score[0]; $('s1').textContent = game.score[1]; $('p0').classList.toggle('srv', game.server === 0); $('p1').classList.toggle('srv', game.server === 1); $('roll').textContent = S.roll ? 'Mặt vợt ' + (S.roll > 0 ? 'mở ' : 'úp ') + Math.abs(Math.round(S.roll * 57.3)) + '°' : ''; }
+function hud() { const D = game.drill; $('score').hidden = !!D; $('drill').hidden = !D; if (D) { $('d0').textContent = D.n; $('d1').textContent = D.hit; $('d2').textContent = D.in; } $('s0').textContent = game.score[0]; $('s1').textContent = game.score[1]; for (const i of [0, 1]) $('g' + i).textContent = game.need > 1 ? '●'.repeat(game.sets[i]) : ''; $('p0').classList.toggle('srv', game.server === 0); $('p1').classList.toggle('srv', game.server === 1); $('roll').textContent = S.roll ? 'Mặt vợt ' + (S.roll > 0 ? 'mở ' : 'úp ') + Math.abs(Math.round(S.roll * 57.3)) + '° · R để trả về' : ''; }
 function meter(h, tr) { const mm = Math.round(Math.hypot(h.at.x, h.at.y - .47) * 1000); $('bed').hidden = h.kind !== 'string' && h.kind !== 'frame'; $('dot').style.left = clamp(50 + h.at.x * 440, 0, 100) + '%'; $('dot').style.top = clamp(50 - (h.at.y - .47) * 340, 0, 100) + '%'; $('kmh').textContent = Math.round(h.out.length() * 3.6) + ' km/h'; $('how').textContent = h.kind === 'string' ? (mm < 25 ? 'Giữa mặt vợt' : 'Lệch tâm ' + mm + ' mm') : h.kind === 'frame' ? 'Trúng khung' : 'Trúng cán'; $('meter').classList.add('on'); S.meterT = performance.now() + 2600; }
 // settings
-const SL = { fov: 'o-fov', sens: 'o-sens', follow: 'o-track', help: 'o-help', shake: 'o-shake', sound: 'o-sound', feet: 'o-feet', head: 'o-head', draw: 'o-draw' }, CH = { guide: 'o-guide', slow: 'o-slow', stretch: 'o-stretch', map: 'o-map', calm: 'o-calm' }; $('o-mute').checked = opt.mute; $('o-mute').onchange = (e) => mute(e.target.checked);
+$('o-view').value = opt.view; $('o-view').onchange = (e) => look(e.target.value);
+const SL = { dist: 'o-dist', fov: 'o-fov', sens: 'o-sens', follow: 'o-track', help: 'o-help', shake: 'o-shake', sound: 'o-sound', steps: 'o-steps', feet: 'o-feet', head: 'o-head', draw: 'o-draw' }, CH = { guide: 'o-guide', slow: 'o-slow', stretch: 'o-stretch', map: 'o-map', calm: 'o-calm' }; $('o-mute').checked = opt.mute; $('o-mute').onchange = (e) => mute(e.target.checked);
 for (const [k, el] of Object.entries(SL)) { const e = $(el); e.value = opt[k]; e.oninput = () => { opt[k] = +e.value; if (k in PRESET.much) $('o-assist').value = opt.assist = 'own'; save(); if (k === 'sound') A.volume(loud()); }; if (k === 'head') e.onchange = () => headSize(opt.head); }
 $('o-assist').value = opt.assist; $('o-assist').onchange = (e) => { opt.assist = e.target.value; Object.assign(opt, PRESET[opt.assist] || {}); for (const [k, el] of Object.entries(SL)) $(el).value = opt[k]; for (const [k, el] of Object.entries(CH)) $(el).checked = opt[k]; headSize(opt.head); save(); };
 for (const [k, el] of Object.entries(CH)) { const e = $(el); e.checked = opt[k]; e.onchange = () => { opt[k] = e.checked; if (k in PRESET.much) $('o-assist').value = opt.assist = 'own'; save(); }; }
-$('o-level').value = opt.level; $('o-level').onchange = (e) => { opt.level = e.target.value; bot.lv = LEVELS[opt.level]; save(); }; $('o-target').value = opt.target; $('o-target').onchange = (e) => { opt.target = +e.target.value; game.target = opt.target; save(); }; $('new').onclick = () => { drill(false); pause(false); };
+$('o-level').value = opt.level; $('o-level').onchange = (e) => { opt.level = e.target.value; bot.lv = LEVELS[opt.level]; save(); }; $('o-target').value = opt.target; $('o-target').onchange = (e) => { opt.target = +e.target.value; game.target = opt.target; save(); }; $('o-sets').value = opt.sets; $('o-sets').onchange = (e) => { opt.sets = +e.target.value; game.need = opt.sets; save(); hud(); }; $('new').onclick = () => { drill(false); pause(false); };
 let auto = 1; const RES = { high: 1, mid: .72, low: .5 };
 function size() { const w = innerWidth, h = innerHeight; hall.size(w, h, Math.min(devicePixelRatio, 1.5, Math.sqrt(2600000 / (w * h))) * (RES[opt.res] || auto)); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', size); size(); $('o-res').value = opt.res; $('o-res').onchange = (e) => { opt.res = e.target.value; auto = 1; save(); size(); };
 /** A slower computer gets a smaller picture, until play is smooth. */
@@ -262,11 +321,19 @@ const gauge = { n: 0, t: 0 }; function adapt(ms) { if (S.paused || opt.res !== '
 place(); hud(); for (let i = 0; i < 30; i++) { control(1 / 60); user.update(1 / 60); other.update(1 / 60); } camera(1 / 60);
 let t0 = 0; const perf = { n: 0, cpu: 0, worst: 0 };
 function tick(ms) { adapt(ms - t0); const dt = Math.min(.04, (ms - t0) / 1000 || .016); t0 = ms; frame(dt); requestAnimationFrame(tick); }
+/** The first few shuttles of somebody new: what to do, said at the moment it is to be done. */
+function teach() {
+  const wait = game.state === 'serve' && !game.flying && game.server === 0 && user.state === 'ready' && game.t - game.since > 8; if ((opt.taught || 0) >= 4 && !wait || pilot || S.paused || S.ended || !game.flying && game.state !== 'serve') return; const say = (t) => { if (S.said !== t || !msgT) { S.said = t; msg(t, .5); } else msgT = performance.now() + 500; };
+  if (game.state === 'serve' && !game.flying && game.server === 0 && stand[0]) { if (user.state === 'ready' && game.t - game.since > 1.6) say('Giữ chuột để lấy đà giao cầu'); else if (S.held && user.hold > .35) say('Thả chuột để giao'); return; }
+  if (!game.flying || game.last !== 1 || game.bird.fell || !F.m) return; const L = landing(); if (L?.out) return; const left = F.m.t - (game.t - F.at);
+  if (!S.held && user.state === 'ready' && left < 1.1 && left > .25) say(S.suit < 0 ? 'Giữ chuột phải' : 'Giữ chuột trái'); else if (S.held && left < .3) say('Thả chuột!');
+}
 /** A shuttle that leaves less than a second gets a little more of it. */
 function pace(dt) { let w = 1; if (opt.calm && !pilot && game.flying && game.last === 1 && !game.bird.fell) { const T = S.plan ? S.plan.t : game.bird.tr.time; w = clamp(T / 1.05, .62, 1); } return S.pace = ease(S.pace ?? 1, w, w < (S.pace ?? 1) ? 14 : 7, dt); }
-function frame(dt) { const c0 = performance.now(); if (!S.paused || S.idle) { const k = (opt.slow ? .6 : 1) * pace(dt); step(dt * k); edge(dt); camera(dt * k); } drawBird(); overlay(); if (msgT && performance.now() > msgT) { $('msg').classList.remove('on'); msgT = 0; } if (S.meterT && performance.now() > S.meterT) { $('meter').classList.remove('on'); S.meterT = 0; } hall.render(dt, { user, other, S, game }); perf.n++; const c = performance.now() - c0; perf.cpu += c; perf.worst = Math.max(perf.worst, c); }
+function frame(dt) { const c0 = performance.now(); if (S.endAt && game.t > S.endAt) { S.endAt = 0; finish(true); } if (S.wait > 0 && !S.paused) { S.wait -= dt; msg('Chuẩn bị…', .2); camera(dt); } else if (!S.paused || S.idle) { const k = (opt.slow ? .6 : 1) * pace(dt); step(dt * k); edge(dt); camera(dt * k); } drawBird(); overlay(); teach(); if (msgT && performance.now() > msgT) { $('msg').classList.remove('on'); msgT = 0; } if (S.meterT && performance.now() > S.meterT) { $('meter').classList.remove('on'); S.meterT = 0; } hall.render(dt, { user, other, S, game }); perf.n++; const c = performance.now() - c0; perf.cpu += c; perf.worst = Math.max(perf.worst, c); }
+{ /* everything that first shows in the middle of a rally is drawn once now, so that no frame waits for its shader later */ spotAt({ x: 0, z: 0 }, true); const W = [halo, landRing, trail.m, marks[0]], was = W.map((m) => [m.visible, m.frustumCulled]); W.forEach((m) => { m.visible = true; m.frustumCulled = false; }); hall.render(.016, { user, other, S, game }); W.forEach((m, i) => { [m.visible, m.frustumCulled] = was[i]; }); marks[0].visible = false; }
 $('load').hidden = true; $('go').hidden = false; if (window.WEB && $("testers")) $("testers").hidden = false;
-window.qa = { audio: A, drill, headSize, S, opt, user, other, game, bot, step, camera, frame, mouse, meeting, press, letGo, pause, get pilot() { return pilot; }, setPilot(l) { pilot = l ? new Bot(user, other, 1, l) : null; }, cam, renderer, hall, perf, place, scene, me, foe, T, db, drawBird, get last() { return last; }, at };
+window.qa = { audio: A, drill, headSize, S, opt, user, other, game, bot, step, camera, frame, mouse, meeting, press, letGo, pause, get pilot() { return pilot; }, setPilot(l) { pilot = l ? new Bot(user, other, 1, l) : null; user.long = !!l; }, cam, renderer, hall, perf, place, scene, me, foe, T, db, drawBird, get last() { return last; }, at };
 if (S.auto) { S.idle = true; $('menu').hidden = true; document.body.classList.add('live'); }
 if (!Q.has('qa')) requestAnimationFrame(tick);
 document.title = Q.has('qa') ? 'READY' : 'Điểm chạm · Sân 05';

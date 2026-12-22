@@ -1,0 +1,3 @@
+# see5.sh "<takes,>" <out.jpg> <port> [az] : takes of db5 in the hall, the marks of each row = twelve frames from near its start to after its hit
+cd "$(dirname "$0")"; n=$(echo $1 | tr ',' '\n' | wc -l); Q="const FILE='${DB:-db5}/motion',W_=170,H_=230,CASES=(await(await fetch('${DB:-db5}/motion.json')).json()).takes.filter(t=>'$1'.split(',').includes(t.name)).map(t=>({take:t.name,at:[Math.max(1,t.hit-16),t.hit+12],n:15,net:0,cam:[${4:-.5},.12,4]}));"
+node shot.mjs 'http://127.0.0.1:8821/court_05/work/base.html?qa&db=db_base' $2 "(async()=>{$Q return $(sed 1d takesee.js)})()" 2550 $((n*230)) $3

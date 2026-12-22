@@ -1,0 +1,52 @@
+{
+ "bo": {
+  "t": [
+   0,
+   0.28,
+   0.5,
+   0.63,
+   0.76,
+   1.02,
+   1.4
+  ],
+  "text": "A person playing badminton turns the back to the net stepping back to the left, swings the right arm overhead in a backhand and turns round again to a ready stance.",
+  "samples": 2,
+  "seed": 21
+ },
+ "fk": {
+  "t": [
+   0,
+   0.22,
+   0.34,
+   0.44,
+   0.95
+  ],
+  "text": "A person playing badminton steps forward with the right foot and snaps the right hand down in front of the head to kill the shuttle at the net, then steps back.",
+  "samples": 2,
+  "seed": 21
+ },
+ "fw": {
+  "t": [
+   0,
+   0.2,
+   0.34,
+   0.48,
+   0.92
+  ],
+  "text": "A person playing badminton crouches a little and blocks low at the right side with a short push of the right arm, then rises to a ready stance.",
+  "samples": 2,
+  "seed": 21
+ },
+ "bf": {
+  "t": [
+   0,
+   0.2,
+   0.34,
+   0.48,
+   0.92
+  ],
+  "text": "A person playing badminton crouches a little and blocks low in front of the body with the back of the right hand, then rises to a ready stance.",
+  "samples": 2,
+  "seed": 21
+ }
+}

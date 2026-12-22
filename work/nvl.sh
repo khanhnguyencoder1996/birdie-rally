@@ -1,0 +1,4 @@
+# bash nvl.sh <page> "<seeds>" [sec] : touch and in of the pretend beginner over long runs, two pages at a time
+cd "$(dirname "$0")"; k=${PORT0:-9361}; sec=${3:-300}; T=/tmp/tran_nvl_$k; rm -f ${T}_*; n=0
+for s in $2; do for K in 0 1; do R="(()=>{let s=$((s*7919+13));Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};qa.game.target=999})();"; J=$(sed "s/SEC/$sec/;s/KEYS/$K/;s/VIEW/1/" novice.js); (node shot.mjs "http://127.0.0.1:8821/court_05/work/$1?qa&level=easy" - "$R$J" 640 360 $k > ${T}_${K}_$s)& k=$((k+1)); n=$((n+1)); sleep .5; [ $((n%2)) = 0 ] && wait; done; done; wait
+cat ${T}_* | sed 's/%//g' | awk -v p="$1" '{for(i=1;i<=NF;i++){if($i=="den")d=$(i+1);if($i=="cham")c=$(i+1);if($i=="vao")v=$(i+1);if($i=="luoi")l=$(i+1)}D+=d;C+=d*c/100;V+=d*v/100;L+=d*l/100}END{printf "%s %d balls touch %.1f in %.1f net %.1f\n",p,D,100*C/D,100*V/D,100*L/D}'

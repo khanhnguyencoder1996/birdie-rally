@@ -1,6 +1,6 @@
 # Điểm chạm
 
-Cầu lông góc nhìn thứ nhất, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md).
+Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md).
 
 ![Xem trước](xem_truoc.jpg)
 

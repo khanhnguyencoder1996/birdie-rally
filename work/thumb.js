@@ -1,0 +1,6 @@
+// the thumb laid up along the back of the handle: straightened toward the open hand, then its root turned so that the tip lies on the handle. const TIP
+(()=>{const q=qa,T=q.T,m=q.foe,G=m.life.grip.filter(f=>f.f==='Thumb'),b=(n)=>m.model.getObjectByName(n),V=(...a)=>new T.Vector3(...a);m.club.updateWorldMatrix(true,true);const out=[];
+G.forEach(f=>f.b.quaternion.copy(f.on));G[1].b.quaternion.slerp(G[1].off,.5);G[2].b.quaternion.slerp(G[2].off,.75);m.model.updateMatrixWorld(true);const C=m.club.matrixWorld,to=V(...TIP).multiplyScalar(.001).applyMatrix4(C),root=b('RightHandThumb1'),end=b('RightHandThumbEnd');
+for(let i=0;i<6;i++){m.model.updateMatrixWorld(true);const R=root.getWorldPosition(V()),E=end.getWorldPosition(V()),t=new T.Quaternion().setFromUnitVectors(E.sub(R).normalize(),to.clone().sub(R).normalize()),pw=root.parent.getWorldQuaternion(new T.Quaternion()),w=root.getWorldQuaternion(new T.Quaternion()).premultiply(t);root.quaternion.copy(pw.invert().multiply(w))}
+m.model.updateMatrixWorld(true);const inv=C.clone().invert();for(const n of['Thumb1','Thumb2','Thumb3','ThumbEnd'])out.push(n+' '+b('RightHand'+n).getWorldPosition(V()).applyMatrix4(inv).toArray().map(v=>(v*1000).toFixed(0)));
+return out.join(' | ')+'\n'+G.map(f=>f.b.name+': ['+f.b.quaternion.toArray().map(v=>+v.toFixed(4))+']').join(', ')})()

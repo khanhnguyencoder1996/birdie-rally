@@ -10,7 +10,7 @@ export const PRESET = {
 };
 /** The feet: a mind like the opponent's that only answers "where should I stand, and when is it hit?" */
 export class Feet {
-  constructor(me, other) { this.b = new Bot(me, other, 1, 'normal', () => .5); this.b.lv = { ...this.b.lv, jump: 0, speed: 4.1, react: 0 }; this.tr = null; this.plan = null; this.at = -1; }
+  constructor(me, other) { this.b = new Bot(me, other, 1, 'normal', () => .5); this.b.tall = 2.2; this.b.near = true; /* a beginner's hand comes late: the feet stand for a shuttle that is easy to wait for */ this.b.lv = { ...this.b.lv, jump: 0, speed: 4.1, react: 0 }; this.tr = null; this.plan = null; this.at = -1; }
   /** The place to stand for the shuttle on path tr (hit at t0), looked at again now and then until it is nearly here. face: the side the player holds, 0 none. */
   think(tr, t0, now, face) {
     const b = this.b; if (tr !== this.tr) { this.tr = tr; this.plan = null; this.at = -1; b.tr = tr; b.t0 = t0; }

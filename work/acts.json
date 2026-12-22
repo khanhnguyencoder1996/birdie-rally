@@ -1,0 +1,122 @@
+[
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_0_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_0_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_1_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_1_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_2_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_2_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_3_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_3_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_4_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_4_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_5_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_5_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_6_0.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/walk_6_1.json",
+  "walk": true
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/cheer_1.json",
+  "kind": "cheer",
+  "cut": [
+   4,
+   72
+  ]
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/cheer_2.json",
+  "kind": "cheer",
+  "cut": [
+   4,
+   72
+  ]
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/sad_1.json",
+  "kind": "sad"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/sad_2.json",
+  "kind": "sad"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/wipe_0.json",
+  "kind": "wipe"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/wipe_1.json",
+  "kind": "wipe"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/win_0.json",
+  "kind": "win"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/win_1.json",
+  "kind": "win"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/win_2.json",
+  "kind": "win"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/sad_0.json",
+  "kind": "lose"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/hop_3.json",
+  "kind": "hop",
+  "cut": [
+   17,
+   41
+  ]
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/rest_0.json",
+  "kind": "rest"
+ },
+ {
+  "file": "E:/roblox-shorts/episodes/_look/kimodo/cau_long_10/rest_1.json",
+  "kind": "rest"
+ }
+]

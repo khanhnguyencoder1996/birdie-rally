@@ -16,3 +16,23 @@ work/*.html
 work/p[0-9]*.py
 work/__pycache__/
 *.log
+# measured from other people's clips or built from that: study only, never shipped
+work/keys_ref/
+work/ref_takes.*
+work/refassets/
+work/strokes_ref.*
+work/own/
+work/plan.json
+work/q[0-9]*.py
+work/docs15.py
+work/look_*
+work/motion.*
+work/plan_b.json
+work/poses_b.json
+work/patch_kimodo.py
+work/arm.js
+*.mp4
+work/sc/
+work/poses_*.txt
+work/stroke_jobs.py
+work/strokes_look.py

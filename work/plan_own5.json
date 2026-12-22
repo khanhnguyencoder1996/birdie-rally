@@ -1,0 +1,247 @@
+{
+ "fd": {
+  "t": [
+   0,
+   0.25,
+   0.42,
+   0.55,
+   0.72,
+   1.25
+  ],
+  "text": "A person playing badminton steps out to the right with the right foot, draws the right arm back and swings it flat forward at chest height, then steps back to a ready stance."
+ },
+ "bd": {
+  "t": [
+   0,
+   0.25,
+   0.42,
+   0.55,
+   0.72,
+   1.25
+  ],
+  "text": "A person playing badminton turns to the left, draws the right arm across the chest and swings it outward in a flat backhand, then returns to a ready stance."
+ },
+ "fn": {
+  "t": [
+   0.0,
+   0.3667,
+   0.5667,
+   0.7667,
+   1.0,
+   1.3667,
+   2.0
+  ],
+  "text": "A person playing badminton makes a long lunge forward with the right foot, reaches out with the right arm to play a soft net shot, then pushes back to a ready stance."
+ },
+ "fl": {
+  "t": [
+   0.0,
+   0.3,
+   0.5333,
+   0.7667,
+   0.9667,
+   1.3667,
+   2.0
+  ],
+  "text": "A person playing badminton makes a long low lunge to the right with the right foot, swings the right arm low and upward to lift, then pushes back to a ready stance."
+ },
+ "bn": {
+  "t": [
+   0.0,
+   0.3667,
+   0.5667,
+   0.7667,
+   1.0,
+   1.4,
+   2.0
+  ],
+  "text": "A person playing badminton crosses the right foot over in a long lunge forward to the left, reaches out with a backhand to play a soft net shot, then steps back."
+ },
+ "bl": {
+  "t": [
+   0.0,
+   0.3333,
+   0.5667,
+   0.7667,
+   0.9667,
+   1.4,
+   2.0
+  ],
+  "text": "A person playing badminton crosses the right foot over in a low lunge to the left, swings the right arm low in a backhand lift, then steps back."
+ },
+ "fk": {
+  "t": [
+   0,
+   0.22,
+   0.34,
+   0.44,
+   0.95
+  ],
+  "text": "A person playing badminton steps forward with the right foot and snaps the right hand down in front of the head to kill the shuttle at the net, then steps back."
+ },
+ "fw": {
+  "t": [
+   0,
+   0.2,
+   0.34,
+   0.48,
+   0.92
+  ],
+  "text": "A person playing badminton crouches a little and blocks low at the right side with a short push of the right arm, then rises to a ready stance."
+ },
+ "bf": {
+  "t": [
+   0,
+   0.2,
+   0.34,
+   0.48,
+   0.92
+  ],
+  "text": "A person playing badminton crouches a little and blocks low in front of the body with the back of the right hand, then rises to a ready stance."
+ },
+ "oh": {
+  "t": [
+   0,
+   0.3,
+   0.55,
+   0.68,
+   0.8,
+   0.93,
+   1.1,
+   1.6
+  ],
+  "text": "A person playing badminton steps back turning side-on with the racket raised, swings the right arm high overhead to hit and steps through with the right foot."
+ },
+ "js": {
+  "t": [
+   0,
+   0.3,
+   0.55,
+   0.67,
+   0.78,
+   0.9,
+   1.12,
+   1.67
+  ],
+  "text": "A person playing badminton bends the knees, jumps up side-on and swings the right arm overhead in a powerful smash, then lands and steps forward."
+ },
+ "rh": {
+  "t": [
+   0,
+   0.3,
+   0.55,
+   0.68,
+   0.8,
+   0.93,
+   1.1,
+   1.6
+  ],
+  "text": "A person playing badminton steps back to the left turning side-on, swings the right arm around the head in an overhead hit and steps through."
+ },
+ "bo": {
+  "t": [
+   0,
+   0.28,
+   0.5,
+   0.63,
+   0.76,
+   1.02,
+   1.4
+  ],
+  "text": "A person playing badminton turns the back to the net stepping back to the left, swings the right arm overhead in a backhand and turns round again to a ready stance."
+ },
+ "ft": {
+  "t": [
+   0,
+   0.25,
+   0.42,
+   0.55,
+   0.72,
+   1.25
+  ],
+  "text": "A person playing badminton steps out to the right with the right foot, lifts the right elbow and hits forward beside the head with a long right arm, then steps back to a ready stance."
+ },
+ "bt": {
+  "t": [
+   0,
+   0.25,
+   0.42,
+   0.55,
+   0.72,
+   1.25
+  ],
+  "text": "A person playing badminton turns to the left, draws the right arm across the chest with the elbow high and swings it up and outward in a high backhand, then returns to a ready stance."
+ },
+ "fr": {
+  "t": [
+   0,
+   0.3,
+   0.5,
+   0.64,
+   0.82,
+   1.2,
+   1.6
+  ],
+  "text": "A person playing badminton steps back and to the right with a long step, turned side-on, swings the right arm flat beside the body in a late forehand, then steps back to a ready stance."
+ },
+ "br": {
+  "t": [
+   0,
+   0.3,
+   0.52,
+   0.66,
+   0.84,
+   1.25,
+   1.65
+  ],
+  "text": "A person playing badminton turns the back and takes a long step back to the left with the right foot across, swings the right arm out in a late backhand, then turns round again to a ready stance."
+ },
+ "fx": {
+  "t": [
+   0,
+   0.26,
+   0.46,
+   0.64,
+   0.83,
+   1.2,
+   1.75
+  ],
+  "text": "A person playing badminton makes a wide step to the right with the right foot, reaches out with a long right arm and swings flat at chest height, then pushes back to a ready stance."
+ },
+ "bx": {
+  "t": [
+   0,
+   0.28,
+   0.48,
+   0.65,
+   0.84,
+   1.24,
+   1.75
+  ],
+  "text": "A person playing badminton crosses the right foot over in a wide step to the left, swings the right arm out in a flat backhand at chest height, then steps back to a ready stance."
+ },
+ "fu": {
+  "t": [
+   0,
+   0.34,
+   0.52,
+   0.7,
+   0.92,
+   1.3,
+   1.9
+  ],
+  "text": "A person playing badminton makes a long low lunge forward with the right foot, reaches down with the right arm to lift the shuttle from near the floor and swings up, then pushes back to a ready stance."
+ },
+ "bu": {
+  "t": [
+   0,
+   0.34,
+   0.52,
+   0.7,
+   0.92,
+   1.32,
+   1.9
+  ],
+  "text": "A person playing badminton crosses the right foot over in a long low lunge forward to the left, reaches down with a backhand to lift the shuttle from near the floor and swings up, then steps back."
+ }
+}

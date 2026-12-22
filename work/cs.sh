@@ -1,0 +1,2 @@
+# cs.sh page... : share of hits played by a whole-body performance, 24 seeds
+cd "$(dirname "$0")"; for p in "$@"; do rm -f sc/cs_*.txt; for g in "1 2 3 4" "5 6 7 8" "9 10 11 12" "13 14 15 16" "17 18 19 20" "21 22 23 24"; do for s in $g; do (node shot.mjs "http://127.0.0.1:8821/court_05/work/$p?qa" - "const SEC=60,LVL='normal',SEEDN=$s;$(cat castdbg.js)" 640 360 $((9360+s)) > sc/cs_$s.txt 2>/dev/null)& done; wait; done; cat sc/cs_*.txt | grep -o '"hits":[0-9]*,"with":[0-9]*' | tr -dc '0-9,\n' | awk -F, -v p=$p '{n++;h+=$1;w+=$2}END{print p,n" seeds",h,w,w/h}'; done

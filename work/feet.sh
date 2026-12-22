@@ -1,0 +1,11 @@
+# feet.sh "<seeds>" <sec> <page> <port base>: feet.js over the seeds, added up
+cd "$(dirname "$0")"; k=$4; for s in $1; do (node shot.mjs "http://127.0.0.1:8821/court_05/work/$3?qa" - "const SEC=$2,SEEDN=$s;$(cat feet.js)" 640 360 $k > sc/ft_$3_$s.txt)& k=$((k+1)); done; wait
+node -e '
+const fs=require("fs"),A=process.argv.slice(1).map(f=>{const t=fs.readFileSync(f,"utf8").trim().split("\n");for(const l of t.slice(0,-1))console.log(l.slice(0,300));try{return JSON.parse(t.at(-1))}catch{console.log(t.at(-1).slice(0,500));return null}}).filter(Boolean),p=(a,u)=>{a.sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)*u)]:0},cat=k=>{const o={};for(const a of A)for(const[n,v]of Object.entries(a[k]))(o[n]||=[]).push(...v);return o};
+for(const k of["con","gnd"])console.log(k==="con"?"labelled feet":"toes under 3.5 cm",Object.entries(cat(k)).map(([n,v])=>`${n} n${v.length} p90 ${p(v,.9)} p95 ${p(v,.95)} p99 ${p(v,.99)}`).join(" | "));
+const S={};let n=0,h=0;for(const a of A){n+=a.spN;h+=a.spH;for(const[k,v]of Object.entries(a.spk))S[k]=(S[k]||0)+v}console.log("jerks away from the hit",n,"near it",h,Object.entries(S).sort((a,b)=>b[1]-a[1]).slice(0,16).map(e=>e.join(":")).join(", "));
+console.log("big",A.flatMap(a=>a.big).sort((a,b)=>parseInt(b)-parseInt(a)).slice(0,+process.env.BIG||8).join(" ; "));
+const l=A.flatMap(a=>a.lun);console.log("deep hit (feet 1.1 m apart) to legs together s: n",l.length,"p10",p(l,.1),"p50",p(l,.5),"| feet apart after the hit",Object.entries(cat("wide")).sort((a,b)=>a[0]-b[0]).map(([m,v])=>`${m}ms ${p(v,.5)}/${p(v,.9)}`).join(" "));
+console.log("trunk pitch after overheads",Object.entries(cat("hun")).sort((a,b)=>a[0]-b[0]).map(([m,v])=>`${m}:${p(v,.5).toFixed(0)}`).join(" "),"| head against hips .15-.5 s p10/p50 m/s",p(A.flatMap(a=>a.still),.1),p(A.flatMap(a=>a.still),.5));
+const P=A.flatMap(a=>a.path);console.log("wind-ups",P.length,"racket top path p50",p(P.map(x=>x[0]),.5),"p90",p(P.map(x=>x[0]),.9),"straight p50",p(P.map(x=>x[1]),.5),"path/straight p50",p(P.map(x=>+(x[0]/Math.max(.3,x[1])).toFixed(2)),.5),"p90",p(P.map(x=>+(x[0]/Math.max(.3,x[1])).toFixed(2)),.9),"side reversals per wind-up",(P.reduce((a,x)=>a+x[2],0)/P.length).toFixed(2));
+' $(for s in $1; do echo sc/ft_$3_$s.txt; done)

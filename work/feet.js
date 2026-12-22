@@ -1,0 +1,15 @@
+// feet, jerks and changes of movement in numbers. const SEC, SEEDN
+(()=>{const q=qa,{game,user,other,T}=q;let s=SEEDN*7919+13;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};q.setPilot('normal');game.reset(1);q.place();const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),O={con:{},gnd:{},spk:{},spN:0,spH:0,steps:0,t:0,lun:[],wide:{},path:[],hun:{},big:[],still:[]};
+const names=['LeftToeBase','RightToeBase'],B=['Head','LeftHand','RightHand','LeftForeArm','RightForeArm','LeftShin','RightShin','Chest','Hips'];const st=[user,other].map(p=>({p,a:p.actor}));const add=(o,k,v)=>(o[k]||=[]).push(+v.toFixed(3));
+const H=game.on.hit;game.on.hit=(i,h,tr)=>{H(i,h,tr);const o=st[i];o.hit=game.t;o.hy=h.pos.y;o.hk=o.p.walk.action?.kind;o.hold=[]};
+for(let t=0;t<SEC;t+=1/60){q.step(1/60);for(const o of st){const X=o.a.X,i=o.a.i,W=o.p.walk,k=W.action?.kind||(o.p.input.easy?'easy':'move'),now=[...names,...B].map(n=>X[i[n]].clone());
+ if(o.prev){for(let f=0;f<2;f++){const a=o.prev[f],b=now[f],v=Math.hypot(a.x-b.x,a.z-b.z)*60;if(W.con[f]>0&&o.pc[f]>0)add(O.con,k,v);if(a.y<.035&&b.y<.035)add(O.gnd,k,v)}
+  if(o.pp)for(let j=2;j<now.length;j++){const acc=now[j].clone().sub(o.prev[j]).sub(o.prev[j].clone().sub(o.pp[j])).length()*3600,near=o.p.state==='swing'&&Math.abs(o.p.t-o.p.meet)<.075;if(acc>(/Hand/.test(B[j-2])?900:500)){if(near)O.spH++;else{O.spN++;const K=B[j-2]+' '+k+' '+o.p.state;O.spk[K]=(O.spk[K]||0)+1;O.big.push([Math.round(acc),K,W.action?W.action.take.name+' '+(W.f-W.action.take.start).toFixed(0):'',t.toFixed(2)].join(' '))}}}}
+ const sep=Math.hypot(now[0].x-now[1].x,now[0].z-now[1].z);if(o.hit!==undefined){const e=game.t-o.hit;for(const m of[.0,.2,.4,.6,.8])if(e>=m&&e-1/60<m)add(O.wide,Math.round(m*1000),sep);
+  if(e<1/60)o.deep=sep>1.1?game.t:0;if(o.deep&&sep<.5){O.lun.push(+(game.t-o.deep).toFixed(2));o.deep=0}
+  if(o.hy>1.75&&e<=.82){const c=now[2+7],n=now[2],h=now[2+8],pitch=Math.atan2(Math.hypot(c.x-h.x,c.z-h.z),c.y-h.y)*57.3;for(const m of[0,.1,.2,.3,.4,.5,.6,.8])if(e>=m&&e-1/60<m)add(O.hun,Math.round(m*1000),pitch);const lh=n.clone().sub(h);if(o.lh&&e>.15&&e<.5)O.still.push(+(lh.distanceTo(o.lh)*60).toFixed(2));o.lh=lh}}
+ // the racket hand while a new stroke is prepared, seen from the chest
+ const g=o.a.X[i.RightHand].clone().sub(X[i.Chest]).applyQuaternion(new T.Quaternion().setFromAxisAngle(V(0,1,0),-o.p.strokeYaw()));const top=o.p.club?V(0,.6,0).applyQuaternion(o.p.club.q).add(o.p.club.g).sub(X[i.Chest]).applyQuaternion(new T.Quaternion().setFromAxisAngle(V(0,1,0),-o.p.strokeYaw())):g;
+ if(o.p.state==='wind'){if(o.st!=='wind')o.w=[top];else o.w?.push(top)}else if(o.w){const w=o.w;o.w=null;if(w.length>8){let L=0,rev=0,ext=w[0].x,dir=0;for(let j=1;j<w.length;j++){L+=w[j].distanceTo(w[j-1]);const d=w[j].x-ext;if(dir>=0&&d>0||dir<=0&&d<0){ext=w[j].x;dir||=Math.abs(d)>.12?Math.sign(d):0}else if(Math.abs(d)>.25){rev++;dir=Math.sign(d);ext=w[j].x}}O.path.push([+L.toFixed(2),+w[0].distanceTo(w[w.length-1]).toFixed(2),rev])}}
+ o.st=o.p.state;o.pc=[...W.con];o.pp=o.prev;o.prev=now}}
+return JSON.stringify(O)})()

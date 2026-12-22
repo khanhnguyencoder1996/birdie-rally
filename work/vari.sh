@@ -1,0 +1,3 @@
+# bash vari.sh <name> "<sed expression>" [file] : a page v_<name>.html with one thing changed in bot.js (or file), to try a number without touching src
+cd "$(dirname "$0")/.."; T3=E:/roblox-shorts/third_party/three_pkg/package; rm -rf work/v_src_$1; cp -r src work/v_src_$1; sed -i "$2" work/v_src_$1/${3:-bot.js}; cmp -s src/${3:-bot.js} work/v_src_$1/${3:-bot.js} && echo UNCHANGED
+node E:/tools/npm-global/node_modules/esbuild/bin/esbuild work/v_src_$1/main.js --bundle --format=esm --log-level=warning --alias:three/addons=$T3/examples/jsm --alias:three=$T3/build/three.module.js --outfile=work/v_$1.bundle.js; sed "s#__MAIN__#<script type=\"module\" src=\"v_$1.bundle.js\"></script>#" src/shell.html > work/v_$1.html

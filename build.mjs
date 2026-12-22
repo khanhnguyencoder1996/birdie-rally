@@ -20,7 +20,7 @@ if(!matchMedia('(any-pointer:fine)').matches)document.querySelector('#menu p').t
 const get=async(n)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad)load.textContent='Đang tải… '+Math.min(99,Math.round(got/T*100))+' %'}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
 window.FILES=(n)=>get(n).catch((e)=>{bad=1;console.warn(e);throw Error('không tải được dữ liệu trò chơi. Bạn thử tải lại trang.')})}</script>`;
 let page = readFileSync('src/shell.html', 'utf8');
-page = page.replace('<title>Đang mở…</title>', '<title>Điểm chạm</title><meta name="description" content="Cầu lông góc nhìn thứ nhất, chơi ngay trong trình duyệt bằng chuột và bàn phím.">');
+page = page.replace('<title>Đang mở…</title>', '<title>Điểm chạm</title><meta name="description" content="Cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt bằng chuột và bàn phím.">');
 page = page.replace(/<p id="testers"[\s\S]*?<\/p>\n?/, ''); // only for the shared trial on claude.ai
 page = page.replace('__MAIN__', () => loader + `<script type="module" src="game.js?v=${v}"></script>`);
 writeFileSync(OUT + '/index.html', page);

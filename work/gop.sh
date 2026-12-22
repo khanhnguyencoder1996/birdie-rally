@@ -1,0 +1,5 @@
+# gop.sh <name>... : three-way merge of the copies court_05_nhanh_<name> into this version (their goc/ is the common ground); prints conflicts
+cd "$(dirname "$0")/.."; for n in "$@"; do D=../court_05_nhanh_$n; echo "== $n"
+for f in $(cd $D/src; ls); do b=$D/goc/src/$f; if [ ! -f $b ]; then echo "new src/$f"; cp $D/src/$f src/$f; continue; fi; cmp -s $D/src/$f $b && continue; if git merge-file --diff3 -L main -L goc -L $n src/$f $b $D/src/$f; then echo "ok src/$f"; else echo "CONFLICT src/$f: $(grep -c '^<<<<<<<' src/$f)"; fi; done
+cmp -s $D/work/motion_db.py $D/goc/motion_db.py || { git merge-file --diff3 -L main -L goc -L $n work/motion_db.py $D/goc/motion_db.py $D/work/motion_db.py && echo "ok motion_db.py" || echo "CONFLICT motion_db.py"; }
+(cd $D/work; find . -maxdepth 2 -type f -newer ../goc/motion_db.py \( -name '*.js' -o -name '*.mjs' -o -name '*.py' -o -name '*.sh' -o -name '*.json' -o -name '*.md' \) -not -name '*.bundle.js' -not -name 'motion.json') | sed 's/^/  work: /'; done

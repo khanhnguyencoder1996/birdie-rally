@@ -1,0 +1,1 @@
+(()=>{const db=qa.user.walk.db,o=[];for(const K of db.strokes.filter(k=>/oh|rh|js|fr/.test(k.cat))){const f=K.take.start,h=db.hips;o.push(K.cat+' '+K.take.name+' '+[-8,-4,-2,0,2,4,6,8,10,12].map(d=>{const i=f+K.hit+d;return d+':'+h[i*3+1].toFixed(2)}).join(' '))}return o.join('\n')})()

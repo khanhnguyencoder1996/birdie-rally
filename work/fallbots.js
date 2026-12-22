@@ -1,0 +1,1 @@
+(()=>{const q=qa,{game}=q;let s=SEEDN*7919+13;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};q.setPilot(LVL);q.bot.lv=q.pilot.lv;game.reset(1);q.place();for(let t=0;t<SEC;t+=1/60)q.step(1/60);return JSON.stringify({run:LVL+SEEDN,sum:FALL(),list:FALL.list,pt:FALL_PT})})()

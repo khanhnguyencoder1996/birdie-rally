@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; k=9840; for s in $1; do (node shot.mjs "http://127.0.0.1:8821/court_05/work/$2?qa" - "(()=>{let s=$((s*7919+13));Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}})();$(sed 's/SEC/50/;s/KEYS/1/;s/VIEW/1/' novice.js)" 640 360 $k > sc/nk_$s.txt 2>&1)& k=$((k+1)); sleep .3; done; wait; for s in $1; do echo "$s $(cut -c1-60 sc/nk_$s.txt | tail -1)"; done
+for s in $1; do tail -1 sc/nk_$s.txt; done | sed 's/%//g' | awk '{d+=$2;c+=$2*$5/100;v+=$2*$7/100}END{printf "SUM %d touch %.1f in %.1f\n",d,100*c/d,100*v/d}'

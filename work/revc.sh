@@ -1,0 +1,2 @@
+# revc.sh "<kinds regex>" <who 0|1> <out> <port> [page] [seed] [az] : strips of the hits played by those kinds
+cd "$(dirname "$0")"; node shot.mjs "http://127.0.0.1:8821/court_05/work/${5:-main.html?qa}" $3 "const WHO=$2,HITS=6,EVERY=.05,PRE=.45,N=14,LVL='hard',SEEDN=${6:-3},YMIN=0,YMAX=9,AZ=${7:-.6},DIST=3.7,W_=180,H_=240,SKIP=0;$(sed "s/&&sk--<=0/\&\&\/$1\/.test(P.walk.action?.take?.name||'-')\&\&sk--<=0/" rev.js)" 2520 1440 $4

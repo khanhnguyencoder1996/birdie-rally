@@ -1,0 +1,4 @@
+// where the player's services land, by pointer place, button and hold
+(()=>{const q=qa,{game,user,S}=q;S.paused=false;const O={};let tr=null;const H=game.on.hit;game.on.hit=(i,h,t)=>{H(i,h,t);tr??=t};game.on.ready=()=>false;let n=0,bad=[];
+for(const face of [1,-1])for(const cx of [-.9,-.5,0,.5,.9])for(const sc of [0,1])for(const hold of [.1,.3,.5,.8]){game.score=[sc,0];game.server=0;user.cancel();S.held=false;game.serve();q.place();tr=null;const run=(t)=>{for(let e=0;e<t;e+=1/60){q.step(1/60);q.camera(1/60)}};run(1.3);S.cx=cx;q.press(face);run(hold);S.cx=cx;q.letGo();run(.8);const c=sc?-1:1,p=tr?.p,ok=p&&tr.end==='floor'&&p.z<-1.98&&p.z>-6.7&&-c*p.x>-.02&&-c*p.x<2.61;n++;if(!ok)bad.push([face,cx,'court'+c,hold,tr?.end,p?.x.toFixed(2),p?.z.toFixed(2)].join(' '))}
+return n+' services, faults '+bad.length+'\n'+bad.join('\n')})()

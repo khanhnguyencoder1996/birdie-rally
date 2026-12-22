@@ -1,0 +1,2 @@
+# nv.sh "<seeds>" page... : touch and in rates of the pretend beginner added up
+cd "$(dirname "$0")"; S=$1; shift; for p in "$@"; do bash novice.sh 50 "$S" "$p" 2>&1 | sed 's/%//g' | awk -v p="$p" '{for(i=1;i<=NF;i++){if($i=="den")d=$(i+1);if($i=="cham")c=$(i+1);if($i=="vao")v=$(i+1)}k=/K0/?0:1;D[k]+=d;C[k]+=d*c/100;V[k]+=d*v/100}END{for(k=0;k<2;k++)printf "%s K%d %d balls touch %.0f in %.0f\n",p,k,D[k],100*C[k]/D[k],100*V[k]/D[k]}'; done

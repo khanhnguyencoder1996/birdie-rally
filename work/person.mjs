@@ -1,0 +1,19 @@
+// node person.mjs <page> <level> <target> [port] : a whole match in real time with real mouse events (no pointer lock), up to the card and into the next match
+import { open, sleep } from './real.mjs'; const [page = 'main.html', level = 'easy', target = '5', port = '9396'] = process.argv.slice(2);
+const p = await open('http://127.0.0.1:8821/court_05/work/' + page, { port: +port }); await p.pick('#o-level', level); await p.pick('#o-target', target); await p.on('#go'); await p.move(500, 0);
+await p.ev(`(()=>{window.LOG=[];window.EV=[];for(const k of ['mousedown','mouseup','contextmenu','dragstart','pointercancel','lostpointercapture'])addEventListener(k,e=>{EV.push(k+e.button+'@'+performance.now().toFixed(0)+(e.defaultPrevented?'P':'')+(e.target.id||e.target.tagName));if(EV.length>14)EV.shift()},true);const G=qa.game,P=G.on.point,V=G.on.serve;G.on.point=(w,y,n)=>{P(w,y,n);LOG.push([(performance.now()/1000).toFixed(1),G.score.join(':'),y,n,document.getElementById('msg').textContent].join(' '))};window.F=[];let l=0;(function f(t){if(l)F.push(t-l);l=t;requestAnimationFrame(f)})(0)})()`);
+const t0 = Date.now(); let held = false, rel = .2, shots = 0, cur = 0; const R = (a, b) => a + Math.random() * (b - a);
+while (Date.now() - t0 < 200000) {
+  const s = JSON.parse(await p.ev(`(()=>{const q=qa,G=q.game,b=G.flying?G.now():null,m=q.meeting(),v=b&&new q.T.Vector3(b.x,b.y,b.z).project(q.cam);return JSON.stringify({end:!document.getElementById('end').hidden,st:G.state,srv:G.server,hand:G.bird.mode==='hand',last:G.last,since:G.t-G.since,x:v?.x,y:v?.y,cx:q.S.cx,cy:q.S.cy,m:m?.t,hit:G.hitAt,suit:q.S.suit,held:q.S.held,us:q.user.state})})()`)); if (s.end) break;
+  if (s.st === 'serve' && s.hand && s.srv === 0 && s.since > 1.2 && !held && s.us === 'ready') { await p.down(); held = true; await sleep(R(300, 700)); await p.up(); held = false; if ((p.tries = (p.lastT === s.hit ? p.tries || 0 : 0) + 1) > 3) { console.log('SERVICE REFUSED', await p.ev('JSON.stringify([qa.user.pos.x,qa.user.pos.z,qa.game.court(),qa.game.score,qa.game.server,qa.S.held,qa.S.wish,qa.S.wait,qa.S.paused,qa.user.state,qa.user.serveAs,qa.user.walk.action?.kind,qa.game.drop,qa.S.btn,document.hasFocus(),performance.now()|0,EV.join()])'), p.btn, p.x, p.y); if (p.tries > 5) process.exit(1); } p.lastT = s.hit; continue; }
+  if (s.last === 1 && s.x !== undefined) {
+    if (cur !== s.hit) { cur = s.hit; rel = R(.1, .4); }
+    const dx = Math.max(-60, Math.min(60, (s.x - s.cx) * 420)), dy = Math.max(-50, Math.min(50, -(s.y - s.cy) * 260)); p.x = Math.min(1270, Math.max(10, p.x)); p.y = Math.min(710, Math.max(10, p.y)); if (Math.abs(dx) + Math.abs(dy) > 4) await p.move(Math.max(10 - p.x, Math.min(1270 - p.x, dx)), Math.max(10 - p.y, Math.min(710 - p.y, dy)), 2);
+    if (!held && s.m !== undefined && s.m < .8) { await p.down(s.suit < 0 ? 'right' : 'left'); held = s.suit < 0 ? 'right' : 'left'; } else if (held && s.m !== undefined && s.m < rel) { await p.up(held); held = false; }
+  } else if (held) { await p.up(held); held = false; }
+  if (shots % 100 === 0) console.log(Math.round((Date.now() - t0) / 1000) + ' s', JSON.stringify(s));
+  if (++shots % 160 === 0) await p.shot(`shots/p_${shots / 160}.jpg`); await sleep(12);
+}
+console.log((await p.ev('LOG.join("\\n")'))); await sleep(1500); await p.shot('shots/p_end.jpg'); console.log('card', await p.ev(`document.getElementById('end').hidden?'none':document.getElementById('end').innerText.replace(/\\s+/g,' ')`), '| seconds', Math.round((Date.now() - t0) / 1000));
+console.log('frames ms p50/95/99', await p.ev('F.sort((a,b)=>a-b),[.5,.95,.99].map(k=>F[Math.floor(k*(F.length-1))].toFixed(1)).join()'));
+await p.on(await p.ev('document.getElementById("next").hidden') ? '#again' : '#next'); await sleep(500); console.log('next match', await p.ev('qa.opt.level+" "+qa.game.score+" paused "+qa.S.paused'), 'errors', p.errs.length, p.errs.slice(0, 2)); await p.close(); process.exit(0);

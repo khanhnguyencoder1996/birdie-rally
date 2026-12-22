@@ -1,0 +1,1 @@
+CKP={a:[],b:[]};{const G=qa.game,P=G.on.point,V=G.on.serve,H=G.on.hit;let t0=0,s=0;G.on.point=(...x)=>{P(...x);t0=G.t};G.on.serve=(i)=>{V(i);if(t0)CKP.a.push(G.t-t0);s=G.t};G.on.hit=(i,...x)=>{H(i,...x);if(G.count===1&&t0&&i===1)CKP.b.push(G.t-t0)}}

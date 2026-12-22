@@ -1,8 +1,11 @@
-# python outs.py <page+aim, e.g. main1> : where the shots that miss the court go, by face and height
-import glob,re,sys
-for f in ['1','-1']:
-    R=[]
-    for p in glob.glob('shots/base_'+sys.argv[1]+'_'+f+'_*.txt'):
-        for m in re.finditer(r' y([\d.]+) side(-?1) f([\d.]+) string ctr(\d+) (\d+)km/h el(-?\d+) from (-?[\d.]+),([\d.]+) → floor (-?[\d.]+),(-?[\d.]+)',open(p,encoding='utf8').read()): R.append([float(x) for x in m.groups()])
-    o=[r for r in R if abs(r[8])>2.6 or r[9]<-6.7]; print('mat',f,'cham san',len(R),'ra',len(o),'| ngang',sum(abs(r[8])>2.6 for r in o),'(trai',sum(r[8]<-2.6 for r in o),'phai',sum(r[8]>2.6 for r in o),') dai',sum(r[9]<-6.7 for r in o))
-    for r in sorted(o,key=lambda r:r[0])[:16]: print('   cao',r[0],'luc',r[2],'kmh',int(r[4]),'ngua',int(r[5]),'tu',r[6],r[7],'-> ',r[8],r[9])
+import json,glob,sys
+for p in ('base','main'):
+    n=0;O=[];A=[]
+    for f in glob.glob('shots/out_'+p+'*'):
+        t=open(f).read()
+        try: d=json.loads(t)
+        except Exception: print(f,t[:200]); continue
+        n+=d['n'];O+=d['o'];A+=d['lat']
+    side=[o for o in O if o['why']=='out' and abs(o['at'][0])>2.55]; long=[o for o in O if o['why']=='out' and abs(o['at'][0])<=2.55]
+    print(p,'hits',n,'wide',len(side),'long',len(long),'net',sum(o['why']=='net' for o in O),'mean |lat| %.2f'%(sum(abs(a[1]) for a in A)/len(A)),'mean |ang| %.1f'%(sum(abs(a[2]) for a in A)/len(A)))
+    for o in O: print('  ',o)
