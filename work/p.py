@@ -1,0 +1,8 @@
+def ed(p,L):
+    s=open(p,encoding='utf-8').read()
+    for a,b in L: assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+    open(p,'w',encoding='utf-8').write(s)
+ed('src/main.js',[("let msgT = 0; function msg","var msgT; function msg")])
+ed('src/actor.js',[("    const I = this.i, hinge =","    // the free hand's fingers: open, or closed on a shuttle's feathers (the grip mirrored, half way)\n    this.pinchW = 0; this.fingers = Object.entries(grasp).map(([n, q]) => { const b = node(n.replace('Right', 'Left')); return b && { b, a: b.quaternion.clone(), q: Q().set(q[0], -q[1], -q[2], q[3]), k: /Thumb/.test(n) ? .8 : /Index|Middle/.test(n) ? .62 : .8 }; }).filter(Boolean); this.tips = ['LeftHandThumb4', 'LeftHandIndex4', 'LeftHandMiddle4'].map(node).filter(Boolean);\n    const I = this.i, hinge ="),
+("  eyes(out) {","  pinch(w) { if (Math.abs(w - this.pinchW) > .002) { this.pinchW = w; for (const f of this.fingers) f.b.quaternion.copy(f.a).slerp(f.q, w * f.k); } }\n  /** Between the free hand's thumb and fingers. */\n  tip(out) { out.set(0, 0, 0); for (const b of this.tips) out.add(b.getWorldPosition(t3)); const a = this.tips[0].getWorldPosition(t3); return out.sub(a).multiplyScalar(.5 / (this.tips.length - 1)).addScaledVector(a, .5); }\n  eyes(out) {")])
+ed('src/player.js',[("    a.pose(W, {","    this.pinchW = ease(this.pinchW || 0, this.serveHand ? 1 : .25, 12, dt); a.pinch(this.pinchW); if (this.serveHand) { const e = this.serveHand.clone().addScaledVector(UP, -.012).sub(a.tip(V())); this.gripOff = (this.gripOff || V()).addScaledVector(e, .3).clampLength(0, .28); this.serveHand.add(this.gripOff); }\n    a.pose(W, {")])

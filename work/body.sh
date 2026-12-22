@@ -1,0 +1,3 @@
+#!/bin/bash
+# bash work/body.sh <page> <sec> "<feeds>" : what the body does in real strokes of the pretend player, both buttons
+cd "$(dirname "$0")"; k=${PORT:-9501}; for d in ${3:-mix}; do for f in 1 -1; do J=$(sed "s/HELP/.5/;s/SHOW/0/;s/SEC/$2/;s/TERR/.045/g;s/ERR/.07/g;s/let sd=7/let sd=11/;s/STR/true/;s/JMP/0/;s/TRK/.8/;s/HANDS/1/" human.js); J="const AIMB=1,BODY=${BODY:-1},DRILL='$d';${J//FACE/$f}"; node shot.mjs "http://127.0.0.1:8821/court_05/work/$1.html?qa" - "$J" 640 360 $k > /tmp/body_${d}_$f & k=$((k+1)); sleep .6; done; done; wait; for d in ${3:-mix}; do cat /tmp/body_${d}_1 /tmp/body_${d}_-1; done

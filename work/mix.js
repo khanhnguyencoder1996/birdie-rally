@@ -1,0 +1,5 @@
+// the sounds of one game laid out as they were heard, through the real mixer: levels with and without the shuttle, crowding, clicks, overload
+(async()=>{const L=await CUES,A=qa.audio,sr=48000,N=40;A.volume(.8);const C=new OfflineAudioContext(2,sr*N,sr),g=A.graph(C),dry=new OfflineAudioContext(2,sr*N,sr),gd=A.graph(dry);for(const [t,k,o] of L)if(t<N-1.5){A.play(k,o,g,t+.02);if(k==='step'||k==='squeak'||k==='land')A.play(k,o,gd,t+.02)}
+const b=await C.startRendering(),d=await dry.startRendering(),x=b.getChannelData(0),y=d.getChannelData(0),db=v=>(20*Math.log10(v+1e-9)).toFixed(1),rms=(a,i,n)=>{let s=0;for(let j=i;j<i+n;j++)s+=(a[j]||0)**2;return Math.sqrt(s/n)};let pk=0,cl=0;for(const v of x){pk=Math.max(pk,Math.abs(v));if(Math.abs(v)>.985)cl++}
+const st=[],sq=[];for(const [t,k,o] of L)if(t<N-1.5){if(k==='string')st.push(rms(x,(t+.02+(o.dist||0)/343)*sr|0,sr*.05|0));}const F=[];for(let i=0;i+4800<x.length;i+=4800)F.push(rms(y,i,4800));F.sort((a,b)=>a-b);st.sort((a,b)=>a-b);
+return `dinh ${db(pk)} dB, mau cham tran ${cl} | tieng cau p50 ${db(st[st.length>>1])} | tieng chan p50 ${db(F[F.length>>1])} p95 ${db(F[F.length*.95|0])} max ${db(F[F.length-1])} dB`})()

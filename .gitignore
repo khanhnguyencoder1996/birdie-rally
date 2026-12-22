@@ -1,0 +1,18 @@
+# built
+node_modules/
+/dist/
+/web/
+DiemCham_05.html
+.vercel/
+.env*
+
+# workshop leftovers: kept on this PC only
+work/shots/
+work/pack/
+work/truoc_*/
+work/*.npy
+work/*.bundle.js
+work/*.html
+work/p[0-9]*.py
+work/__pycache__/
+*.log

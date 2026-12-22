@@ -1,0 +1,9 @@
+// first person (above) and third person (below): each face of the racket where the place does not ask for it
+(async()=>{const q=qa,{S,user,other,game}=q;q.setPilot(null);S.paused=false;S.playing=true;document.getElementById('menu').hidden=true;q.renderer.setPixelRatio(1);const w=440,h=248;q.hall.size(w,h,1);q.cam.aspect=w/h;q.cam.updateProjectionMatrix();q.opt.follow=0;q.opt.stretch=false;
+const CASES=[[1,.25,-.2,'trong hoi phai'],[1,.6,-.2,'trong phai'],[1,.4,.3,'trong phai cao']],TS=[-1,-.05,0,.06,.16];
+const c=document.createElement('canvas');c.width=w*5;c.height=h*2*CASES.length;const x=c.getContext('2d');let ci=0;const log=[];
+for(const [F,cx,cy,name] of CASES){game.reset(1);q.bot.serveAt=1e9;q.place();S.yaw=Math.PI;S.pitch=-.05;S.view=0;game.state='rally';game.flying=true;game.last=0;const hold=()=>{S.cx=cx;S.cy=cy;S.yaw=Math.PI;S.pitch=-.05;q.bot.serveAt=1e9};
+for(let i=0;i<40;i++){hold();q.step(1/120);S.view=0;q.camera(1/120)}q.press(F);for(let i=0;i<70;i++){hold();q.step(1/120);q.camera(1/120)}for(let i=0;i<0;i++);let st=null,k=0,worst=0,wt=0;
+const shot=()=>{for(const vw of [0,1]){S.view=vw?3:0;S.orbit=vw?.7:0;q.camera(1e-4);q.drawBird();q.hall.render(.016,{user,other,S,game});const X=k*w,Y=(ci*2+vw)*h;x.drawImage(q.renderer.domElement,X,Y,w,h);x.fillStyle='#ff0';x.font='15px Arial';if(!vw)x.fillText(name+' '+TS[k],X+6,Y+18)}S.view=0;q.camera(1e-4);k++};
+shot();q.letGo();st=user.meet;let t=0;while(k<TS.length){hold();q.step(1/240);q.camera(1/240);t+=1/240;if(user.actor.report.reach>worst){worst=user.actor.report.reach;wt=t-st}if(t>=st+TS[k])shot()}log.push(name+' side '+user.side+' tay hụt '+(worst*100).toFixed(0)+' cm luc '+(wt*1000|0)+' ms');for(let i=0;i<200;i++)q.step(1/120);ci++}
+document.body.innerHTML='';document.body.append(c);c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh';return log.join('\n')})()
