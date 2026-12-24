@@ -53,7 +53,7 @@ export class Juice {
   pace(dt) {
     const g = this.game, b = g.bird; if (this.pilot() && !this.show) return 1; if (this.stop > 0) { this.stop -= dt; return .05; }
     let w = 1; if (g.flying && !g.drill && g.last !== null && !b.fell && !b.served && b.tr.end === 'floor') { const left = b.tr.time - (g.t - b.t0); if (left < .42 && left > 0) { this.sure ||= this.lost(left); if (this.sure) w = .48; } }
-    return this.k = ease(this.k, w, w < this.k ? 24 : 10, dt);
+    { const u = this.user; if (u.state === 'dive' && u.dv && u.t < u.dv.T + .05) w = Math.min(w, .7); } /* he flies: one sees whether it comes off */ return this.k = ease(this.k, w, w < this.k ? 24 : 10, dt);
   }
   /** What the end of this rally was, in a few words; null for an ordinary one. [text, seconds] */
   line(w, why, n) {

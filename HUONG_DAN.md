@@ -32,7 +32,7 @@ Bạn tự chạy hoàn toàn, chân không tự bước tới cầu.
 - Đánh xong thì chạy về giữa sân, cú sau sẽ gần hơn.
 
 ## Bay người cứu cầu
-Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột** (hoặc **Space**): vận động viên tự bay người ra, hất cầu lên cao, trượt bụng rồi chống tay đứng dậy. Mất khoảng 1,5 giây là chạy lại được, giữ phím chạy thì đứng dậy nhanh hơn. Bấm quá muộn thì vẫn bay, nhưng hụt. Minh cũng biết bay cứu cầu.
+Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột** (hoặc **Space**): vận động viên tự bay người ra, hất cầu lên cao, trượt bụng rồi chống tay đứng dậy. Mất khoảng 1,5 giây là chạy lại được, giữ phím chạy thì đứng dậy nhanh hơn. Khi vận động viên bay ra, đường cầu chậm lại một nhịp để tay kịp với tới. Quả nào có bay cũng không tới được thì vận động viên không lao theo. Minh cũng biết bay cứu cầu.
 
 ## Ngắm
 - Dấu ngắm đặt được khắp sân bên kia: sâu cuối sân, sát lưới, hai góc.

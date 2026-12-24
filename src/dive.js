@@ -32,12 +32,25 @@ export function lacks(p, tr, e, run) {
   }
   return best;
 }
+/** Nobody gets there in t seconds, whatever the performances may say (measured over all of them, with room to spare). */
+const beyond = (p, q, t) => { const v = p.walk.vel, m = Math.min(t, .4); return Math.hypot(q.x - p.pos.x - v.x * m, q.z - p.pos.z - v.z * m) > 1.5 + 4.2 * t; };
 /** The same by the performances themselves: how much further than his run and one long step the best of them would have to carry him (m), at the best moment of the shuttle's way. */
 export function misses(p, tr, e) {
-  const side = p.side; let best = 9; for (const s of [side, -side]) { p.side = s; for (let t = .16; t < Math.min(tr.time - e - .03, .86) && best > .02; t += .07) { const q = at(tr, e + t); if (q.y < .14 || q.y > 2.3) continue; const k = p.seekAt(V(q.x, q.y, q.z), t, false); if (k) best = Math.min(best, k.step); } } p.side = side; return best;
+  const side = p.side; let best = 9; for (const s of [side, -side]) { p.side = s; for (let t = .16; t < Math.min(tr.time - e - .03, .86) && best > .02; t += .07) { const q = at(tr, e + t); if (q.y < .14 || q.y > 2.3 || beyond(p, q, t)) continue; const k = p.seekAt(V(q.x, q.y, q.z), t, false); if (k) best = Math.min(best, k.step); } } p.side = side; return best;
+}
+/** The same flight with everything after the moment e told k times as slow (it slows down over a twelfth of a second): the way through the hall stays, so does the place where it comes down. */
+export function eased(tr, e, k) {
+  const path = [], h = .005, r = 1 - 1 / k, end = tr.time; let u = 0, t = 0; const put = (w) => { const q = at(tr, u); path.push({ t, x: q.x, y: q.y, z: q.z, vx: q.vx * w, vy: q.vy * w, vz: q.vz * w }); };
+  for (let i = 0; i < 4000; i++) { const w = u < e ? 1 : 1 - r * smooth(0, .085, t - e); put(w); if (u + h * w >= end) { t += (end - u) / w; u = end; put(w); break; } u += h * w; t += h; }
+  return { ...tr, time: t, path, slow: k };
+}
+/** The earliest moment of the shuttle's way at which one of the performed strokes, with his run and one long step, has the strings there: seconds from now, or null. */
+export function reached(p, tr, e, { most = .05, last = 0, part = -1 } = {}) {
+  const side = p.side, L = []; let T = null; for (let t = .16, i = 0; t < Math.min(tr.time - e - .03, .86); t += .06, i++) { if (part >= 0 && i % 3 !== part) continue; const q = at(tr, e + t); if (q.y >= .14 && q.y <= 2.3 && !beyond(p, q, t)) L.push([t, V(q.x, q.y, q.z)]); }
+  for (const [t, X] of last ? L.slice(-last) : L) { for (const s of [side, -side]) { p.side = s; const k = p.seekAt(X, t, false); if (k && k.step <= most) { T = t; break; } } if (T !== null) break; } p.side = side; return T;
 }
 /** The dive that meets the shuttle: where on its way, which performance, how fast he has to fly. Null when there is none. net: the yaw of the way to the net; far: how much further than he can fly he still tries; lost: it is down before he can be there, he goes for it all the same. */
-export function seek(p, tr, e, { net = p.input.yaw, tmin = .31, tmax = .62, far = .25, side = 0, lost = false } = {}) {
+export function seek(p, tr, e, { net = p.input.yaw, tmin = .31, tmax = .62, far = .25, side = 0, lost = false, least = 1.9 } = {}) {
   const L = takes(p), W = p.walk, S = W.sim, s = Math.cos(net) < 0 ? 1 : -1; let best = null; if (!L.length || tr.end !== 'floor' && !tr.fell) return null; if (lost) tmin = tmax = clamp(tr.time - e + .05, .35, .46);
   for (let t = tmin; t <= tmax + 1e-6 && (lost || e + t < tr.time - .012); t += .02) {
     const b = lost ? { x: tr.p.x, y: .32, z: tr.p.z, vx: 0, vy: -3, vz: 0 } : at(tr, e + t), X = V(b.x, b.y, b.z); if (X.y > 1 || X.y < .26 || s * X.z < .25) continue;
@@ -45,7 +58,7 @@ export function seek(p, tr, e, { net = p.input.yaw, tmin = .31, tmax = .62, far 
       const M = K.M, hz = K.fps, i1 = M.hit - hz * t, i0 = clamp(i1, M.from, M.off - 9 * hz / 60), r1 = (M.hit - i0) / (hz * t); if (r1 > 1.4) continue; const Tr = (M.off - i0) / (hz * r1), sh = lerpAt(K.sh, M.hit, V()), hR = Math.sqrt(Math.max(.2, .985 * .985 - (X.y - sh.y) ** 2));
       const from = V(p.pos.x + S.vx * Tr / 2, 0, p.pos.z + S.vz * Tr / 2), H = X.clone().setY(0); let phi = Math.atan2(X.x - from.x, X.z - from.z), Y = 0;
       for (let k = 0; k < 4; k++) { Y = phi - K.beta; const E = rotY(V(sh.x, 0, sh.z), Y).add(V(Math.sin(phi), 0, Math.cos(phi)).multiplyScalar(hR)); H.set(X.x - E.x, 0, X.z - E.z); const x = H.x - from.x, z = H.z - from.z; if (Math.hypot(x, z) > .15) phi = Math.atan2(x, z); }
-      const a = wrap(phi - net); if (Math.abs(a) > 1.68) continue; /* to the front and to the sides: with his back to the net nobody plays a shuttle lying down */ const l = (H.x - from.x) * Math.sin(phi) + (H.z - from.z) * Math.cos(phi), v = l / (t - Tr / 2), on = S.vx * Math.sin(phi) + S.vz * Math.cos(phi), most = Math.min(FLY, Math.max(0, on) + PUSH * Tr); if (v < 1.9 || !lost && v > most + far / (t - Tr / 2)) continue;
+      const a = wrap(phi - net); if (Math.abs(a) > 1.68) continue; /* to the front and to the sides: with his back to the net nobody plays a shuttle lying down */ const l = (H.x - from.x) * Math.sin(phi) + (H.z - from.z) * Math.cos(phi), v = l / (t - Tr / 2), on = S.vx * Math.sin(phi) + S.vz * Math.cos(phi), most = Math.min(FLY, Math.max(0, on) + PUSH * Tr); if (v < least || !lost && v > most + far / (t - Tr / 2)) continue;
       const turn = Math.abs(wrap(Y - (K.R(M.hit, 2) - headAt(K, i0)) - W.yaw)), c = .3 * Math.max(0, v - 3.4) + 1.1 * Math.abs(X.y - .45) + 8 * Math.max(0, .33 - X.y) /* a racket on the floor has no room to swing */ + .5 * Math.abs(t - .5) + .35 * turn + (v > most ? 2 : 0) + (side && Math.sign(-a || side) !== side ? .05 : 0) + .4 * Math.abs(r1 - 1);
       if (!best || c < best.c) best = { c, K, X, t, vin: V(b.vx, b.vy, b.vz), phi, Y, H, v: Math.min(v, most), most, short: Math.max(0, v - most) * (t - Tr / 2), a, turn, need: v };
     }
