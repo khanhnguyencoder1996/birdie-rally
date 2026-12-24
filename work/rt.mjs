@@ -1,7 +1,7 @@
 // node rt.mjs <main.html|goc.html> [names] : the game tested by real mouse and key events in real time, one line per test
 import { open, sleep } from './real.mjs';
 import { readFileSync } from 'fs'; const HARD = +/hard: \{[^}]*speed: ([\d.]+)/.exec(readFileSync('../src/bot.js', 'utf8'))[1]; // as fast as the hard level runs now
-const page = process.argv[2] || 'main.html', only = process.argv[3]?.split(','), U = 'http://127.0.0.1:8821/court_05/work/' + page, port = +(process.argv[4] || 9396);
+const page = process.argv[2] || 'main.html', only = process.argv[3]?.split(','), U = /^https?:/.test(page) ? page : 'http://127.0.0.1:8821/court_05/work/' + page, port = +(process.argv[4] || 9396);
 const p = await open(U, { port }), R = []; const say = (n, ok, x = '') => { R.push(ok); console.log(ok ? 'ok  ' : 'FAIL', n, typeof x === 'string' ? x : JSON.stringify(x)); };
 const g = (x) => p.ev(x), start = async () => { if (await g('!document.getElementById("menu").hidden')) { await p.on('#go'); await sleep(300); } };
 const fresh = async () => { await g('localStorage.clear()'); await p.load(); };

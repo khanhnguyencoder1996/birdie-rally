@@ -24,22 +24,23 @@ export class Match {
   /** Where the strings meet it: it has fallen a little by then. */
   met(i) { const h = this.drop?.h.clone() || this.hand(i), a = (SERVE[this.pl[i].serveAs] || SERVE.plain).fall; return h.setY(h.y - 4.7 * a * a); }
   launchServe(i, want, meet) { this.pl[i].gives8 = meet - (SERVE[this.pl[i].serveAs] || SERVE.plain).fall; this.drop = { i, t: this.t + meet - (SERVE[this.pl[i].serveAs] || SERVE.plain).fall, h: this.hand(i) }; }
-  fly(pos, v, who) { const o = { x: pos.x, y: pos.y, z: pos.z, vx: v.x, vy: v.y, vz: v.z }; this.bird = { mode: 'fly', tr: trace(o), t0: this.t, p: o }; if (who !== undefined) { this.last = who; this.hitAt = this.t; this.count++; } }
+  fly(pos, v, who) { const o = { x: pos.x, y: pos.y, z: pos.z, vx: v.x, vy: v.y, vz: v.z }; if (this.far) for (const k in o) o[k] = Math.round(o[k] * 1e5) / 1e5; /* over the line both reckon with the same figures: src/pvp.js */ this.bird = { mode: 'fly', tr: trace(o), t0: this.t, p: o }; if (who !== undefined) { this.last = who; this.hitAt = this.t; this.count++; } }
   get flying() { return this.bird?.mode === 'fly'; }
   now() { const b = this.bird; return b.mode === 'fly' ? at(b.tr, this.t - b.t0) : b.p; }
   update(dt) {
     const t1 = this.t + dt, b = this.bird;
+    if (b.mode === 'hand' && this.far && this.server) { b.p = this.far.held(); this.t = t1; return; } // in the friend's hand: as he has it
     if (b.mode === 'hand') {
       const h0 = this.drop?.h || this.hand(this.server), h = h0.clone().add(this.near(this.server)); const tp = !this.drop && this.pl[this.server].tipAt, e = tp ? smooth(.6, 1, this.pl[this.server].handW) : 1; b.p = tp ? { x: mix(tp.x, h.x, e), y: mix(tp.y, h.y, e), z: mix(tp.z, h.z, e), vx: 0, vy: -1, vz: 0 } : { x: h.x, y: h.y, z: h.z, vx: 0, vy: -1, vz: 0 }; this.pl[this.server].serveHand = h.clone().addScaledVector(V(0, 1, 0), .06);
       if (this.drop && t1 >= this.drop.t) { this.bird = { mode: 'fly', tr: trace({ x: h0.x, y: h0.y, z: h0.z, vx: 0, vy: -.02, vz: 0 }), t0: this.drop.t /* the moment itself, not the frame it lies in: on a forehand service that made up to four centimetres */, p: b.p, served: true }; this.drop = null; this.pl[this.server].serveHand = null; /* let go: the hand sinks on its own */ }
       this.t = t1; return;
     }
-    if (b.mode === 'dead') { this.t = t1; if (!this.over && (this.drill || !this.on.ready ? t1 - this.deadAt > (this.drill ? 1.1 : 2.3) : this.on.ready())) this.serve(); return; }
+    if (b.mode === 'dead') { this.t = t1; if (!b.waits && !this.over && (this.drill || !this.on.ready ? t1 - this.deadAt > (this.drill ? 1.1 : 2.3) : this.on.ready())) this.serve(); return; }
     const n = Math.max(1, Math.ceil(dt * 480)), h = dt / n;
     for (let k = 0; k < n; k++) {
       const B = this.bird, a = at(B.tr, this.t - B.t0), c = at(B.tr, this.t - B.t0 + h), p0 = P3(a), p1 = P3(c);
       for (let i = 0; i < 2; i++) {
-        const p = this.pl[i]; if (p.state === 'wind' || p.state === 'dive' && Math.abs(p.t - p.meet) > .06 || (p.state === 'swing' && p.walk.action?.kind === 'stroke' && Math.abs(p.t - p.meet) > .1) || (this.last === i && this.t - this.hitAt < .4) || (B.served && (i !== this.server || p.t < p.meet - .012))) continue; // the shuttle is let fall clear of the racket coming down
+        const p = this.pl[i]; if (this.far && (i || !this.far.plays(B)) || p.state === 'wind' || p.state === 'dive' && Math.abs(p.t - p.meet) > .06 || (p.state === 'swing' && p.walk.action?.kind === 'stroke' && Math.abs(p.t - p.meet) > .1) || (this.last === i && this.t - this.hitAt < .4) || (B.served && (i !== this.server || p.t < p.meet - .012))) continue; // the shuttle is let fall clear of the racket coming down
         if (p0.distanceToSquared(p.club.g) > 4) continue;
         const hit = this.rackets[i].sweep(p.at(k / n), p.at((k + 1) / n), p0, p1, h, V(a.vx, a.vy, a.vz));
         if (hit) { if (hit.approach > 44) { hit.out.sub(hit.incoming).multiplyScalar(44 / hit.approach).add(hit.incoming); hit.approach = 44; } /* no arm swings faster */ this.t += h; this.fly(hit.pos, hit.out, i); p.lastHit = this.t; p.outV = hit.out.length(); p.outUp = hit.out.y / Math.max(1, p.outV); this.bird.from = hit.incoming; this.pl[i].serveHand = null; this.on.hit?.(i, hit, this.bird.tr); return this.t = Math.max(this.t, t1 - 1e-9); }
@@ -58,9 +59,14 @@ export class Match {
     if (this.drill) { // no score: what became of the learner's own shot
       const hit = this.last === 0, r = !hit ? 'miss' : B.fell || side === 0 ? 'net' : inCourt(p, -1) ? 'in' : 'out'; this.bird = { mode: 'dead', p: { ...p, y: CORK } }; this.deadAt = this.t; this.state = 'point'; this.server = 1; this.pl.forEach((q) => q.serveHand = null); this.drop = null; this.on.drill?.(r, p); return;
     }
+    if (this.far?.settles(B, side)) return;
     if (this.last === null) { w = 1 - this.server; why = 'miss-serve'; }
     else if (B.fell || side === this.last) { w = 1 - this.last; why = 'net'; }
     else { const c = this.court(), first = this.count === 1, s = this.last === 0 ? -1 : 1, box = first ? s * c : null; const good = inCourt(p, s, box); w = good ? this.last : 1 - this.last; why = good ? 'in' : 'out'; }
+    this.give(w, why, p);
+  }
+  /** The rally is w's: the shuttle lies at p. */
+  give(w, why, p) {
     this.bird = { mode: 'dead', p: { ...p, y: CORK } }; this.deadAt = this.t; this.state = 'point'; this.score[w]++; const a = this.score[w], o = this.score[1 - w]; this.server = w; this.pl.forEach((q) => q.serveHand = null); this.drop = null;
     if ((a >= this.target && a - o >= 2) || a >= this.target + 9) { this.sets[w]++; this.past.push([...this.score]); if (this.sets[w] >= (this.need || 1)) this.over = true; else this.break = true; }
     this.on.point?.(w, why, this.count);

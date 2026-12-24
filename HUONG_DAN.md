@@ -45,6 +45,20 @@ Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột*
 - Không muốn chờ giữa hai loạt cầu thì bấm chuột: cả hai về chỗ ngay.
 - Loạt cầu dài thì có số đếm chạm, cú đập hay thì báo tốc độ. Hết trận có bảng kết quả: điểm ăn trực tiếp, lỗi, cú nhanh nhất, loạt cầu dài nhất, số lần bay người cứu cầu.
 
+## Đấu với bạn bè
+Mỗi người một máy tính, có chuột và bàn phím, cùng mở trang web của trò chơi.
+
+1. Bấm **Đấu với bạn bè**, rồi **Tạo phòng**. Bấm **Chép link** và gửi cho người kia.
+2. Người kia mở link rồi bấm **Vào trận**. Khi cả hai đã sẵn sàng, trò chơi đếm 3 giây rồi vào sân.
+3. Không gửi được link thì đọc mã phòng (7 ký tự): người kia bấm **Đấu với bạn bè** và gõ mã.
+
+- Người tạo phòng chọn số điểm mỗi ván và số ván.
+- Ai cũng thấy mình ở sân gần, bạn mình ở sân bên kia, đúng động tác bạn mình đang làm.
+- Trận đấu không dừng khi bạn mở menu hoặc chuyển sang cửa sổ khác.
+- Góc trên bên trái ghi độ trễ của mạng. Mất mạng hay lỡ tải lại trang thì mở lại link là vào lại phòng và đánh tiếp tỉ số cũ, nếu quay lại trong một phút rưỡi.
+- Cả hai phải mở cùng một bản. Trò chơi vừa được cập nhật thì hai bên tải lại trang.
+- Hai máy nối thẳng với nhau, nên chỉ gửi link cho người bạn quen. Mạng nào chặn nối thẳng (thường là mạng công ty, trường học) thì trò chơi tự đi vòng qua máy chủ công cộng: vẫn chơi được nhưng trễ hơn.
+
 ## Hai mặt vợt
 - Dùng được cả hai mặt ở mọi vị trí. Cầu bên phải hợp mặt trong, cầu bên trái hợp mặt ngoài: tay vung được dài và mạnh. Nửa vòng vàng trên vòng gợi ý cho biết nút nào hợp với cầu đang tới (không bắt buộc).
 - Đang giữ một nút mà bấm nút kia thì vợt lật sang mặt kia, lực vẫn giữ nguyên.

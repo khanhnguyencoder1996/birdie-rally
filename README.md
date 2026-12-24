@@ -1,6 +1,6 @@
 # Điểm chạm
 
-Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md).
+Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md). Chơi với máy, hoặc hai người chơi với nhau qua mạng bằng một đường link.
 
 ![Xem trước](xem_truoc.jpg)
 
@@ -15,6 +15,9 @@ npm run build    # tạo bản tĩnh trong dist/
 
 ## Đưa lên Vercel
 Trên vercel.com chọn **Add New → Project**, chọn kho GitHub này rồi bấm **Deploy**. Mọi thiết lập đã nằm trong `vercel.json`. Từ đó mỗi lần đẩy lên nhánh `main`, Vercel tự dựng lại.
+
+## Chơi hai người qua mạng
+Không cần máy chủ riêng. Hai trình duyệt tìm nhau qua các máy chủ tin nhắn công cộng (MQTT), rồi nối thẳng với nhau bằng WebRTC. Nội dung đi qua máy chủ công cộng được mã hóa bằng khóa sinh ra từ mã phòng. Mã ở `src/net.js` (đường nối), `src/room.js` (phòng), `src/pvp.js` (trận đấu).
 
 ## Trong kho có gì
 | Thư mục | Nội dung |
