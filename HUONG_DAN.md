@@ -19,7 +19,14 @@ Máy quay đứng sau lưng vận động viên và luôn nhìn về phía lư�
 | Esc | Dừng. Vào lại giữa loạt cầu thì có hơn một giây chuẩn bị |
 | M | Tắt hoặc bật tiếng (cũng có trong menu: **Tắt tiếng**). Riêng tiếng chân chỉnh ở thanh **Tiếng bước chân** |
 
-Không bấm phím nào thì chân tự bước tới chỗ đón cầu; bấm W A S D là bạn lái ngay. Muốn tự lái hoàn toàn, vào menu kéo **Tự chạy tới cầu** về 0. Máy quay gần hay xa chỉnh ở **Máy quay gần, xa**.
+Bạn tự chạy hoàn toàn, chân không tự bước tới cầu. Máy quay gần hay xa chỉnh ở **Máy quay gần, xa**.
+
+## Chạy tới cầu
+- **Vòng vàng lớn trên sàn** là chỗ nên đứng để đón cầu đang tới. Bước vào trong thì vòng đổi sang xanh. Vòng nằm ngoài hình thì mũi tên vàng ở mép màn hình chỉ hướng tới đó; bản đồ góc phải cũng có vòng này.
+- **Vòng nhỏ** là chỗ cầu sẽ rơi: vàng là trong sân, cam là ra ngoài, cứ để rơi.
+- Vận động viên chạy như người thật: lấy đà rồi mới nhanh, muốn dừng phải hãm. Đang chạy nhanh mà thả phím thì còn đi thêm chừng 0,8 đến 1 m trên bước hãm, nên thả sớm hơn một chút, đừng chờ tới đúng chỗ mới thả. Chạy nhanh lên lưới rồi thả phím thì vận động viên dừng bằng một bước chùng chân dài; bấm phím khác là đi tiếp ngay.
+- Đánh xong thì chạy về giữa sân, cú sau sẽ gần hơn.
+- Lùi ra sau thì người tự xoay nghiêng để bước. Cầu cao sắp tới tầm thì vận động viên tự nghiêng vai, đưa vợt lên và giơ tay kia chỉ cầu; phần của bạn là chạy tới vòng, giữ chuột và thả đúng lúc.
 
 ## Giao cầu và tính điểm
 - Đứng vào ô là vận động viên tự vào thế giao; lúc giao và đỡ giao bạn chạy được trong ô của mình. **Chuột trái** giao cao sâu, **chuột phải** giao ngắn sát lưới. Giữ lâu thì cầu đi xa hơn.
@@ -33,27 +40,27 @@ Không còn kéo chuột để lái cầu. Hướng cầu chỉ do lúc chạm q
 - Đặt vợt **trước mặt, trên cao**: mặt vợt úp xuống, cầu cắm xuống. **Ngang đỉnh đầu hoặc hơi sau**: mặt vợt ngửa, cầu bay sâu.
 - Đón cầu **thấp**: mặt vợt mở, cầu bay lên.
 - Đón cầu **lệch về bên nào** so với chỗ đón thoải mái thì cầu đi về bên đó, lệch nhiều thì tới góc sân. Đón đúng chỗ thoải mái thì cầu về giữa sân đối thủ.
-- Thanh **Hỗ trợ đỡ cầu** từ giữa trở lên: người tự xoay mặt vợt bù cho cầu bay chéo và tự úp vợt khi đánh mạnh. Kéo về 0 thì bạn phải tự canh hết.
+- Thanh **Hỗ trợ đỡ cầu** từ giữa trở lên: người tự xoay mặt vợt bù cho cầu bay chéo, tự úp vợt khi đánh mạnh, và bớt chéo lại khi cầu sắp bay ra ngoài biên dọc. Kéo về 0 thì bạn phải tự canh hết.
 - Chạm lệch tâm thì cầu yếu và lệch; chạm khung thì hỏng cú. Góc dưới bên trái báo chỗ chạm và tốc độ.
 
 ## Hai mặt vợt
 - Dùng được cả hai mặt ở mọi vị trí. Cầu bên phải hợp mặt trong, cầu bên trái hợp mặt ngoài: tay vung được dài và mạnh.
 - Dùng mặt trái chiều (mặt trong cho cầu bên trái, mặt ngoài cho cầu bên phải) thì tay co lại, vung ngắn và nhẹ hơn, giống đỡ cầu sát người.
 - Đang giữ một nút mà bấm nút kia thì vợt lật sang mặt kia trong 0,2 giây, lực vẫn giữ nguyên.
+- Cầu tầm ngực trở xuống lại đi sang phía mà mặt vợt đang giữ không với tới được thì tay tự lật sang mặt kia.
 - Đối thủ nhìn chỗ bạn đứng và hướng bạn chạy để chọn cú. Mức **Mới chơi** đánh vào chỗ bạn kịp tới, mức **Thi đấu** đánh vào chỗ trống. Bạn đứng sát lưới chờ giao cầu thì nó hay giao cao ra sau; đứng lùi thì nó hay giao ngắn.
 
 ## Bước dài và bật nhảy đập
-- **Bước dài cứu cầu:** cứ giữ phím chạy về phía cầu. Khi cầu rơi thấp và ngoài tầm tay, chân tự bước dài về hướng đó, người hạ thấp rồi đẩy lùi về. Đang chạy ngược hướng cầu thì chân không tự bước. Cầu bên trái thì chân phải bước chéo qua. Tắt trong menu: **Tự bước dài cứu cầu**.
-- **Bật nhảy đập:** đứng sau chỗ cầu rơi khoảng nửa mét, giữ chuột lấy đà, nhấn Space trước lúc chạm khoảng 0,4 giây, thả chuột khi đã ở trên cao. Lúc nhảy mặt vợt úp hơn; cầu ở ngay đỉnh đầu thì vẫn bay bổng.
+- **Bước dài theo cú đánh:** lúc vung, vận động viên sải thêm nhiều nhất một bước dài về phía cầu, hạ thấp người rồi đẩy về. Cầu xa hơn một bước thì bạn phải chạy tới trước. Với không tới thì tay vẫn vung hết cỡ nhưng hụt cầu.
+- **Bật nhảy đập:** cầu bay cao, đứng vào vòng vàng, giữ chuột lấy đà rồi nhấn Space khi cầu sắp tới tầm (trước lúc chạm chừng nửa giây). Vận động viên bật lên và đón cầu cao hơn khoảng 30 cm. Thả chuột lúc cầu tới, hoặc cứ giữ thì tay tự vung (mức trợ giúp Nhiều). Nhấn quá muộn hoặc cầu đã thấp thì vẫn là cú đánh đứng.
 
 ## Mức trợ giúp
 Chọn trong menu: **Nhiều** (mặc định), **Vừa**, **Ít**; mục **Chỉnh từng phần trợ giúp** để chỉnh riêng. Ở mức Nhiều:
-- **Chân tự chạy tới cầu.** Bấm W A S D thì bạn tự lái. Thả phím thì chân lại tự chạy.
 - **Đầu vợt to hơn** 1,35 lần, hình thấy sao thì vùng chạm đúng vậy. Chỉnh được từ 1 tới 1,6.
 - **Con trỏ được hút** về chỗ đón cầu khi cầu tới gần; bạn rê chuột là nó nhường. Lúc cầu còn xa, vợt chờ ở góc dưới để không che mắt.
 - **Thả muộn cũng được:** giữ chuột quá lúc cần đánh thì tay tự vung. Thả sớm thì vợt chờ cầu lâu hơn.
 - **Chậm lại một chút** khi cầu tới quá nhanh.
-- Cầu ở xa được vẽ to hơn, có vòng sáng và vệt đuôi. Vòng trên sàn là chỗ cầu rơi: vàng là trong sân, cam là ra ngoài, cứ để rơi.
+- Cầu ở xa được vẽ to hơn, có vòng sáng và vệt đuôi.
 
 ## Góc nhìn
 - **Sau lưng** (mặc định): máy quay đi theo người chơi, ngửa lên và lùi ra khi cầu bay cao để cầu, người và lưới cùng ở trong hình.
@@ -67,7 +74,7 @@ Trong menu bấm **Tập đánh**. Đối thủ chỉ tung cầu, không đánh 
 - Nhấn N để đếm lại từ đầu, bấm **Trận mới** để quay về thi đấu.
 
 ## Lực
-Thời gian giữ chuột giờ khớp với tốc độ vợt thật lúc chạm. Hất cầu thấp từ sát lưới với đủ lực thì cầu rơi gần cuối sân; đập mạnh ở giữa sân thì mặt vợt úp hơn, cầu cắm xuống.
+Thời gian giữ chuột giờ khớp với tốc độ vợt thật lúc chạm. Khi **Hỗ trợ đỡ cầu** đang bật, cú quá đà được ghìm lại vừa đủ để cầu không bay quá vạch cuối sân; kéo thanh này về 0 thì giữ bao lâu ra đúng bấy nhiêu lực. Hất cầu thấp từ sát lưới với đủ lực thì cầu rơi gần cuối sân; đập mạnh ở giữa sân thì mặt vợt úp hơn, cầu cắm xuống.
 
 ## Mẹo
 Vòng tròn gợi ý hiện nơi cầu vào tầm tay, nửa vòng vàng ở bên nào thì nút chuột bên đó hợp với cầu đang tới (không bắt buộc).

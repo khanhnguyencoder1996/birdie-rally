@@ -6,6 +6,11 @@ DiemCham_05.html
 .vercel/
 .env*
 
+# the full motion data: rebuilt by work/motion_db.py; the game ships the packed one in assets/web/
+assets/motion.bin
+src_vA/
+src_vB/
+
 # workshop leftovers: kept on this PC only
 work/shots/
 work/pack/

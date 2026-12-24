@@ -26,8 +26,8 @@ def load(path,cut=None):
     return P,np.einsum('tjab,jcb->tjac',W,Rb)              # world turns away from the bind pose
 def mirror(P,D):
     P2=P[:,SW]*[-1,1,1]; D2=np.einsum('ab,tjbc,cd->tjad',M,D[:,SW],M); return P2,D2
-def convert(P,D,slow=.45,near=.06):
-    T=len(P); s=3.0
+def convert(P,D,slow=.45,near=.06,hz=30):
+    T=len(P); s=3.0*hz/30
     hip=P[:,0]; rx=gaussian_filter1d(hip[:,0],s,mode='nearest'); rz=gaussian_filter1d(hip[:,2],s,mode='nearest')
     side=(P[:,ix('LeftLeg')]-P[:,ix('RightLeg')])                        # his left
     h=np.unwrap(np.arctan2(-side[:,2],side[:,0])); h=gaussian_filter1d(h,s,mode='nearest')
@@ -48,8 +48,32 @@ def convert(P,D,slow=.45,near=.06):
     hips=rel(0); feet=np.stack([rel(ix('LeftFoot')),rel(ix('LeftToeBase')),rel(ix('RightFoot')),rel(ix('RightToeBase'))],1)
     con=[]
     for s_ in ('Left','Right'):
-        t=G[:,ix(s_+'ToeBase')]; v=np.linalg.norm(np.gradient(t,1/30,axis=0)[:,[0,2]],axis=1); con.append((v<slow)&(t[:,1]<near))
-    return dict(root=np.stack([rx,rz,h],1),hips=hips,q=loc,feet=feet.reshape(T,12),con=np.array(con).T.astype(float),low=G[:,[ix('LeftToeEnd'),ix('RightToeEnd')],1].min())
+        t=G[:,ix(s_+'ToeBase')]; v=np.linalg.norm(np.gradient(t,1/hz,axis=0)[:,[0,2]],axis=1); con.append((v<slow)&(t[:,1]<near))
+    up=rel(ix('Neck1'))-hips; up/=np.linalg.norm(up,axis=1,keepdims=True)
+    return dict(root=np.stack([rx,rz,h],1),hips=hips,q=loc,feet=feet.reshape(T,12),trunk=up[:,[0,2]],con=np.array(con).T.astype(float),low=G[:,[ix('LeftToeEnd'),ix('RightToeEnd')],1].min())
+def mend(r):
+    """Where hips, spine or chest turn otherwise from one frame to the next than a body can (a marker lost for a moment), the turn is spread over the frames round it; what hangs on them keeps its own way of lying."""
+    nm=[N[j] for j in BODY]; par=[nm.index(N[PA[j]]) if j else -1 for j in BODY]; q=r['q']; T=len(q); hit=r.get('info',{}).get('hit'); G=[]; done=[]
+    if T<12: return
+    for k in range(len(nm)): G.append(Rn.from_quat(q[:,k]) if par[k]<0 else G[par[k]]*Rn.from_quat(q[:,k]))
+    for jn,lim in (('Hips',7.),('Spine1',9.),('Chest',9.)):
+        k=nm.index(jn); w=(G[k][1:]*G[k][:-1].inv()).as_rotvec(degrees=True); a=np.linalg.norm(np.diff(w,axis=0),axis=1)
+        bad=[i+1 for i in range(len(a)) if a[i]>lim and a[i]>2.6*np.median(a[max(0,i-9):i+10]) and (hit is None or abs(i+1-hit)>4)]
+        if not bad: continue
+        d=np.abs(np.arange(T)[:,None]-np.array(bad)[None]).min(1); u=np.clip((d-2)/4,0,1); u=1-u*u*(3-2*u); Q=G[k].as_quat(canonical=True)
+        for t in range(1,T):
+            if Q[t]@Q[t-1]<0: Q[t]*=-1
+        S=gaussian_filter1d(Q,2.4,axis=0,mode='nearest'); G[k]=Rn.from_quat(Q+(S-Q)*u[:,None]); done.append((jn,bad[0],round(float(a.max()))))
+    if not done: return
+    for k in range(len(nm)):
+        x=(G[k] if par[k]<0 else G[par[k]].inv()*G[k]).as_quat()
+        for t in range(T):
+            if x[t]@q[t,k]<0: x[t]*=-1
+        q[:,k]=x
+    X=[None]*len(nm)
+    for k,j in enumerate(BODY): X[k]=r['hips'] if par[k]<0 else X[par[k]]+G[par[k]].apply(restT[j])
+    F=np.concatenate([X[nm.index(n_)] for n_ in ('LeftFoot','LeftToeBase','RightFoot','RightToeBase')],1); off=float(np.abs(F-r['feet']).max()); r['feet']=F
+    up=X[nm.index('Neck1')]-X[0]; up/=np.linalg.norm(up,axis=1,keepdims=True); r['trunk']=up[:,[0,2]]; print('mended',r['name'],done,'feet moved at most %.3f'%off)
 sets=[]
 USED={'lunge_r35_0','lunge_r35_1','lunge_r75_0','lunge_r75_2','lunge_r110_0','lunge_r110_2','jump_3','cross_50_0','cross_50_2','cross_50_4','cross_75_1','cross_75_2','cross_75_4','lunge_l110_1','lunge_l110_2'} # the same names stand in src/matcher.js
 def quality(P,r):
@@ -135,7 +159,34 @@ def quick(P,D,e):
     """The way home after the hit at e['quick'] times the take's pace."""
     n=len(D); t=np.arange(n,dtype=float); h=e['hit']+2; k=e['quick']; w=np.where(t<=h,t,h+(t-h)*k-(k-1)*2*(1-np.exp(-np.maximum(0,t-h)/2))); w=np.minimum(w,n-1); a=np.floor(w).astype(int); b=np.minimum(a+1,n-1); u=w-a; qa=Rn.from_matrix(D[a].reshape(-1,3,3))
     P=P[a]+(P[b]-P[a])*u[:,None,None]; D=(qa*Rn.from_rotvec((qa.inv()*Rn.from_matrix(D[b].reshape(-1,3,3))).as_rotvec()*np.repeat(u,77)[:,None])).as_matrix().reshape(n,77,3,3); return P,D,dict(e,end=int(np.searchsorted(w,e['end']-.01)))
+def feet_first(hip,D,con,h,k):
+    """Hips and legs k frames ahead of the arms round the hit (behind them for k < 0): some players of the recordings swing while they are still stepping and come down on the racket foot after the shuttle has gone. The steps themselves, the chest and the arms stay as they were played; the two lower joints of the back share out what the hips are turned otherwise."""
+    n=len(D); t=np.arange(n,dtype=float); f=np.clip(t+k*ST(h-36,h-3,t)*(1-ST(h+14,h+62,t)),0,n-1); a=np.floor(f).astype(int); b=np.minimum(a+1,n-1); u=f-a; was=D[:,0].copy(); D=D.copy()
+    for j in (0,*range(67,77)): q=Rn.from_matrix(D[a,j]); D[:,j]=(q*Rn.from_rotvec((q.inv()*Rn.from_matrix(D[b,j])).as_rotvec()*u[:,None])).as_matrix()
+    o=Rn.from_matrix(np.einsum('tab,tcb->tac',D[:,0],was)).as_rotvec()
+    for j,s in ((1,.66),(2,.33)): D[:,j]=np.einsum('tab,tbc->tac',Rn.from_rotvec(o*s).as_matrix(),D[:,j])
+    return hip[a]+(hip[b]-hip[a])*u[:,None],D,con[np.round(f).astype(int)]
+def recorded(e):
+    """A stroke of a real player (work/real/build_takes.py), kept at 60 frames a second as it was played: nothing is added to it."""
+    d=np.load(root/'work/real/takes'/(e['name']+'.npz')); n=len(d['hip']); D=np.zeros((n,77,3,3)); q=Rn.from_quat(d['q'].astype(float).reshape(-1,4)).as_matrix().reshape(n,len(BODY),3,3)
+    for j in range(77): D[:,j]=q[:,BODY.index(j)] if j in BODY else D[:,PA[j]]
+    hip=d['hip'].astype(float); con=d['con'].astype(float)
+    if e.get('legs'): hip,D,con=feet_first(hip,D,con,e['hit'],e['legs']*.06)
+    w=np.einsum('tjab,jbc->tjac',D,rig); P=np.zeros((n,77,3))
+    for j in range(77): P[:,j]=hip if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
+    r=convert(P,D,.85,.075,60); r['con']=con; h=r['root'][:,2]; r['root'][:,2]=h-2*np.pi*np.round(h[e['hit']]/(2*np.pi)); r['name']=e['name']; r['tag']='stroke'; r['info']={k:e[k] for k in ('cat','load','hit','go','free','end','from','whip','fps','real') if k in e}; return r
+def athlete(e,tag='move',both=(0,1)):
+    """Footwork of a recorded athlete (work/real/make_chan.py) and the same mirrored."""
+    d=np.load(root/'work/real/moves'/(e['name']+'.npz')); n=len(d['hip']); D=np.zeros((n,77,3,3)); q=Rn.from_quat(d['q'].astype(float).reshape(-1,4)).as_matrix().reshape(n,len(BODY),3,3)
+    for j in range(77): D[:,j]=q[:,BODY.index(j)] if j in BODY else D[:,PA[j]]
+    w=np.einsum('tjab,jbc->tjac',D,rig); P=np.zeros((n,77,3))
+    for j in range(77): P[:,j]=d['hip'] if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
+    if tag=='move' and not os.environ.get('LEAN'): # a sprinter's start leans too far for a player on his way back (work/real/leancap.py)
+        sys.path.insert(0,str(root/'work/real')); import leancap; D=leancap.cap(P,D,ix,PA,fps=e.get('fps',30)); w=np.einsum('tjab,jbc->tjac',D,rig)
+        for j in range(77): P[:,j]=d['hip'] if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
+    for m in both: r=convert(*(mirror(P,D) if m else (P,D)),.6,.075,e.get('fps',30)); r['name']=e['name']+('_m' if m else ''); r['tag']=tag; r['info']={k:e[k] for k in('flow','kind','fps','land','off','real') if e.get(k)}; sets.append(r)
 def stroke(e):
+    if e.get('real'): return recorded(e)
     d=json.load(open(e['file'])); f=d['fps']; P,Q=np.array(d['pos']),np.array(d['rot']); a,b=e.get('cut',[0,len(P)-1]); t=np.arange(a/f,b/f+1e-6,1/30); x=np.arange(len(P))/f; t=np.clip(t,0,x[-1])
     P=np.stack([np.stack([np.interp(t,x,P[:,j,c]) for c in range(3)],-1) for j in range(77)],1); W=np.stack([Slerp(x,Rn.from_quat(Q[:,j]))(t).as_matrix() for j in range(77)],1)
     if 'net' in e: # turn it so that the net lies along +z
@@ -154,22 +205,37 @@ if __name__=='__main__':
     for p in sorted(D5.glob('*.json'))+sorted((raw/'cau_long_06').glob('*.json')):
         k=p.stem
         if k in skip: continue
-        if k.split('_')[0] in('free','small','side','fore','turn','bounce'): add(p,'move')
+        if k.split('_')[0] in os.environ.get('MOVES','bounce').split(','): add(p,'move') # the generated footwork gave way to recorded people's (work/real/make_chan.py, make_steps.py)
         elif k in USED: add(p,k.rsplit('_',1)[0],mir=False)
+    for f_ in ('moves.json','steps.json','brakes.json','quick5.json'): # brakes: lunges as footwork (work/real/make_brake.py); quick5: short quick steps for the way back (work/real/make_zzzgiua5.py)
+        g_=root/'work/real'/f_
+        for e in (json.load(open(g_)) if g_.exists() and f_ not in os.environ.get('NOATH','') else []):
+            if e['name'].startswith('76_11') or e['name']=='st_11_1_6': continue # somebody walking backward, upright: no player goes back like that; and a stance with the free hand at the belly, which every stroke's free arm had to go through the body to reach
+            if e['name'] in('127_17b','127_18b','127_20b') and 'quick5.json' not in os.environ.get('NOATH',''): continue # a runner rising out of a walk: slow walking lunges when somebody trots back
+            athlete(e,both=(0,) if e.get('one') else (0,1))
+    HOPS=json.load(open(root/'work/real/hops.json')) if (root/'work/real/hops.json').exists() else []
+    for e in HOPS: athlete(e,'act',(0,))
+    WALKS=json.load(open(root/'work/real'/os.environ.get('WALKS','walks.json'))) if (root/'work/real'/os.environ.get('WALKS','walks.json')).exists() and 'walks' not in os.environ.get('NOATH','') else [] # recorded people walking about, turning, waiting (work/real/make_walk.py)
+    for e in WALKS: athlete(e,'act' if e.get('kind') else 'walk',(0,) if e.get('kind') else (0,1))
     # walking between the rallies, and the small pieces of acting (work/acts.json: [{file, walk:true, cut} | {file, kind, cut}])
     af=Path(os.environ.get('ACTS',root/'work/acts.json'))
     for e in (json.load(open(af,encoding='utf8')) if af.exists() else []):
-        if e.get('walk'): add(e['file'],'walk',e.get('cut')); continue
+        if e.get('walk'):
+            if not WALKS: add(e['file'],'walk',e.get('cut'))
+            continue
+        if any(w.get('kind')==e['kind'] for w in WALKS): continue
+        if e['kind']=='hop' and HOPS: continue
         P,D=load(e['file'],e.get('cut')); r=convert(P,D); r['name']=Path(e['file']).stem; r['tag']='act'; r['info']=dict(kind=e['kind']); sets.append(r); print('act',r['name'],e['kind'],len(P))
     # the strokes: whole-body performances with their marks (work/strokes.json, or STROKES=<file>); frames count at 30 a second from the first one kept
     mf=Path(os.environ.get('STROKES',root/'work/strokes.json'))
     for e in (json.load(open(mf,encoding='utf8')) if mf.exists() else []):
         r=stroke(e); sets.append(r); print('stroke',e['name'],e['cat'],len(r['q']),'load',e['load'],'hit',e['hit'],'free',e['free'])
+    for r in sets: mend(r)
     head=[];blob=bytearray();at=0
     for r in sets:
         T=len(r['q']); head.append(dict(name=r['name'],tag=r['tag'],start=at,n=T,**r.get('info',{}))); at+=T
     cat=lambda k:np.concatenate([r[k] for r in sets])
-    arrays=dict(root=cat('root').astype('<f4'),hips=(cat('hips')*10000).round().astype('<i2'),feet=(cat('feet')*10000).round().clip(-32767,32767).astype('<i2'),con=cat('con').astype('u1'),q=(cat('q')*32767).round().astype('<i2'))
+    arrays=dict(root=cat('root').astype('<f4'),hips=(cat('hips')*10000).round().astype('<i2'),feet=(cat('feet')*10000).round().clip(-32767,32767).astype('<i2'),con=cat('con').astype('u1'),q=(cat('q')*32767).round().astype('<i2'),trunk=(cat('trunk')*10000).round().astype('<i2'))
     meta=dict(fps=30,joints=[N[j] for j in BODY],takes=head,frames=at,arrays={})
     for k,a in arrays.items():
         b=a.tobytes(); meta['arrays'][k]=dict(offset=len(blob),type=str(a.dtype.str),shape=a.shape); blob+=b+bytes(-len(b)%4)

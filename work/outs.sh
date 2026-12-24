@@ -1,2 +1,10 @@
-# outs.sh "<pages>" "<seeds>" : where the beginner's shots go that are not in
-cd "$(dirname "$0")"; k=9361; for pg in $1; do rm -f shots/out_$pg*; for s in $2; do for K in 0 1; do R="(()=>{let s=$((s*7919+13));Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}})();"; (node shot.mjs "http://127.0.0.1:8821/court_05/work/$pg.html?qa" - "$(cat outs.js)$R$(sed "s/SEC/55/;s/KEYS/$K/;s/VIEW/1/;1s/^(()=>{ .*$/window.NV=(()=>{/" novice.js);JSON.stringify({o:OUTS,n:OUTS.all.length,lat:OUTS.all.map(x=>[x.k,x.lat,x.ang,x.x])})" 640 360 $k > shots/out_$pg$s$K) & k=$((k+1)); [ $(( (k-9361)%4 )) = 0 ] && wait; done; done; done; wait; python outs.py
+# outs.sh "<seeds>" <sec> <port> <skill> ["<js before>"]
+cd "$(dirname "$0")"; k=0; for s in $1; do k=$((k+1)); (timeout 100 node shot.mjs "http://127.0.0.1:8821/court_05/work/main.html?qa" shots/o_$3_$s.jpg "$5;let s_=$s*7919;Math.random=()=>{s_=(s_*16807)%2147483647;return s_/2147483647};const SKILL=$4,SEC=$2;$(cat outs.js)$(cat runner.js | sed 's/^(()=>{/RUN_=(()=>{/;s/})()$/})/') ;const o_=RUN_();OUTS_()+'\n'+o_" 300 200 $(($3+k)) > shots/o_$3_$s.txt) & sleep .5; done; wait
+cat $(for s in $1; do echo shots/o_$3_$s.txt; done) > shots/o_$3.txt; E:/roblox-shorts/.venv-vieneu/Scripts/python.exe -X utf8 -c "
+import sys
+L=[l.split() for l in open('shots/o_$3.txt',encoding='utf8') if l.startswith('S ')]; n=len(L)
+f=lambda r:(float(r[4]),float(r[5]))
+lon=[r for r in L if f(r)[1]<-6.7]; side=[r for r in L if abs(f(r)[0])>2.6 and f(r)[1]>=-6.7 and f(r)[1]<0]; net=[r for r in L if f(r)[1]>0 or r[6]!='floor']
+print(n,'hits | long',len(lon),'side',len(side),'net',len(net)); print('name y z -> x z end force km/h angle')
+for r in lon+side: print(' '.join(r[1:]))
+"

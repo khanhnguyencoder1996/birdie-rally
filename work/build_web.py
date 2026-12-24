@@ -1,5 +1,5 @@
 """The same game as a small web page with its files beside it (court_05/web/), for sharing: python work/build_web.py"""
-import shutil, subprocess
+import shutil, subprocess, pack_motion
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent; A=R/'assets'; W=R/'web'; T3='E:/roblox-shorts/third_party/three_pkg/package'
 GT='E:/roblox-shorts/third_party/npm/node_modules/@gltf-transform/cli/bin/cli.js'
@@ -9,7 +9,8 @@ for n in ('khang','minh'):
     if not d.exists() or d.stat().st_mtime<s.stat().st_mtime: subprocess.run(['node',GT,'quantize',str(s),str(d)],check=True,stdout=subprocess.DEVNULL)
 subprocess.run(['node','E:/tools/npm-global/node_modules/esbuild/bin/esbuild','src/main.js','--bundle','--format=esm',f'--alias:three/addons={T3}/examples/jsm',f'--alias:three={T3}/build/three.module.js',f'--outfile={W}/game.js','--log-level=warning'],cwd=R,check=True)
 used=(R/'src/hall.js').read_text(encoding='utf-8'); L=['motion.json','motion.bin','grasp.json','shuttle.glb','hall.glb']+['tex/'+p.name for p in sorted((A/'tex').iterdir()) if p.name in used or p.name.startswith('lm_')]
-for n in L: shutil.copyfile(A/n,W/'data'/n.replace('/','_'))
+pack_motion.pack()
+for n in L: shutil.copyfile(A/'web'/n if n=='motion.bin' else A/n,W/'data'/n.replace('/','_'))
 size={n:(W/'data'/n.replace('/','_')).stat().st_size for n in L+['khang.glb','minh.glb']}; total=sum(size.values())
 get=f"""<script>window.WEB=1;{{const T={total};let got=0;const load=document.getElementById('load');
 const pc=matchMedia('(any-pointer:fine)').matches;if(!pc)document.querySelector('#menu p').textContent='Trò này cần chuột và bàn phím. Bạn mở lại trên máy tính nhé.';
