@@ -39,7 +39,7 @@ export class Match {
     for (let k = 0; k < n; k++) {
       const B = this.bird, a = at(B.tr, this.t - B.t0), c = at(B.tr, this.t - B.t0 + h), p0 = P3(a), p1 = P3(c);
       for (let i = 0; i < 2; i++) {
-        const p = this.pl[i]; if (p.state === 'wind' || (p.state === 'swing' && p.walk.action?.kind === 'stroke' && Math.abs(p.t - p.meet) > .1) || (this.last === i && this.t - this.hitAt < .4) || (B.served && (i !== this.server || p.t < p.meet - .012))) continue; // the shuttle is let fall clear of the racket coming down
+        const p = this.pl[i]; if (p.state === 'wind' || p.state === 'dive' && Math.abs(p.t - p.meet) > .06 || (p.state === 'swing' && p.walk.action?.kind === 'stroke' && Math.abs(p.t - p.meet) > .1) || (this.last === i && this.t - this.hitAt < .4) || (B.served && (i !== this.server || p.t < p.meet - .012))) continue; // the shuttle is let fall clear of the racket coming down
         if (p0.distanceToSquared(p.club.g) > 4) continue;
         const hit = this.rackets[i].sweep(p.at(k / n), p.at((k + 1) / n), p0, p1, h, V(a.vx, a.vy, a.vz));
         if (hit) { if (hit.approach > 44) { hit.out.sub(hit.incoming).multiplyScalar(44 / hit.approach).add(hit.incoming); hit.approach = 44; } /* no arm swings faster */ this.t += h; this.fly(hit.pos, hit.out, i); p.lastHit = this.t; p.outV = hit.out.length(); p.outUp = hit.out.y / Math.max(1, p.outV); this.bird.from = hit.incoming; this.pl[i].serveHand = null; this.on.hit?.(i, hit, this.bird.tr); return this.t = Math.max(this.t, t1 - 1e-9); }
@@ -70,7 +70,7 @@ export class Match {
 export const FEEDS = { high: { z: [4.6, 5.7], x: 1.5, el: [1.0, 1.12], wait: 4.2 }, mid: { z: [3.9, 5.2], x: 1.5, el: [.42, .52], wait: 3.6 }, net: { z: [1.3, 2.0], x: 1.6, el: [.62, .75], wait: 2.6 } };
 export function feed(kind, p, rnd = Math.random) {
   const k = kind === 'mix' ? ['high', 'mid', 'net'][Math.floor(rnd() * 3)] : kind, F = FEEDS[k], u = (a) => mix(a[0], a[1], rnd()), tz = u(F.z), tx = (rnd() * 2 - 1) * F.x; let el = u(F.el);
-  for (let i = 0; i < 14; i++) { const v = aim(p, tx, tz, el); if (v && trace({ ...p, ...v }, .01, false).end === 'floor') return demand(V(0, -1.4, 0), V(v.vx, v.vy, v.vz)); el += .05; }
+  for (let i = 0; i < 14; i++) { const v = aim(p, tx, tz, el), t = v && trace({ ...p, ...v }, .01, false); if (t && t.end === 'floor' && (t.over ?? 1) > .38) return demand(V(0, -1.4, 0), V(v.vx, v.vy, v.vz)); el += .05; }
   return demand(V(0, -1.4, 0), V(0, 8, 7));
 }
 /** A legal service from p, high or short: the launch, as the racket face and speed that give it. */

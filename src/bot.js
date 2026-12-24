@@ -4,21 +4,22 @@ import * as T from 'three';
 import { trace, at, aim, clamp, mix, smooth, SIDE, HALF, G } from './flight.js';
 import { demand } from './contact.js';
 import * as SW from './swing.js';
+import * as DV from './dive.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 /** From the shoulder to the strings with the arm up, m: what the recorded overheads have. */
 export const LONG = 1;
 /* from under the knees or out of a lunge nobody lifts faster than this, m/s: a flatter or shorter lift is played instead */
 const LOW = 35, STEP = 1; /* m: how far the last step to a low shuttle carries the hips */
 export const LEVELS = {
-  easy: { tall: 2.4, jump: 0, speed: 2.02, react: .475, aim: .96, time: .0203, smash: .115, power: .667, margin: .935, press: .24, ease: 7.1 },
-  normal: { tall: 2.485, jump: .245, speed: 2.455, react: .312, aim: .69, time: .0158, smash: .212, power: .744, margin: .754, press: .432, ease: 4.6 },
-  hard: { tall: 2.55, jump: .45, speed: 2.745, react: .225, aim: .51, time: .0125, smash: .304, power: .834, margin: .596, press: .635, ease: 2.82 },
+  easy: { tall: 2.42, jump: .1, speed: 2.75, swift: .35, react: .36, aim: .78, time: .0175, smash: .18, power: .73, margin: .82, press: .38, ease: 5.2, dive: .3 },
+  normal: { tall: 2.52, jump: .35, speed: 3.35, swift: .7, react: .24, aim: .54, time: .0138, smash: .27, power: .8, margin: .65, press: .6, ease: 3.4, dive: .8 },
+  hard: { tall: 2.62, jump: .6, speed: 4.2, swift: 1, react: .15, aim: .3, time: .009, smash: .5, power: .95, margin: .42, press: .9, ease: 1.6, dive: 1 },
 };
 export class Bot {
   constructor(me, other, side, level = 'normal', rnd = Math.random) { this.me = me; this.other = other; this.side = side; this.lv = LEVELS[level]; this.rnd = rnd; this.net = side > 0 ? Math.PI : 0; this.plan = null; }
   n() { return (this.rnd() + this.rnd() + this.rnd() - 1.5) / 1.5; }
   /** The other side has hit (or served): think again. */
-  read(tr, now, serve) { this.let9 = null; this.plan = null; this.vain = null; this.leap = this.rnd() < this.lv.jump; this.fancy = 1.05 + .5 * this.rnd(); this.tr = tr; this.t0 = now; this.think = now + this.lv.react * (serve ? 1.2 : 1) * (1 + .2 * this.n()); }
+  read(tr, now, serve) { this.let9 = null; this.plan = null; this.vain = null; this.leap = this.rnd() < this.lv.jump; this.flies = this.lv.dive > 0 && this.rnd() < this.lv.dive; this.throws = this.rnd() < .85 /* and even at one he will not get to */; this.fancy = 1.05 + .5 * this.rnd(); this.tr = tr; this.t0 = now; this.think = now + this.lv.react * (serve ? 1.2 : 1) * (1 + .2 * this.n()); }
   rest() { this.plan = null; this.tr = null; if (this.me.state === 'wind') this.me.cancel(); }
   choose(now) {
     const s = this.side, me = this.me, { f, r } = SW.facing(this.net), tr = this.tr, out = tr.end === 'floor' && (Math.abs(tr.p.x) > SIDE + .1 + .12 * this.n() || Math.abs(tr.p.z) > HALF + .12 + .15 * this.n()); this.leave = tr.end !== 'floor' || s * tr.p.z < 0 || out; if (this.leave) { this.why = 'leave ' + tr.end + ' ' + tr.p.x.toFixed(1) + ',' + tr.p.z.toFixed(1); return null; }
@@ -43,10 +44,10 @@ export class Bot {
   }
   /** The feet are where they are: of the moments near the planned one, the one the arm really reaches. */
   reach(p, now) {
-    const pl = this.me.walk.action?.plan; if (pl && pl.tr === this.tr && pl.e > now - this.t0) { const q = at(this.tr, pl.e); p.plan ??= p.t; p.t = pl.e; p.P = V(q.x, q.y, q.z); p.vin = V(q.vx, q.vy, q.vz); p.gap = 0; return; }
+    const pl = this.me.walk.action?.plan; if (pl && pl.tr === this.tr && pl.e > now - this.t0) { let e9 = pl.e; { const M = this.me.P, A = this.me.walk.action; if (M && A.kind === 'stroke' && A.K?.cat !== 'js' && at(this.tr, e9).y > 1.9 && at(this.tr, e9).y - M.y > .04) { /* higher than his strings come: he waits the moment it takes to come down to them */ let c = 1e9, b = e9; for (let k = e9; k < Math.min(e9 + .15, this.tr.time - .02); k += .008) { const w = at(this.tr, k), l = Math.hypot(w.x - M.x, w.y - M.y, w.z - M.z); if (l < c) { c = l; b = k; } } e9 = b; } } const q = at(this.tr, e9); p.plan ??= p.t; p.t = e9; p.P = V(q.x, q.y, q.z); p.vin = V(q.vx, q.vy, q.vz); p.gap = 0; return; }
     const e = now - this.t0, me = this.me, yaw = me.strokeYaw(), high = p.up ? 2.85 : 2.55, own = me.strings(); let best = null; p.plan ??= p.t;
     for (let t = Math.max(e + .1, p.plan - .1); t <= p.plan + .12; t += .008) {
-      if (t > this.tr.time - .02) break; const q = at(this.tr, t), P = V(q.x, q.y, q.z), S = P.y > 1.7 && !own ? me.there(t - e, p.spot || p.at) : me.S.clone().add(me.ahead(t - e, .55)); if (p.up && me.walk.action?.K?.cat !== 'js') S.y += .3; const c = SW.read(P, S, yaw, p.sd), l = SW.lay(c, P.y, .8, 0, P.y > 1.7 ? c.f.clone().multiplyScalar(.9).setY(.43) : null), R = Math.max(me.longer(SW.reach(c, l.K, true), c.d, l.N) - .04, P.y > 1.7 && !own ? LONG : 0), gap = Math.max(0, c.d.clone().dot(c.d) && P.distanceTo(S) - R) + Math.max(0, (P.y > 1.7 ? .34 : .8 * R) - P.distanceTo(S)) * .5 + Math.max(0, P.y - high);
+      if (t > this.tr.time - .02) break; const q = at(this.tr, t), P = V(q.x, q.y, q.z), S = P.y > 1.7 && !own ? me.there(t - e, p.spot || p.at) : me.S.clone().add(me.ahead(t - e, .55)); if (p.up && me.walk.action?.K?.cat !== 'js' && me.walk.action?.kind !== 'stroke') S.y += .3; const c = SW.read(P, S, yaw, p.sd), l = SW.lay(c, P.y, .8, 0, P.y > 1.7 ? c.f.clone().multiplyScalar(.9).setY(.43) : null), R = Math.max(me.longer(SW.reach(c, l.K, true), c.d, l.N) - .04, P.y > 1.7 && !own ? LONG : 0), gap = Math.max(0, c.d.clone().dot(c.d) && P.distanceTo(S) - R) + Math.max(0, (P.y > 1.7 ? .34 : .8 * R) - P.distanceTo(S)) * .5 + Math.max(0, P.y - high);
       const v = (own ? P.distanceTo(own) * 5 + gap * 1.5 : gap * 6) + Math.abs(t - p.plan) * .8 + (P.y > 1.6 ? 1.5 * smooth(2.54, 1.8, P.y) : 0) + (p.up ? 4 * Math.max(0, 2.72 - P.y) : 0); if (!best || v < best.v) best = { v, t, P, vin: V(q.vx, q.vy, q.vz), gap };
     }
     if (best) { p.t = best.t; p.P = best.P; p.vin = best.vin; p.gap = best.gap; }
@@ -100,8 +101,16 @@ export class Bot {
     const e = now - this.t0, sinks = G.hi ? G.hi.t + .04 : tr.time - .38; I.mx = I.mz = 0; I.to = null; I.soft = true; if (G.hi && G.sg < 0 && e < G.hi.t - .02) I.due = { t: G.hi.t - e, P: V(G.hi.x, G.hi.y, G.hi.z), up: false };
     if (e > sinks) { I.easy = true; return; } const d = G.at.clone().sub(me.pos).setY(0), l = d.length(); if (l > .12) { const k = clamp(l * 3.4, 0, 1) / l; I.mx = d.x * k; I.mz = d.z * k; I.to = G.at; I.speed = clamp(1.3 * l / Math.max(.3, sinks - e), 1, .95 * this.lv.speed); }
   }
+  /** A shuttle in his court that he cannot run to any more: he flies at it, if he is one who does. */
+  dives(now) {
+    const me = this.me, tr = this.tr, e = now - this.t0; if (!this.flies || !tr || now < this.think || tr.end !== 'floor' || this.side * tr.p.z < .3 || Math.abs(tr.p.x) > SIDE + .02 || Math.abs(tr.p.z) > HALF + .02 || tr.time - e > 1 || tr.time - e < (this.throws ? .1 : .34) || !(me.state === 'ready' || me.state === 'recover' || me.state === 'wind') || me.walk.action && !me.walk.action.hop && me.state !== 'wind') return false;
+    const left = tr.time - e, L = DV.lacks(me, tr, e, this.lv.speed); if (this.plan && !this.plan.done && !this.vain && me.sought && me.fits(me.sought) || L < -1.5) return false; let q = left < .34 ? null : DV.seek(me, tr, e, { net: this.net }); if (q && (q.early || q.c > 1.5 && left > .5 || (this.looks = (this.looks || 0) + 1) % 2 && left > .4 || DV.misses(me, tr, e) < .12)) return false;
+    if (!q) { const l = Math.hypot(tr.p.x - me.pos.x, tr.p.z - me.pos.z); if (!this.throws || left > .34 || L < .3 || l < 1.4 || l > 2.9 || !(q = DV.seek(me, tr, e, { net: this.net, lost: true }))) return false; }
+    this.lastShot = 'lift'; this.lastX = 0; if (!me.dive(q, DV.lift(q.X, this.side, null, this.rnd, .5 + this.lv.aim))) return false; if (this.plan) this.plan.done = true; this.plan = null; this.saved = (this.saved || 0) + 1; return true;
+  }
   update(now, dt, live) {
-    const me = this.me, I = me.input, s = this.side; I.yaw = this.net; I.speed = this.lv.speed; I.soft = false; I.mx = I.mz = 0; I.to = null; I.due = this.plan && this.tr && this.t0 + this.plan.t - now > -.02 ? { t: this.t0 + this.plan.t - now, P: this.plan.P, up: this.plan.up } : null; I.bound = true; I.way = I.due && !this.plan.up ? { tr: this.tr, e: now - this.t0, at: (t) => { const q = now - this.t0 + t < this.tr.time ? at(this.tr, now - this.t0 + t) : null; return q && s * q.z > .3 ? V(q.x, q.y, q.z) : null; } } : null;
+    if (this.me.state === 'dive' || live && this.dives(now)) { const I = this.me.input; I.yaw = this.net; I.speed = this.lv.speed; I.swift = this.lv.swift || 0; I.due = I.way = I.to = null; const d = V(0, 0, this.side * 3.5).sub(this.me.pos).setY(0), l = d.length(); I.mx = l > .6 ? d.x / l : 0; I.mz = l > .6 ? d.z / l : 0; return; }
+    const me = this.me, I = me.input, s = this.side; I.yaw = this.net; I.speed = this.lv.speed; I.swift = this.lv.swift || 0; I.soft = false; I.mx = I.mz = 0; I.to = null; I.due = this.plan && this.tr && this.t0 + this.plan.t - now > -.02 ? { t: this.t0 + this.plan.t - now, P: this.plan.P, up: this.plan.up } : null; I.bound = true; I.way = I.due && !this.plan.up ? { tr: this.tr, e: now - this.t0, at: (t) => { const q = now - this.t0 + t < this.tr.time ? at(this.tr, now - this.t0 + t) : null; return q && s * q.z > .3 ? V(q.x, q.y, q.z) : null; } } : null;
     // where he waits for the answer: behind the shot he played, a little to the side the straight answer comes to
     const near = { net: 2.7, drop: 2.8, block: 2.8, kill: 2.9, smash: 3.0, drive: 3.2 }[this.lastShot] ?? 3.55; let goal = V(live && (!this.tr || this.plan?.done) ? clamp((this.lastX || 0) * .16, -.35, .35) : 0, 0, s * (live ? near : 3.3));
     if (live && this.tr && now >= this.think && !this.plan && !this.leave) { this.plan = this.choose(now); if (!this.plan) this.leave = true; }

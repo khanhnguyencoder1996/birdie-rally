@@ -10,7 +10,7 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT + '/data', { recurs
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', outfile: OUT + '/game.js', logLevel: 'warning' });
 
 // models, motion, and only the pictures the hall uses
-const files = ['motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
+const files = ['motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', 'crowd.bin', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
 const hash = createHash('sha256'); let total = 0;
 for (const n of files) { const to = `${OUT}/data/${n.replace('/', '_')}`; const small = 'assets/web/' + n; cpSync(existsSync(small) ? small : 'assets/' + n, to); /* assets/web: the players packed small for the network */ hash.update(readFileSync(to)); total += statSync(to).size; }
 hash.update(readFileSync(OUT + '/game.js')); const v = hash.digest('hex').slice(0, 10); // a new build is never mixed with an old one in a browser's cache

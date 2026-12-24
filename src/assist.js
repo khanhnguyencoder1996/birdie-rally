@@ -3,11 +3,11 @@
 import { Bot } from './bot.js';
 import { clamp, mix, smooth, SIDE, HALF } from './flight.js';
 /** The player's pace at a run, m/s. */
-export const RUN = 3.9;
+export const RUN = 4.3;
 /** How much of everything. The sliders in the menu stay free: a preset only sets them. */
 export const PRESET = {
-  much: { help: 1, head: 1.35, draw: 1, calm: true },
-  some: { help: .6, head: 1.18, draw: .4, calm: false },
+  much: { help: 1, head: 1, draw: 1, calm: true },
+  some: { help: .6, head: 1, draw: .4, calm: false },
   none: { help: .5, head: 1, draw: 0, calm: false },
 };
 /** A mind like the opponent's that only answers "where should I stand, and when is it hit?": it is shown, it moves nobody. */
@@ -24,13 +24,14 @@ export class Feet {
   get left() { return this.b.leave; }
 }
 /** The court from above, the net across the middle, the player's half below: small, always the same way up. */
-export function radar(c, { user, other, bird, land, yaw, stand }) {
+export function radar(c, { user, other, bird, land, yaw, stand, aim }) {
   const g = c.getContext('2d'), W = c.width, H = c.height, k = (H - 28) / (2 * HALF + 1.2), X = (x) => W / 2 + x * k, Z = (z) => H / 2 + z * k; g.clearRect(0, 0, W, H);
   g.fillStyle = '#0b0f11b8'; g.beginPath(); g.roundRect(0, 0, W, H, 10); g.fill(); g.fillStyle = '#1f5c43'; g.fillRect(X(-SIDE), Z(-HALF), 2 * SIDE * k, 2 * HALF * k);
   g.strokeStyle = '#ffffff70'; g.lineWidth = 1.5; g.strokeRect(X(-SIDE), Z(-HALF), 2 * SIDE * k, 2 * HALF * k); g.beginPath(); for (const z of [-1.98, 1.98]) { g.moveTo(X(-SIDE), Z(z)); g.lineTo(X(SIDE), Z(z)); } g.moveTo(X(0), Z(-HALF)); g.lineTo(X(0), Z(-1.98)); g.moveTo(X(0), Z(1.98)); g.lineTo(X(0), Z(HALF)); g.stroke();
   g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(X(-SIDE) - 9, Z(0)); g.lineTo(X(SIDE) + 9, Z(0)); g.stroke();
   const ux = X(user.x), uz = Z(user.z), a = Math.atan2(Math.cos(yaw), Math.sin(yaw)); g.fillStyle = '#ffffff2e'; g.beginPath(); g.moveTo(ux, uz); g.arc(ux, uz, 46, a - .62, a + .62); g.fill();
   if (land) { g.strokeStyle = land.out ? '#ff8a5c' : '#e9ff70'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(land.x), Z(land.z), 6, 0, 7); g.stroke(); }
+  if (aim) { const x = X(aim.x), z = Z(aim.z); g.strokeStyle = '#ff4f9a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, z, 7, 0, 7); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + a * 4, z + b * 4); g.lineTo(x + a * 12, z + b * 12); } g.stroke(); }
   if (stand) { g.strokeStyle = '#ffd23c'; g.lineWidth = 3; g.beginPath(); g.arc(X(stand.x), Z(stand.z), 11, 0, 7); g.stroke(); }
   const dot = (x, z, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(X(x), Z(z), r, 0, 7); g.fill(); }; dot(other.x, other.z, 6, '#2fb39a'); dot(user.x, user.z, 7, '#ff8c42'); if (bird) dot(bird.x, bird.z, 3.5 + clamp(bird.y, 0, 5) * .7, '#fff');
 }

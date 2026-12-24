@@ -50,6 +50,9 @@ const MAKE = {
     return x;
   },
   land(sr) { const x = new Float32Array(sr * .4 | 0); modes(x, sr, [[70 * V(), .4, .12], [125 * V(), .5, .09], [260 * V(), .7 * V(), .06], [560 * V(), .6 * V(), .035]], .0025); hiss(x, sr, 400, 2600, .24, .003, .06); const at = sr * mix(.022, .045, rnd()) | 0; modes(x, sr, [[80, .2, .1], [260 * V(), .4, .05], [540 * V(), .25, .03]], .0022, at); return x; },
+  dive(sr, p) { // a body comes down on the mat: chest and forearm, the thigh after it, then shirt and shorts slide on and the shoes' tips after them
+    const x = new Float32Array(sr * .95 | 0), a = mix(.6, 1, p); modes(x, sr, [[52 * V(), .7 * a, .13], [88 * V(), .6 * a, .1], [150 * V(), .5 * a, .07], [290 * V(), .3 * a, .04]], .004); hiss(x, sr, 300, 1900, .34 * a, .004, .05); const at = sr * mix(.05, .08, rnd()) | 0; modes(x, sr, [[60 * V(), .4 * a, .11], [120 * V(), .4 * a, .07], [240 * V(), .22 * a, .05]], .004, at); hiss(x, sr, 300, 2200, .2 * a, .004, .05, at);
+    let l = 0, h = 0, r = 0; const T0 = mix(.3, .55, p), i0 = sr * .04 | 0; for (let i = i0; i < x.length; i++) { const t = (i - i0) / sr, v = nz(); l += (v - l) * .22; h += (l - h) * .035; r += (nz() - r) * .0022; x[i] += (l - h) * .3 * a * Math.min(1, t / .05) * Math.max(0, 1 - t / T0) ** 1.3 * Math.max(.25, 1 + r * 9); } return x; },
   point(sr) { // the palm patted on the strings, as players applaud with a racket in the hand
     const x = new Float32Array(sr * .75 | 0); let t = .004; for (let k = 0; k < 3; k++) { const a = [.8, 1, .7][k] * (1 + nz() * .12), at = t * sr | 0; modes(x, sr, [[610 * V(), .5 * a, .035], [1090 * V(), .42 * a, .03], [1690 * V(), .2 * a, .02], [2250 * V(), .12 * a, .015]], .0011, at); hiss(x, sr, 400, 2600, .4 * a, .0012, .022, at); t += .185 + nz() * .012; } return x; },
   breath(sr, p) { // air pushed out with the effort: noise through an open throat and mouth
@@ -60,7 +63,7 @@ const MAKE = {
 export const make = MAKE; MAKE.shaft = MAKE.grip = MAKE.frame;
 /** How loud each kind is, in dB under a full smash heard by the one who plays it (p: force). The shuttle: 20 dB from a drop at 27 m/s to a smash at
  *  80 m/s (Klein-Soetebier et al. 2021), softer touches kept in hearing. */
-const dB = (v) => 20 * Math.log10(v), beat = (p) => dB(p ** 2.1 + .24 * Math.sqrt(p) * (1 - p) + 1e-4), LEVEL = { string: beat, frame: (p) => beat(p) - 3, shaft: (p) => beat(p) - 3, grip: (p) => beat(p) - 5, swing: (p) => -16 + 40 * Math.log10(mix(.2, 1, p)), cloth: (p) => -36 + 8 * p, breath: (p) => -33 + 5 * p, floor: () => -18, net: () => -18, step: (p) => -22.3 + 6 * p, squeak: () => -21, land: () => -13, point: () => -21, lost: () => -28 }, FULL = .12, WAIT = { point: .45, lost: .3 };
+const dB = (v) => 20 * Math.log10(v), beat = (p) => dB(p ** 2.1 + .24 * Math.sqrt(p) * (1 - p) + 1e-4), LEVEL = { string: beat, frame: (p) => beat(p) - 3, shaft: (p) => beat(p) - 3, grip: (p) => beat(p) - 5, swing: (p) => -16 + 40 * Math.log10(mix(.2, 1, p)), cloth: (p) => -36 + 8 * p, breath: (p) => -33 + 5 * p, floor: () => -18, net: () => -18, step: (p) => -22.3 + 6 * p, squeak: () => -21, land: () => -13, dive: (p) => -13 + 4 * p, point: () => -21, lost: () => -28 }, FULL = .12, WAIT = { point: .45, lost: .3 };
 /** What the hall gives back: 24 x 28 m, 8.4 m high on average (5,600 m3): DIN 18041 asks 1.8 s there; steel deck and block walls keep the lows, the air takes the highs */
 let IR = null; function answer(C) {
   if (IR?.sampleRate === C.sampleRate) return IR;
@@ -81,7 +84,7 @@ export function graph(C) {
   const n = sr * 6, b = C.createBuffer(2, n, sr), J = sr * .3 | 0; for (let c = 0; c < 2; c++) { const y = b.getChannelData(c); let l = 0, l2 = 0, h = 0, w = 0, q = 0; for (let i = 0; i < n; i++) { const v = nz(); l += (v - l) * .045; l2 += (l - l2) * .06; h += (l2 - h) * .004; w += (v - w) * .25; y[i] = l2 - h + w * .012; } for (let i = 0; i < J; i++) { const u = i / J; y[i] = y[i] * Math.sqrt(u) + y[n - J + i] * Math.sqrt(1 - u); } q = loudest(y.subarray(J, sr), sr); for (let i = 0; i < n; i++) y[i] /= q; }
   const air = C.createBufferSource(); air.buffer = b; air.loop = true; air.loopEnd = (n - J) / sr; const ag = C.createGain(); ag.gain.value = 0; ag.gain.setTargetAtTime(FULL * 10 ** (-47 / 20), 0, .4); air.connect(ag).connect(g.master); air.start(); g.bed = ag; return g;
 }
-export const STEPS = { string: 6, frame: 3, shaft: 3, grip: 3, swing: 5, step: 4, squeak: 2, breath: 2 }, TAKES = { string: 4, step: 5, squeak: 6, floor: 4, net: 3, frame: 3, swing: 3, cloth: 4, breath: 3, land: 3, point: 3, lost: 2 };
+export const STEPS = { string: 6, frame: 3, shaft: 3, grip: 3, swing: 5, step: 4, squeak: 2, breath: 2, dive: 2 }, TAKES = { string: 4, step: 5, squeak: 6, floor: 4, net: 3, frame: 3, swing: 3, cloth: 4, breath: 3, land: 3, dive: 2, point: 3, lost: 2 };
 export function sample(g, k, p, c, v = Math.floor(Math.random() * (TAKES[k] || 1))) {
   const n = STEPS[k] || 1, i = n > 1 ? Math.round(p * (n - 1)) : 0, m = k === 'string' ? (c > .8 ? 1 : c > .55 ? .65 : .35) : 1; if (v === g.was?.[k] && (TAKES[k] || 1) > 1) v = (v + 1) % TAKES[k]; (g.was ??= {})[k] = v; /* never the same one twice running */ const id = k + i + '_' + m + '_' + v; let b = g.bank.get(id);
   if (!b) { const x = MAKE[k](g.C.sampleRate, n > 1 ? i / (n - 1) : p, m), q = FULL / loudest(x, g.C.sampleRate), e = Math.min(g.C.sampleRate * .01 | 0, x.length); for (let j = 0; j < x.length; j++) x[j] *= q; for (let j = 0; j < e; j++) x[x.length - 1 - j] *= j / e; b = g.C.createBuffer(1, x.length, g.C.sampleRate); b.copyToChannel(x, 0); g.bank.set(id, b); }
@@ -90,9 +93,11 @@ export function sample(g, k, p, c, v = Math.floor(Math.random() * (TAKES[k] || 1
 export function start() {
   if (G) { G.C.resume(); return; } G = graph(new AudioContext({ latencyHint: 'interactive' }));
   // the rest of the bank a little at a time, so that no hit waits for it
-  const todo = []; for (const k of ['string', 'swing', 'step', 'floor', 'frame', 'net', 'cloth', 'squeak', 'land', 'breath', 'point', 'lost']) for (let i = 0; i < (STEPS[k] || 1); i++) for (const c of k === 'string' ? [1, .65, .35] : [1]) for (let v = 0; v < TAKES[k]; v++) todo.push([k, STEPS[k] ? i / (STEPS[k] - 1) : .5, c, v]);
+  const todo = []; for (const k of ['string', 'swing', 'step', 'floor', 'frame', 'net', 'cloth', 'squeak', 'land', 'dive', 'breath', 'point', 'lost']) for (let i = 0; i < (STEPS[k] || 1); i++) for (const c of k === 'string' ? [1, .65, .35] : [1]) for (let v = 0; v < TAKES[k]; v++) todo.push([k, STEPS[k] ? i / (STEPS[k] - 1) : .5, c, v]);
   const go = () => { const t = performance.now(); while (todo.length && performance.now() - t < 2) { const a = todo.shift(); G.was = null; sample(G, ...a); } if (todo.length) setTimeout(go, 20); }; go();
 }
+/** The mixer that is running, for who adds to it (src/cheer.js). */
+export const live = () => G;
 export const volume = (v) => { vol = v; if (G) G.master.gain.setTargetAtTime(v * LOUD, G.C.currentTime, .015); };
 /** kind of sound, { power 0..1, clean 0..1, dist metres from the ear, pan -1..1, gain, at: seconds from now to its loudest moment (the whoosh) } */
 export function play(k, o = {}, g = G, when = 0) {

@@ -8,7 +8,7 @@ for n in ('khang','minh'):
     s,d=R/f'work/pack/{n}.glb',W/f'data/{n}.glb'
     if not d.exists() or d.stat().st_mtime<s.stat().st_mtime: subprocess.run(['node',GT,'quantize',str(s),str(d)],check=True,stdout=subprocess.DEVNULL)
 subprocess.run(['node','E:/tools/npm-global/node_modules/esbuild/bin/esbuild','src/main.js','--bundle','--format=esm',f'--alias:three/addons={T3}/examples/jsm',f'--alias:three={T3}/build/three.module.js',f'--outfile={W}/game.js','--log-level=warning'],cwd=R,check=True)
-used=(R/'src/hall.js').read_text(encoding='utf-8'); L=['motion.json','motion.bin','grasp.json','shuttle.glb','hall.glb']+['tex/'+p.name for p in sorted((A/'tex').iterdir()) if p.name in used or p.name.startswith('lm_')]
+used=(R/'src/hall.js').read_text(encoding='utf-8'); L=['motion.json','motion.bin','grasp.json','shuttle.glb','hall.glb','crowd.bin']+['tex/'+p.name for p in sorted((A/'tex').iterdir()) if p.name in used or p.name.startswith('lm_')]
 pack_motion.pack()
 for n in L: shutil.copyfile(A/'web'/n if n=='motion.bin' else A/n,W/'data'/n.replace('/','_'))
 size={n:(W/'data'/n.replace('/','_')).stat().st_size for n in L+['khang.glb','minh.glb']}; total=sum(size.values())

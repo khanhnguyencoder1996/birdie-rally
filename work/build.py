@@ -7,7 +7,7 @@ P=[subprocess.Popen(['node',GT,'webp',str(A/f'{n}.glb'),str(B/f'{n}.glb'),'--qua
 assert all(p.wait()==0 for p in P)
 subprocess.run(['node','E:/tools/npm-global/node_modules/esbuild/bin/esbuild','src/main.js','--bundle','--minify','--format=esm',f'--alias:three/addons={T3}/examples/jsm',f'--alias:three={T3}/build/three.module.js','--outfile=work/pack/main.js','--log-level=warning'],cwd=R,check=True)
 pack_motion.pack()
-F={n:(B/n if (B/n).exists() and n.startswith(('khang','minh')) else A/'web'/n if n=='motion.bin' else A/n) for n in ['motion.json','motion.bin','grasp.json','khang.glb','minh.glb','shuttle.glb','hall.glb']+['tex/'+p.name for p in sorted((A/'tex').iterdir())]}
+F={n:(B/n if (B/n).exists() and n.startswith(('khang','minh')) else A/'web'/n if n=='motion.bin' else A/n) for n in ['motion.json','motion.bin','grasp.json','khang.glb','minh.glb','shuttle.glb','hall.glb','crowd.bin']+['tex/'+p.name for p in sorted((A/'tex').iterdir())]}
 used=(R/'src/hall.js').read_text(encoding='utf-8'); F={n:p for n,p in F.items() if not n.startswith('tex/') or n[4:] in used or n[4:].startswith('lm_')}
 D=''.join(f'<script type="text/plain" id="f:{n}">{base64.b64encode(p.read_bytes()).decode()}</script>\n' for n,p in F.items())
 js=(B/'main.js').read_text(encoding='utf-8').replace('</script','<\\/script')

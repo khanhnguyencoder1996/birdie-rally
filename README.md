@@ -24,10 +24,10 @@ Trên vercel.com chọn **Add New → Project**, chọn kho GitHub này rồi b�
 | `work/` | Công cụ đo và dựng trên máy của người làm (có đường dẫn riêng, không cần để chạy game) |
 | `build.mjs` | Dựng bản tĩnh |
 
-Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js`.
+Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên của dự án và thân người nữ trong bộ Universal Base Characters của Quaternius (CC0).
 
 Động tác lấy từ người thật và từ mô hình sinh chuyển động:
 - Các cú phông, trái tay, bước dài xuống cầu thấp, thế chờ và bước nhỏ: bộ dữ liệu [MultiSenseBadminton](https://doi.org/10.6084/m9.figshare.c.6725706) (CC0).
-- Chạy, trượt ngang, dừng, đi lại giữa hai loạt cầu, cử chỉ, và phần chân của một số cú đánh ngang, chặn: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Chạy, trượt ngang, dừng, bay người cứu cầu, đi lại giữa hai loạt cầu, cử chỉ, và phần chân của một số cú đánh ngang, chặn: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Hai bộ dữ liệu trên không có đủ mọi cú, nên có phần được dựng thêm trên nền tư thế ghi thật: tay vợt của các cú thuận tay ngang người và cú thấp gần lưới, bước đổi chân khi đánh trên đầu, và pha bật nhảy đập.
-- Hai kiểu giao cầu và vài cử chỉ: NVIDIA Kimodo.
+- Hai kiểu giao cầu, vài cử chỉ và cách đứng dậy sau khi bay người: NVIDIA Kimodo.

@@ -184,7 +184,7 @@ def athlete(e,tag='move',both=(0,1)):
     if tag=='move' and not os.environ.get('LEAN'): # a sprinter's start leans too far for a player on his way back (work/real/leancap.py)
         sys.path.insert(0,str(root/'work/real')); import leancap; D=leancap.cap(P,D,ix,PA,fps=e.get('fps',30)); w=np.einsum('tjab,jbc->tjac',D,rig)
         for j in range(77): P[:,j]=d['hip'] if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
-    for m in both: r=convert(*(mirror(P,D) if m else (P,D)),.6,.075,e.get('fps',30)); r['name']=e['name']+('_m' if m else ''); r['tag']=tag; r['info']={k:e[k] for k in('flow','kind','fps','land','off','real') if e.get(k)}; sets.append(r)
+    for m in both: r=convert(*(mirror(P,D) if m else (P,D)),.6,.075,e.get('fps',30)); r['name']=e['name']+('_m' if m else ''); r['tag']=tag; r['info']={k:e[k] for k in('flow','kind','fps','land','off','real','dive') if e.get(k)}; sets.append(r)
 def stroke(e):
     if e.get('real'): return recorded(e)
     d=json.load(open(e['file'])); f=d['fps']; P,Q=np.array(d['pos']),np.array(d['rot']); a,b=e.get('cut',[0,len(P)-1]); t=np.arange(a/f,b/f+1e-6,1/30); x=np.arange(len(P))/f; t=np.clip(t,0,x[-1])
@@ -215,6 +215,8 @@ if __name__=='__main__':
             athlete(e,both=(0,) if e.get('one') else (0,1))
     HOPS=json.load(open(root/'work/real/hops.json')) if (root/'work/real/hops.json').exists() else []
     for e in HOPS: athlete(e,'act',(0,))
+    DIVES=json.load(open(root/'work/real/dives.json')) if (root/'work/real/dives.json').exists() else [] # the flying saves (work/real/make_bay10.py)
+    for e in DIVES: athlete(e,'dive',(0,)); print('dive',e['name'],e['dive'])
     WALKS=json.load(open(root/'work/real'/os.environ.get('WALKS','walks.json'))) if (root/'work/real'/os.environ.get('WALKS','walks.json')).exists() and 'walks' not in os.environ.get('NOATH','') else [] # recorded people walking about, turning, waiting (work/real/make_walk.py)
     for e in WALKS: athlete(e,'act' if e.get('kind') else 'walk',(0,) if e.get('kind') else (0,1))
     # walking between the rallies, and the small pieces of acting (work/acts.json: [{file, walk:true, cut} | {file, kind, cut}])
