@@ -1,0 +1,6 @@
+// node share14.mjs <page> <job,job> : of what kind the pictures are while somebody goes at more than 1 m/s without a stroke, and how often a piece is changed
+import { JOBS, script } from './jobs.mjs'; import { game } from './page.mjs';
+const [page, ids] = process.argv.slice(2); for (const id of ids.split(',')) { const j = JOBS.find((x) => x.id === id), P = await game(page, { seed: j.seed, level: j.level });
+await P.ev(`(()=>{window.SH={};let n=0;const s=qa.step,was=[null,null];qa.step=(d)=>{const r=s(d);n++;[qa.user,qa.other].forEach((p,i)=>{const w=p.walk,A=w.action;const v=Math.hypot(w.vel.x,w.vel.z);if(v<1||p.state==='dive')return;const k=A?'action '+A.kind:'free',t=A?(A.take||A.K?.take)?.name:w.db.takes[w.db.takeOf[Math.floor(w.f)]]?.name,b=(t||'-').replace(/_m$/,'');const o=SH[k]||(SH[k]={n:0,film:0,by:{},sw:0});o.n++;if(/^v_/.test(b))o.film++;o.by[b]=(o.by[b]||0)+1;if(k==='free'&&was[i]&&was[i]!==b)o.sw++;was[i]=k==='free'?b:null});return r}})()`);
+try { await P.ev(script(j)); } catch (e) { }
+const S = JSON.parse(await P.ev('JSON.stringify(SH)')); for (const k in S) { const o = S[k]; console.log(id, k.padEnd(14), 'pictures', o.n, 'from clips', (100 * o.film / o.n).toFixed(0) + ' %', 'changes', o.sw, '|', Object.entries(o.by).sort((a, b) => b[1] - a[1]).slice(0, 9).map((x) => x.join(' ')).join(', ')); } await P.end(); } process.exit(0);

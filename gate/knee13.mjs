@@ -1,0 +1,6 @@
+// node knee13.mjs <page> <job id> <from> <to> <who> <s 0|1> : what limb() is asked for this leg
+import { JOBS, script } from './jobs.mjs'; import { game } from './page.mjs';
+const [page, id, a, b, who = 0, si = 1] = process.argv.slice(2), j = JOBS.find((x) => x.id === id), P = await game(page, { seed: j.seed, level: j.level });
+await P.ev(`(()=>{window.TR=[];let n=0;const s=qa.step,p=[qa.user,qa.other][${who}],A=p.actor,I=A.i,U=[I.LeftLeg,I.RightLeg][${si}],lm=A.limb.bind(A);let R=[];A.limb=(u,l,e,g,k)=>{if(u===U){const S=A.X[u].clone(),d=g.clone().sub(S),D=d.length();d.normalize();const K=A.X[l].clone().sub(S);K.addScaledVector(d,-K.dot(d));const q=k.clone().sub(S);q.addScaledVector(d,-q.dot(d));const L=A.t[l].length()+A.t[e].length();R.push('D '+(D/L).toFixed(3)+' own '+K.length().toFixed(3)+' pole '+q.length().toFixed(3)+' angle '+(K.angleTo(q)*57.3).toFixed(0))}return lm(u,l,e,g,k)};qa.step=(d)=>{R=[];const r=s(d);n++;if(n>=${a}&&n<=${b})TR.push(n+' '+p.state+' '+R.join(' || ')+' kn '+(A.lock[${si}].kn*57.3).toFixed(0));return r}})()`);
+try { await P.ev(script(j)); } catch (e) { console.log(String(e).slice(0, 200)); }
+console.log(JSON.parse(await P.ev('JSON.stringify(TR)')).join('\n')); await P.end(); process.exit(0);

@@ -27,10 +27,11 @@ Không cần máy chủ riêng. Hai trình duyệt tìm nhau qua các máy chủ
 | `work/` | Công cụ đo và dựng trên máy của người làm (có đường dẫn riêng, không cần để chạy game) |
 | `build.mjs` | Dựng bản tĩnh |
 
-Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên của dự án và thân người nữ trong bộ Universal Base Characters của Quaternius (CC0).
+Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên dựng trên thân người của [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, xem `assets/LICENSE_rocketbox.md`), quần áo, tóc và tất do dự án tự dựng; khán giả nữ dùng thân người trong bộ Universal Base Characters của Quaternius (CC0). Chữ trên áo: Be Vietnam Pro (SIL OFL).
 
 Động tác lấy từ người thật và từ mô hình sinh chuyển động:
 - Các cú phông, trái tay, bước dài xuống cầu thấp, thế chờ và bước nhỏ: bộ dữ liệu [MultiSenseBadminton](https://doi.org/10.6084/m9.figshare.c.6725706) (CC0).
-- Chạy, trượt ngang, dừng, bay người cứu cầu, đi lại giữa hai loạt cầu, cử chỉ, và phần chân của một số cú đánh ngang, chặn: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Chạy, trượt ngang, dừng, đi lại giữa hai loạt cầu, cử chỉ, và phần chân của một số cú đánh ngang, chặn: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Hai bộ dữ liệu trên không có đủ mọi cú, nên có phần được dựng thêm trên nền tư thế ghi thật: tay vợt của các cú thuận tay ngang người và cú thấp gần lưới, bước đổi chân khi đánh trên đầu, và pha bật nhảy đập.
+- Nhiều cú đánh, bước chạy và các pha bay người cứu cầu: chuyển động cơ thể đo từ video bằng NVIDIA GEM-X. Kho này không chứa hình, tiếng hay tên nào từ các video đó.
 - Hai kiểu giao cầu, vài cử chỉ và cách đứng dậy sau khi bay người: NVIDIA Kimodo.

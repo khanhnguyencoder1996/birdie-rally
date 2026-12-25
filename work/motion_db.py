@@ -174,7 +174,7 @@ def recorded(e):
     if e.get('legs'): hip,D,con=feet_first(hip,D,con,e['hit'],e['legs']*.06)
     w=np.einsum('tjab,jbc->tjac',D,rig); P=np.zeros((n,77,3))
     for j in range(77): P[:,j]=hip if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
-    r=convert(P,D,.85,.075,60); r['con']=con; h=r['root'][:,2]; r['root'][:,2]=h-2*np.pi*np.round(h[e['hit']]/(2*np.pi)); r['name']=e['name']; r['tag']='stroke'; r['info']={k:e[k] for k in ('cat','load','hit','go','free','end','from','whip','fps','real') if k in e}; return r
+    r=convert(P,D,.85,.075,60); r['con']=con; h=r['root'][:,2]; r['root'][:,2]=h-2*np.pi*np.round(h[e['hit']]/(2*np.pi)); r['name']=e['name']; r['tag']='stroke'; r['info']={k:e[k] for k in ('cat','load','hit','go','free','end','from','whip','fps','real','grip') if k in e}; return r
 def athlete(e,tag='move',both=(0,1)):
     """Footwork of a recorded athlete (work/real/make_chan.py) and the same mirrored."""
     d=np.load(root/'work/real/moves'/(e['name']+'.npz')); n=len(d['hip']); D=np.zeros((n,77,3,3)); q=Rn.from_quat(d['q'].astype(float).reshape(-1,4)).as_matrix().reshape(n,len(BODY),3,3)
@@ -184,7 +184,7 @@ def athlete(e,tag='move',both=(0,1)):
     if tag=='move' and not os.environ.get('LEAN'): # a sprinter's start leans too far for a player on his way back (work/real/leancap.py)
         sys.path.insert(0,str(root/'work/real')); import leancap; D=leancap.cap(P,D,ix,PA,fps=e.get('fps',30)); w=np.einsum('tjab,jbc->tjac',D,rig)
         for j in range(77): P[:,j]=d['hip'] if PA[j]<0 else P[:,PA[j]]+np.einsum('tab,b->ta',w[:,PA[j]],restT[j])
-    for m in both: r=convert(*(mirror(P,D) if m else (P,D)),.6,.075,e.get('fps',30)); r['name']=e['name']+('_m' if m else ''); r['tag']=tag; r['info']={k:e[k] for k in('flow','kind','fps','land','off','real','dive') if e.get(k)}; sets.append(r)
+    for m in both: r=convert(*(mirror(P,D) if m else (P,D)),.6,.075,e.get('fps',30)); r['name']=e['name']+('_m' if m else ''); r['tag']=tag; r['info']={k:e[k] for k in('flow','kind','fps','land','off','real','dive','grip') if e.get(k)}; sets.append(r)
 def stroke(e):
     if e.get('real'): return recorded(e)
     d=json.load(open(e['file'])); f=d['fps']; P,Q=np.array(d['pos']),np.array(d['rot']); a,b=e.get('cut',[0,len(P)-1]); t=np.arange(a/f,b/f+1e-6,1/30); x=np.arange(len(P))/f; t=np.clip(t,0,x[-1])
@@ -207,7 +207,7 @@ if __name__=='__main__':
         if k in skip: continue
         if k.split('_')[0] in os.environ.get('MOVES','bounce').split(','): add(p,'move') # the generated footwork gave way to recorded people's (work/real/make_chan.py, make_steps.py)
         elif k in USED: add(p,k.rsplit('_',1)[0],mir=False)
-    for f_ in ('moves.json','steps.json','brakes.json','quick5.json'): # brakes: lunges as footwork (work/real/make_brake.py); quick5: short quick steps for the way back (work/real/make_zzzgiua5.py)
+    for f_ in ('moves.json','steps.json','brakes.json','quick5.json','moves_vid12.json'): # brakes: lunges as footwork (work/real/make_brake.py); quick5: short quick steps for the way back (work/real/make_zzzgiua5.py)
         g_=root/'work/real'/f_
         for e in (json.load(open(g_)) if g_.exists() and f_ not in os.environ.get('NOATH','') else []):
             if e['name'].startswith('76_11') or e['name']=='st_11_1_6': continue # somebody walking backward, upright: no player goes back like that; and a stance with the free hand at the belly, which every stroke's free arm had to go through the body to reach
@@ -216,6 +216,7 @@ if __name__=='__main__':
     HOPS=json.load(open(root/'work/real/hops.json')) if (root/'work/real/hops.json').exists() else []
     for e in HOPS: athlete(e,'act',(0,))
     DIVES=json.load(open(root/'work/real/dives.json')) if (root/'work/real/dives.json').exists() else [] # the flying saves (work/real/make_bay10.py)
+    if (root/'work/real/dives_vid12.json').exists() and not os.environ.get('NOVDIVE'): D9=json.load(open(root/'work/real/dives_vid12.json')); DIVES=D9 if len(D9)>4 and not os.environ.get('OLDDIVE') else DIVES+D9 # saves out of matches (work/vid); with enough of them the two put together by hand are left out
     for e in DIVES: athlete(e,'dive',(0,)); print('dive',e['name'],e['dive'])
     WALKS=json.load(open(root/'work/real'/os.environ.get('WALKS','walks.json'))) if (root/'work/real'/os.environ.get('WALKS','walks.json')).exists() and 'walks' not in os.environ.get('NOATH','') else [] # recorded people walking about, turning, waiting (work/real/make_walk.py)
     for e in WALKS: athlete(e,'act' if e.get('kind') else 'walk',(0,) if e.get('kind') else (0,1))
@@ -233,6 +234,8 @@ if __name__=='__main__':
     for e in (json.load(open(mf,encoding='utf8')) if mf.exists() else []):
         r=stroke(e); sets.append(r); print('stroke',e['name'],e['cat'],len(r['q']),'load',e['load'],'hit',e['hit'],'free',e['free'])
     for r in sets: mend(r)
+    if not os.environ.get('NOARM'): # the racket arm: nothing leaves here with a wrist no wrist can do (work/real/arm_solve.py)
+        sys.path.insert(0,str(root/'work/real')); import arm_solve; arm_solve.fix(sets,N,BODY,PA,rig,restT,lowarm.club(root/'assets/khang.glb'),jobs=3)
     head=[];blob=bytearray();at=0
     for r in sets:
         T=len(r['q']); head.append(dict(name=r['name'],tag=r['tag'],start=at,n=T,**r.get('info',{}))); at+=T

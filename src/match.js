@@ -5,6 +5,8 @@ import { demand } from './contact.js';
 import { facing } from './swing.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), P3 = (p) => V(p.x, p.y, p.z);
 /** The two services: where the shuttle is held (to the server's right, ahead, up) and how long it falls before the strings are there. */
+/** A hit counts where the strings one sees are this near to it, m: the picture of the shuttle makes up .25 (main.js, aside), the strings themselves reach .13. */
+const ASTRAY = .4, DIVE_ASTRAY = .5;
 export const SERVE = { fs: { r: .22, f: .9, y: 1.2, fall: .365 } /* met low and well ahead, at the height of the thigh, so that the arm swings long */, bs: { r: -.2, f: .7, y: .95, fall: .09 } /* where the performance has its strings, or the arm is folded up for it */, plain: { r: 0, f: .56, y: 1.1, fall: .1 } };
 export class Match {
   constructor({ players, racket, events, target = 21 }) { // players[0] on z > 0 (the viewer), players[1] on z < 0
@@ -15,7 +17,7 @@ export class Match {
   get brink() { for (const w of [0, 1]) { const a = this.score[w] + 1, o = this.score[1 - w]; if ((a >= this.target && a - o >= 2) || a >= this.target + 9) return [w, this.sets[w] + 1 >= (this.need || 1)]; } return null; }
   /** Service court: +1 the server's right. */
   court(i) { return this.score[this.server] % 2 === 0 ? 1 : -1; }
-  spot(i) { if (this.drill) return i === 0 ? V(0, 0, this.drill.wait ?? 3.4) : V(-.2, 0, -2.6); const s = i === 0 ? 1 : -1, c = this.court(); return i === this.server ? V(s * c * .75, 0, s * 2.55) : V(s * c * .95, 0, s * 3.45); } // his right is +x at z>0, -x at z<0
+  spot(i) { if (this.drill) return i === 0 ? V(0, 0, this.drill.wait ?? 3.4) : V(-.2, 0, -2.6); const s = i === 0 ? 1 : -1, c = this.court(); return i === this.server ? V(s * c * .75, 0, s * 2.78) : V(s * c * .95, 0, s * 3.45); } // his right is +x at z>0, -x at z<0
   serve() { if (this.break) { this.break = false; this.score = [0, 0]; } this.state = 'serve'; this.since = this.t; this.last = null; this.count = 0; this.bird = { mode: 'hand' }; this.on.serve?.(this.server); }
   /** The shuttle's place in the server's left hand, and where the racket meets it once it is let go. */
   hand(i) { const p = this.pl[i], { f, r } = facing(p.input.yaw); const s = SERVE[p.serveAs] || SERVE.plain; return p.pos.clone().addScaledVector(f, s.f).addScaledVector(r, s === SERVE.plain ? .11 + .13 * p.sideW : s.r).setY(s.y); }
@@ -43,6 +45,7 @@ export class Match {
         const p = this.pl[i]; if (this.far && (i || !this.far.plays(B)) || p.state === 'wind' || p.state === 'dive' && Math.abs(p.t - p.meet) > .06 || (p.state === 'swing' && p.walk.action?.kind === 'stroke' && Math.abs(p.t - p.meet) > .1) || (this.last === i && this.t - this.hitAt < .4) || (B.served && (i !== this.server || p.t < p.meet - .012))) continue; // the shuttle is let fall clear of the racket coming down
         if (p0.distanceToSquared(p.club.g) > 4) continue;
         const hit = this.rackets[i].sweep(p.at(k / n), p.at((k + 1) / n), p0, p1, h, V(a.vx, a.vy, a.vz));
+        if (hit && p.astray && p.astray((k + 1) / n) > (p.state === 'dive' ? DIVE_ASTRAY : ASTRAY)) { p.report9 = (p.report9 || 0) + 1; continue; } // the arm did not get there: a miss, as one sees it
         if (hit) { if (hit.approach > 44) { hit.out.sub(hit.incoming).multiplyScalar(44 / hit.approach).add(hit.incoming); hit.approach = 44; } /* no arm swings faster */ this.t += h; this.fly(hit.pos, hit.out, i); p.lastHit = this.t; p.outV = hit.out.length(); p.outUp = hit.out.y / Math.max(1, p.outV); this.bird.from = hit.incoming; this.pl[i].serveHand = null; this.on.hit?.(i, hit, this.bird.tr); return this.t = Math.max(this.t, t1 - 1e-9); }
       }
       this.t += h;

@@ -42,3 +42,10 @@ work/poses_*.txt
 work/stroke_jobs.py
 work/strokes_look.py
 work/crowd_raw/
+# research notes: kept on this PC
+work/nghien_cuu/
+# raw results of the video tool: kept on this PC
+work/vid/
+# motion measured from clips: only the finished game data is shipped
+work/real/
+gate/out/

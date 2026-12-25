@@ -1,0 +1,7 @@
+// node thigh14.mjs <page> <job,job> : in which pieces, and with which foot state, a thigh is more than 32 degrees behind the pelvis
+import { JOBS, script } from './jobs.mjs'; import { game } from './page.mjs';
+const [page, ids] = process.argv.slice(2), sum = {}; let all = 0, n = 0; for (const id of ids.split(',')) { const j = JOBS.find((x) => x.id === id), P = await game(page, { seed: j.seed, level: j.level });
+await P.ev(`(()=>{window.SH={n:0};const s=qa.step;qa.step=(d)=>{const r=s(d);[qa.user,qa.other].forEach((p)=>{const w=p.walk,A=w.action,a=p.actor,b=a.beh9;if(!b)return;SH.n++;b.forEach((x,k)=>{if(x<.56)return;const L=a.lock[k],t=A?(A.take||A.K?.take)?.name:w.db.takes[w.db.takeOf[Math.floor(w.f)]]?.name;const kk=(p.state==='dive'?'dive':A?A.kind:'free')+' | '+(L.on?'on':L.step?'step':'air')+' | '+(t||'-').replace(/_m$/,'');SH[kk]=(SH[kk]||0)+1})});return r}})()`);
+try { await P.ev(script(j)); } catch (e) { }
+const S = JSON.parse(await P.ev('JSON.stringify(SH)')); n += S.n; delete S.n; for (const k in S) { sum[k] = (sum[k] || 0) + S[k]; all += S[k]; } await P.end(); }
+console.log('of', n, 'pictures', all, (100 * all / n).toFixed(2) + ' %'); const g = {}; for (const k in sum) { const q = k.split(' | ').slice(0, 2).join(' | '); g[q] = (g[q] || 0) + sum[k]; } console.log(Object.entries(g).sort((a, b) => b[1] - a[1]).map((x) => x.join(' ')).join('; ')); console.log(Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 22).map((x) => x[1] + ' ' + x[0]).join('\n')); process.exit(0);

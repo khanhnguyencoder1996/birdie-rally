@@ -31,7 +31,7 @@ function still(D, me, u, o) {
   u8(Math.max(0, STATE.indexOf(u.state)) | (u.walk.con[0] > 0 ? 8 : 0) | (u.walk.con[1] > 0 ? 16 : 0) | (o.stand ? 32 : 0) | (u.fetching ? 64 : 0) | (u.fetch !== undefined ? 128 : 0));
   u8(Math.max(0, KIND.indexOf(B?.kind || '')) | (u.serveAs === 'fs' ? 16 : u.serveAs === 'bs' ? 32 : 0) | (dv?.landed ? 64 : 0) | (o.hand ? 128 : 0));
   i16(u.state === 'swing' || u.state === 'dive' ? (u.meet - u.t) * 1000 : 32767); i16(u.t * 1000); u8((u.p || 0) * 255);
-  i16(wrap(g.ey || 0) * 1e4); i16((g.ep || 0) * 1e4); u8((g.w || 0) * 255); u8((me.pinchW || 0) * 255); i16(wrap(u.twirl8?.a || 0) * 1e4); u8(me.life.tight * 255); u8(me.life.back * 255); u8(me.life.air * 120 + 60); u8(me.life.effort * 255); u8((dv?.v1 || 0) * 20);
+  i16(wrap(g.ey || 0) * 1e4); i16((g.ep || 0) * 1e4); u8((g.w || 0) * 255); u8((me.pinchW || 0) * 255); i16(wrap((u.twirl8?.a || 0) + (me.grip || 0)) * 1e4); u8(me.life.tight * 255); u8(me.life.back * 255); u8(me.life.air * 120 + 60); u8(me.life.effort * 255); u8((dv?.v1 || 0) * 20);
   const h = o.hand || X; i16((h.x - X.x) * 5000); i16((h.y - X.y) * 5000); i16((h.z - X.z) * 5000); i16(o.due === null ? 32767 : o.due * 1000); u8(o.c & 255);
 }
 /** The same, read and mirrored. */
@@ -219,7 +219,7 @@ export class Duel {
   lives(A, B, u, t, dt) {
     const { foe: a, other: p, stand } = this.E, W = p.walk, G = a.life, I = a.i, since = t - A.s, m = (k) => mix(A[k], B[k], u), h = I.RightHand; a.head0 = a.X[I.Head]; a.headQ = a.W[I.Head]; a.neck0 = a.X[I.Neck1];
     { const g = G.g ||= { y: 0, p: 0, vy: 0, vp: 0, ey: 0, ep: 0, w: 1 }; g.ey = g.y = wrap(A.ey + wrap(B.ey - A.ey) * u); g.ep = g.p = m('ep'); g.w = m('w'); } G.t += dt; G.effort = m('effort'); G.air = m('air'); G.U.uBreath.value = (G.air - .3) * .0075; G.busy = this.E.game.flying;
-    G.hands(m('tight'), m('back'), dt); a.pinch(m('pinch'), dt); { const w = A.twirl + wrap(B.twirl - A.twirl) * u; if (w || a.twirled) { a.club.quaternion.copy(a.clubQ).multiply(qa.setFromAxisAngle(UP, w)); a.twirled = !!w; } } G.face(dt); G.after(dt); a.write();
+    G.hands(m('tight'), m('back'), dt); a.pinch(m('pinch'), dt); { const w = A.twirl + wrap(B.twirl - A.twirl) * u; a.clubQ.copy(a.clubQ0).multiply(qa.setFromAxisAngle(UP, w)); a.club.quaternion.copy(a.clubQ); a.grip = w; } G.face(dt); G.after(dt); a.write();
     p.prev = p.club; p.club = { g: a.clubP.clone().applyQuaternion(a.W[h]).add(a.X[h]), q: a.W[h].clone().multiply(a.clubQ) };
     W.pos.set(a.X[0].x, 0, a.X[0].z); const ax = (m('vx') - W.vel.x) / dt, az = (m('vz') - W.vel.z) / dt; W.sim.ax = mix(W.sim.ax, ax, .2); W.sim.az = mix(W.sim.az, az, .2); W.vel.set(m('vx'), 0, m('vz')); W.con[0] = A.con[0]; W.con[1] = A.con[1]; if ((W.action?.kind || '') !== A.kind) W.action = A.kind ? { kind: A.kind, take: { kind: A.kind, name: '-' }, t: 0 } : null;
     p.state = A.state; p.t = A.t + since; p.meet = A.left === null ? p.t : p.t + A.left - since; p.p = A.p; p.serveAs = A.serveAs; p.fetching = A.fetching; p.fetch = A.fetch ? 9 : undefined; p.pinchW = A.pinch; if (A.state === 'dive') { p.dv ||= { heard: false }; p.dv.landed = A.landed; p.dv.v1 = A.v1; } else p.dv = null;

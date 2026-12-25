@@ -1,0 +1,6 @@
+// node trace.mjs <page> <job id> <from step> <to step> [every] [who 0|1] [cut sec] : what a figure does, step by step, round a moment the gate names
+import { JOBS, script } from './jobs.mjs'; import { game } from './page.mjs';
+const [page, id, a, b, ev = 6, who = 0] = process.argv.slice(2), j = JOBS.find((x) => x.id === id), P = await game(page, { seed: j.seed, level: j.level });
+await P.ev(`(()=>{window.TR=[];let n=0;const s=qa.step;qa.step=(d)=>{const r=s(d);n++;if(n>=${a}&&n<=${b}&&(n-${a})%${ev}===0){const p=${who}?qa.other:qa.user,w=p.walk,A=w.action,t=A?(A.take||A.K?.take):w.db.takes[w.db.takeOf[Math.floor(w.f)]],g=qa.game,q=g.now();TR.push([n,p.state,p.pos.x.toFixed(2)+','+p.pos.z.toFixed(2),'v'+w.vel.x.toFixed(1)+','+w.vel.z.toFixed(1),(A?A.kind+':':'')+(t?.name||'-')+' f'+(w.f-(t?.start||0)).toFixed(0)+' out'+(A?.K?.out??'-'),'hips '+p.actor.X[0].toArray().map(v=>v.toFixed(2)),'bird '+(q?[q.x,q.y,q.z].map(v=>v.toFixed(2)):'-')+' '+g.bird.mode+' '+g.state,'score '+g.score,p.dive?'dive '+p.dive.t?.toFixed(2):''].join(' | '))}return r}})()`);
+try { await P.ev(script(j)); } catch (e) { console.log(String(e).slice(0, 200)); }
+console.log(JSON.parse(await P.ev('JSON.stringify(TR)')).join('\n')); await P.end(); process.exit(0);

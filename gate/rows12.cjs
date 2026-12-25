@@ -1,0 +1,5 @@
+const fs=require('fs');const L=JSON.parse(fs.readFileSync(process.argv[2]+'/pages.json','utf8'));const H=[],J={},F={};
+for(const p of L){for(const h of p.hits||[])if(h.gap!=null)H.push({...h,id:p.id});for(const [k,v] of Object.entries(p.faults||{})){F[k]=(F[k]||0)+(v.n??(Array.isArray(v)?v.length:0));const W=v.list||v.worst||v.all||(Array.isArray(v)?v:[]);for(const w of [].concat(W)){if(!w||!/jump|fast/.test(k))continue;const s=(k.includes('jump')?'jump ':'fast ')+(w.why||'').replace(/^[-\d.]+ /,'')+' '+(w.act||w.st||'');J[s]=(J[s]||0)+1}}}
+if(process.argv[3])console.log(Object.keys(L[0]).join(' '),'\n',JSON.stringify(Object.entries(L[0].faults||{}).slice(0,4)).slice(0,900));
+console.log(JSON.stringify(F));console.log(Object.entries(J).sort((a,b)=>b[1]-a[1]).slice(0,30).map(x=>x[1]+' '+x[0]).join('\n'));
+H.sort((a,b)=>b.gap-a.gap);console.log('hits',H.length,'median',H[H.length>>1]?.gap,'over .05:',H.filter(h=>h.gap>.05).length);console.log(H.slice(0,22).map(h=>h.gap+' '+h.id+' '+h.i+' '+h.act+' y'+(+h.y).toFixed(2)+' aside '+h.aside).join('\n'));
