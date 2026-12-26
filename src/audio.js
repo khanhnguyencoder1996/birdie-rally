@@ -91,9 +91,19 @@ export function sample(g, k, p, c, v = Math.floor(Math.random() * (TAKES[k] || 1
   return b;
 }
 /** A phone lets sound begin, or go on after a call, only under a finger; and none is wanted from a page that lies in the pocket. */
-export const wake = () => { if (G && G.C.state !== 'running') G.C.resume(); }, sleep = () => { G?.C.suspend(); };
+let wanted = false, mark = [0, 0], dead = 0, checkT = 0;
+/** Called at every touch, click and key. Sound can be taken from outside (a call, another app, the headphones), and an iPhone sometimes calls it running while it stands still (WebKit 263627) or never gives it back (273511): it is asked for again, then put off and on, then made anew. */
+export function wake() {
+  if (!G) return; wanted = true; const C = G.C, now = performance.now(); if (dead >= 2 || C.state === 'closed') { anew(); return; }
+  if (C.state !== 'running') { rouse(); if (!checkT) checkT = setTimeout(() => { checkT = 0; dead = wanted && G.C.state !== 'running' ? dead + 1 : 0; }, 900); mark = [0, 0]; return; } dead = 0;
+  if (!mark[1] || now - mark[1] > 400) { if (mark[1] && now - mark[1] < 60000 && C.currentTime === mark[0]) C.suspend().then(rouse, () => {}); mark = [C.currentTime, now]; }
+}
+function rouse() { if (wanted && G.C.state !== 'running') G.C.resume().catch(() => {}); }
+function anew() { const old = G; dead = 0; mark = [0, 0]; G = fresh(); if (G.C.sampleRate === old.C.sampleRate) G.bank = old.bank; old.C.onstatechange = null; old.C.close().catch(() => {}); rouse(); }
+function fresh() { const g = graph(new AudioContext({ latencyHint: 'interactive' })); g.C.onstatechange = () => { if (g === G) rouse(); }; /* put to sleep and woken within a blink, or let go by a call: whatever came last is what holds */ return g; }
+export function sleep() { wanted = false; G?.C.suspend().catch(() => {}); }
 export function start() {
-  if (G) { G.C.resume(); return; } G = graph(new AudioContext({ latencyHint: 'interactive' }));
+  wanted = true; if (G) { wake(); return; } G = fresh();
   // the rest of the bank a little at a time, so that no hit waits for it
   const todo = []; for (const k of ['string', 'swing', 'step', 'floor', 'frame', 'net', 'cloth', 'squeak', 'land', 'dive', 'breath', 'point', 'lost']) for (let i = 0; i < (STEPS[k] || 1); i++) for (const c of k === 'string' ? [1, .65, .35] : [1]) for (let v = 0; v < TAKES[k]; v++) todo.push([k, STEPS[k] ? i / (STEPS[k] - 1) : .5, c, v]);
   const go = () => { const t = performance.now(); while (todo.length && performance.now() - t < 2) { const a = todo.shift(); G.was = null; sample(G, ...a); } if (todo.length) setTimeout(go, 20); }; go();

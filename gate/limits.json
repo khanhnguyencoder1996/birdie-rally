@@ -622,6 +622,14 @@
    "slack": 0,
    "says": "A match ends, a new one starts at nothing, practice feeds and stops."
   },
+  "phone goes wrong": {
+   "limit": 0,
+   "says": "On a phone something of the page does not do what two thumbs ask: the sound goes, the stick is dead, a button is out of reach (gate/phone.mjs)."
+  },
+  "clothes go wrong": {
+   "limit": 0,
+   "says": "Shirt and shorts: a knot of the cloth leaps or shivers, or an arm comes out beside its sleeve (gate/cloth.mjs)."
+  },
   "menu goes wrong": {
    "limit": 0,
    "slack": 0,

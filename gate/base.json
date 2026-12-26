@@ -1,6 +1,6 @@
 {
  "page": "http://127.0.0.1:8821/court_05/dist/index.html",
- "at": "20261226_134337",
+ "at": "20261226_213103",
  "rows": {
   "data trunk twist": {
    "value": 0,
@@ -403,8 +403,8 @@
    "noise": 0
   },
   "body trunk twist": {
-   "value": 0.002182834191914782,
-   "noise": 0.002
+   "value": 0.004318255424808378,
+   "noise": 0.004
   },
   "body trunk forward": {
    "value": 0,
@@ -419,116 +419,116 @@
    "noise": 0
   },
   "body head turn": {
-   "value": 0.04583951803021043,
-   "noise": 0.0304
+   "value": 0.04534168196048796,
+   "noise": 0.0325
   },
   "body head forward": {
-   "value": 0.37326464681742777,
-   "noise": 0.1616
+   "value": 0.3260282845730325,
+   "noise": 0.1619
   },
   "body head sideways": {
-   "value": 0,
-   "noise": 0
+   "value": 0.004318255424808378,
+   "noise": 0.004
   },
   "body one joint of the neck": {
-   "value": 0.008731336767659128,
+   "value": 0.008636510849616755,
    "noise": 0.0106
   },
   "body collarbone": {
-   "value": 0.1855409063127565,
-   "noise": 0.1439
+   "value": 0.2094353881032063,
+   "noise": 0.0987
   },
   "body arm behind": {
-   "value": 0.004365668383829564,
-   "noise": 0.0042
+   "value": 0.028068660261254454,
+   "noise": 0.0344
   },
   "body arm across": {
-   "value": 0.01964550772723304,
-   "noise": 0.015
+   "value": 0.023750404836446075,
+   "noise": 0.016
   },
   "body elbow": {
    "value": 0,
    "noise": 0
   },
   "body wrist": {
-   "value": 0.01091417095957391,
-   "noise": 0.008
+   "value": 0.002159127712404189,
+   "noise": 0.0018
   },
   "body wrist to the palm": {
-   "value": 0.006548502575744347,
-   "noise": 0.0048
+   "value": 0.002159127712404189,
+   "noise": 0.0018
   },
   "body wrist to the thumb": {
-   "value": 0.03492534707063651,
-   "noise": 0.0135
+   "value": 0.015113893986829321,
+   "noise": 0.008
   },
   "body forearm turned in": {
-   "value": 0.29055690072639223,
-   "noise": 0.0967
+   "value": 0.3210585202120932,
+   "noise": 0.1042
   },
   "body thigh lifted": {
-   "value": 0.006548502575744347,
-   "noise": 0.0048
+   "value": 0.030227787973658642,
+   "noise": 0.0191
   },
   "body thigh behind": {
-   "value": 0.1964550772723304,
-   "noise": 0.066
+   "value": 0.21591277124041888,
+   "noise": 0.0635
   },
   "body hip out": {
-   "value": 0.05238802060595477,
-   "noise": 0.0255
+   "value": 0.06909208679693404,
+   "noise": 0.0459
   },
   "body knee": {
    "value": 0,
    "noise": 0
   },
   "body toes up": {
-   "value": 0.04365668383829564,
-   "noise": 0.0094
+   "value": 0.041023426535679586,
+   "noise": 0.0102
   },
   "body foot turned out": {
-   "value": 0.0243819183693373,
-   "noise": 0.0271
+   "value": 0.06939440040569034,
+   "noise": 0.039
   },
   "body foot rolled": {
-   "value": 0.10259320701999476,
-   "noise": 0.0413
+   "value": 0.09716074705818849,
+   "noise": 0.0378
   },
   "body toes bent": {
    "value": 0,
    "noise": 0
   },
   "body joints that jump (in 100 s)": {
-   "value": 5.3867096406391335,
-   "noise": 1.0645
+   "value": 3.557342131826206,
+   "noise": 1.3173
   },
   "body joints too fast (in 100 s)": {
-   "value": 2.0200161152396747,
-   "noise": 0.6269
+   "value": 2.001004949152241,
+   "noise": 0.9479
   },
   "body jerks of the body (in 100 s)": {
-   "value": 2.356685467779621,
-   "noise": 0.6551
+   "value": 1.4451702410543963,
+   "noise": 0.4663
   },
   "body hand or foot too fast (in 100 s)": {
-   "value": 2.0200161152396747,
-   "noise": 0.906
+   "value": 1.667504124293534,
+   "noise": 0.7887
   },
   "body foot in the floor": {
-   "value": 0.00491137693180826,
+   "value": 0.004318255424808378,
    "noise": 0.0042
   },
   "body standing foot slides": {
-   "value": 2.604555102977454,
-   "noise": 0.2762
+   "value": 2.0261064017889647,
+   "noise": 0.2558
   },
   "body arm or racket through the body": {
-   "value": 0.44756316340260127,
-   "noise": 0.0941
+   "value": 0.4563547162825141,
+   "noise": 0.1109
   },
   "body player cut by the edge": {
-   "value": 0.26732469668928643,
-   "noise": 0.1509
+   "value": 0.35471930906847626,
+   "noise": 0.0946
   },
   "body hangs in the air": {
    "value": 0,
@@ -572,23 +572,23 @@
   },
   "rules hit beside the strings, 95 of 100 (cm)": {
    "value": 0,
-   "noise": 0.0504
+   "noise": 0.0538
   },
   "rules hit beside the strings, worst (cm)": {
-   "value": 3.4000000000000004,
-   "noise": 0.3437
+   "value": 3.1,
+   "noise": 0.3163
   },
   "rules beside the mark, half of them (m)": {
-   "value": 0.1653510423983085,
-   "noise": 0.0281
+   "value": 0.12910311811528055,
+   "noise": 0.0231
   },
   "rules beside the mark, 9 of 10 (m)": {
-   "value": 0.3477742232172632,
-   "noise": 0.046
+   "value": 0.26056188228096333,
+   "noise": 0.0515
   },
   "rules own strokes over the net": {
-   "value": 98.27586206896552,
-   "noise": 2.0833
+   "value": 100,
+   "noise": 0
   },
   "rules held long against tapped (times)": {
    "value": 1.4,
@@ -623,8 +623,8 @@
    "noise": 0
   },
   "rules points that were judged": {
-   "value": 50,
-   "noise": 0.7658
+   "value": 45,
+   "noise": 0.7993
   },
   "rules pictures until a key moves him": {
    "value": 2,
@@ -635,7 +635,7 @@
    "noise": 0
   },
   "rules another way than the key (degrees)": {
-   "value": 2.8,
+   "value": 3.1,
    "noise": 0
   },
   "rules speed he gets to (m/s)": {
@@ -644,23 +644,43 @@
   },
   "rules longest swing (s)": {
    "value": 0.78,
-   "noise": 0.0646
+   "noise": 0.0603
   },
   "rules longest dive (s)": {
    "value": 2.23,
-   "noise": 0.2714
+   "noise": 0.2696
   },
   "rules longest recovery (s)": {
    "value": 0.82,
-   "noise": 0.0796
+   "noise": 0.0828
   },
   "rules longest wait between rallies (s)": {
    "value": 6.5,
-   "noise": 0.4921
+   "noise": 0.251
   },
   "rules longest wait for a service (s)": {
-   "value": 2.55,
-   "noise": 0.1279
+   "value": 5.23,
+   "noise": 0.382
+  },
+  "rules walking between rallies: turns (degrees/s)": {
+   "value": 134,
+   "noise": 9.8826
+  },
+  "rules walking between rallies: push (m/s2)": {
+   "value": 3.1,
+   "noise": 0.1027
+  },
+  "rules standing about: share of it with steps on the spot (%)": {
+   "value": 1.0695187165775402,
+   "noise": 0.2525
+  },
+  "rules into the service stance: the racket hand goes up in (s), the quickest tenth": {
+   "value": 0.48333333333333334,
+   "noise": 0.0897
+  },
+  "rules walking between rallies: speed (m/s)": {
+   "value": 1.16,
+   "noise": 0.0358
   },
   "rules match, new match, practice go wrong": {
    "value": 0,

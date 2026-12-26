@@ -15,13 +15,17 @@ document.querySelectorAll('.seg').forEach(seg);
 
 /** The screens: 'load' while the game comes in | 'home' the court from above | 'stop' in the middle of a match | 'tune' the settings | 'room' a match with a friend | 'play' none of them. */
 export const page = {
-  at: 'load', was: 'home',
-  go(n) { if (n === this.at) return; if (n === 'tune') this.was = this.at; this.at = menu.dataset.at = body.dataset.at = n; menu.hidden = n === 'play'; if (menu.contains(document.activeElement)) document.activeElement.blur(); for (const e of menu.querySelectorAll('.sheet')) e.scrollTop = 0; },
+  at: 'load', was: 'home', since: 0 /* when this screen came up */,
+  go(n) { if (n === this.at) return; if (n === 'tune') this.was = this.at; this.at = menu.dataset.at = body.dataset.at = n; this.since = performance.now(); this.on?.(n); menu.hidden = n === 'play'; if (menu.contains(document.activeElement)) document.activeElement.blur(); for (const e of menu.querySelectorAll('.sheet')) e.scrollTop = 0; },
   /** Out of the settings, to where one came from. */
   back() { this.go(this.was); },
   ready() { body.classList.add('ready'); if (this.at === 'load') this.go('home'); },
 };
 body.dataset.at = 'load';
+/** A finger that was put down on another screen presses nothing on this one: the click that follows it would fall on whatever has come up under it (it had fallen on the button that turns the sound off, each time the match was stopped). */
+let put9 = 0; addEventListener('pointerdown', () => { put9 = performance.now(); }, true); addEventListener('click', (e) => { if (e.detail && put9 < page.since) { e.stopPropagation(); e.preventDefault(); } }, true);
+/** A list scrolled with a thumb over a slider does not move the slider. */
+for (const e of document.querySelectorAll('input[type=range]')) { let v = null, x = 0, y = 0; const back = () => { if (v !== null && e.value !== v) { e.value = v; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); } v = null; }; e.addEventListener('pointerdown', (p) => { if (p.pointerType !== 'touch') return; v = e.value; x = p.clientX; y = p.clientY; }); e.addEventListener('pointercancel', back); e.addEventListener('pointerup', (p) => { if (v !== null && Math.abs(p.clientY - y) > 14 && Math.abs(p.clientY - y) > Math.abs(p.clientX - x)) setTimeout(back, 0); else v = null; }); }
 $('h-tune').onclick = $('s-tune').onclick = () => page.go('tune'); $('t-back').onclick = () => page.back();
 
 /** Something that changes is seen to change. */

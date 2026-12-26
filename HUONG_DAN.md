@@ -5,8 +5,10 @@ Chơi được trên máy tính và điện thoại. Mở trang web của trò c
 ## Chơi trên điện thoại
 Cầm ngang hay cầm dọc đều được, bằng hai ngón cái.
 1. **Ngón trái** đặt vào đâu bên nửa trái thì cần chạy hiện ra ở đó. Đẩy nhẹ thì chạy chậm, đẩy hết thì chạy nhanh.
-2. **Ngón phải** đặt xuống là lấy đà, **kéo** để dời dấu ngắm bên sân Minh, **thả** ra để đánh. Giữ càng lâu cầu càng mạnh.
-3. Ô **Đập** sáng vàng là quả cầu đủ cao để bật nhảy: đặt ngón phải vào ô đó, kéo để ngắm rồi thả như thường.
+2. **Ngón phải** đặt xuống nút mặt vợt (hay bất cứ đâu bên nửa phải) là lấy đà, **kéo** để dời dấu ngắm bên sân Minh, **thả** ra để đánh. Vòng quanh nút đầy dần theo lực.
+3. Nút **Đập** sáng vàng là quả cầu đủ cao để bật nhảy: đặt ngón phải vào đó, kéo để ngắm rồi thả như thường.
+4. Hai nút tự dời về chỗ ngón cái của bạn hay đặt. Muốn to hay nhỏ hơn: **Cài đặt**, hàng **Cỡ nút**.
+5. Phím quay lại của điện thoại lùi từng màn hình một: từ trận đấu ra tạm dừng, từ cài đặt về chỗ vừa đứng.
 
 Nút hai gạch ở góc trên bên phải là tạm dừng. Vận động viên tự chọn thuận tay hay trái tay. Máy yếu thì trò chơi tự bớt chi tiết hình. Máy nóng hoặc chậm thì chọn **Cài đặt, Hình ảnh, Nhẹ**.
 

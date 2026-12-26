@@ -27,7 +27,7 @@ Hai trình duyệt tìm nhau qua một dịch vụ nhỏ trên Cloudflare (`line
 | `work/` | Công cụ đo và dựng trên máy của người làm (có đường dẫn riêng, không cần để chạy game) |
 | `build.mjs` | Dựng bản tĩnh |
 
-Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên dựng trên thân người của [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, xem `assets/LICENSE_rocketbox.md`), quần áo, tóc và tất do dự án tự dựng; khán giả nữ dùng thân người trong bộ Universal Base Characters của Quaternius (CC0). Chữ trên áo: Be Vietnam Pro (SIL OFL). Chữ trên màn hình: Archivo (SIL OFL, `assets/fonts/`).
+Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên dựng trên thân người của [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, xem `assets/LICENSE_rocketbox.md`), quần áo, tóc và tất do dự án tự dựng; khán giả nữ dùng thân người trong bộ Universal Base Characters của Quaternius (CC0). Chữ trên áo: Be Vietnam Pro (SIL OFL). Chữ trên màn hình: Archivo (SIL OFL, `assets/fonts/`). Dáng người của bốn cầu thủ được nắn theo mẫu cơ thể của [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0).
 
 Động tác lấy từ người thật và từ mô hình sinh chuyển động:
 - Các cú phông, trái tay, bước dài xuống cầu thấp, thế chờ và bước nhỏ: bộ dữ liệu [MultiSenseBadminton](https://doi.org/10.6084/m9.figshare.c.6725706) (CC0).

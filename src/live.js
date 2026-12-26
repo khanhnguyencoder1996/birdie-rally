@@ -2,19 +2,27 @@
 // free one, cloth and hair that come late, a shaft that gives, and arms and racket that stay out of the body.
 import * as T from 'three';
 import { clamp, mix, smooth } from './flight.js';
+import { Flesh, flesh } from './flesh.js';
+import { Cloth, CAGE } from './cloth.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), UP = V(0, 1, 0), LEFT = V(1, 0, 0);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), ease = (x, g, k, dt) => x + (g - x) * (1 - Math.exp(-k * dt));
-const EYE = [.032, .045, .081]; // an eye in the head bone's space: to his left, up, ahead
+const EYE = .0815; // how far before the head's joint an eye lies in the head everything here was measured on; heads are of different size
 /** Its own dice: the game's stay as they were. */
 const dice = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 // ---- vertices: lids turn about the eyeball, cloth and hair hang behind, the shaft bends
-const HEAD = `attribute vec4 aLive; uniform mat4 uHead, uHeadI; uniform float uLid, uBreath; uniform vec3 uSway[ 3 ], uAt[ 3 ], uAxis[ 3 ];`;
+const HEAD = `attribute vec4 aLive; uniform mat4 uHead, uHeadI; uniform float uLid, uBreath; uniform vec3 uEye; uniform vec3 uSway[ 3 ], uAt[ 3 ], uAxis[ 3 ];`;
 const LIDS = `#include <begin_vertex>
-  if ( aLive.x != 0.0 ) { vec3 h = ( uHead * vec4( transformed, 1.0 ) ).xyz, c = vec3( h.x > 0.0 ? ${EYE[0]} : -${EYE[0]}, ${EYE[1]}, ${EYE[2]} ); float a = aLive.x * uLid, s = sin( a ), k = cos( a ); h -= c; h.yz = vec2( h.y * k - h.z * s, h.z * k + h.y * s ); transformed = ( uHeadI * vec4( h + c, 1.0 ) ).xyz; }`;
+  if ( aLive.x != 0.0 ) { vec3 h = ( uHead * vec4( transformed, 1.0 ) ).xyz, c = vec3( h.x > 0.0 ? uEye.x : - uEye.x, uEye.yz ); float a = aLive.x * uLid, s = sin( a ), k = cos( a ); h -= c; h.yz = vec2( h.y * k - h.z * s, h.z * k + h.y * s ); transformed = ( uHeadI * vec4( h + c, 1.0 ) ).xyz; }`;
 const SOFT = `{ int k = int( aLive.z + .5 ); vec3 r = skinned.xyz - uAt[ k ]; r -= uAxis[ k ] * dot( r, uAxis[ k ] ); r /= max( length( r ), 1e-4 ); vec3 s = uSway[ k ]; float in_ = dot( r, s ); s -= r * min( 0.0, in_ ); float l = length( uSway[ k ] );
     skinned.xyz += s * aLive.y + r * ( uBreath * aLive.w + aLive.y * l * ( .2 + .12 * sin( dot( r, vec3( 6.0, 0.0, 4.5 ) ) + dot( skinned.xyz - uAt[ k ], uAxis[ k ] ) * 24.0 ) ) ); }
     transformed = ( bindMatrixInverse * skinned ).xyz;`;
+/** Shirt and shorts: where the threads have them (src/cloth.js); above the seams that hold them, on the bones as before. */
+const WORN = `{ vec3 r = skinned.xyz - uAt[ 0 ]; r -= uAxis[ 0 ] * dot( r, uAxis[ 0 ] ); skinned.xyz += r / max( length( r ), 1e-4 ) * uBreath * aLive.w;
+    if ( aCage.w > 0.0 ) { cage_(); skinned.xyz = mix( skinned.xyz, put_( aOff + back_( aFrm, gOff ) ) + cN * uBreath * aLive.w, aCage.w ); } }
+    transformed = ( bindMatrixInverse * skinned ).xyz;`;
+const WORN_N = `#include <skinnormal_vertex>
+  if ( aCage.w > 0.0 ) { cage_(); vec3 n = back_( aFrm, gNor ); n = mat3( bindMatrixInverse ) * ( cA * n.x + cN * n.y + cB * n.z ); objectNormal = normalize( mix( normalize( objectNormal ), normalize( n ), aCage.w ) ); }`;
 const BEND = `#include <begin_vertex>
   { vec3 c = ( uClub * vec4( transformed, 1.0 ) ).xyz; float w = max( 0.0, ( c.y - .1 ) / .37 ); w = w < 1.0 ? w * w * ( 3.0 - w ) * .5 : 1.0 + 1.5 * ( w - 1.0 ); c.xz += uBend * w; transformed = ( uClubI * vec4( c, 1.0 ) ).xyz; }`;
 const LATE = 'transformed = ( bindMatrixInverse * skinned ).xyz;';
@@ -38,7 +46,7 @@ export class Life {
     // the right hand's fingers: closed as fitted to the handle, and open (the other hand's rest, mirrored)
     this.grip = a.fingers.map((f) => { const b = node(f.b.name.replace('Left', 'Right')), m = f.b.name.match(/Hand([A-Za-z]+)(\d)/); return { b, on: b.quaternion.clone(), off: Q().set(f.a.x, -f.a.y, -f.a.z, f.a.w), f: m[1], k: +m[2], up: THUMB_UP[b.name] && Q().fromArray(THUMB_UP[b.name]) }; }); this.tight = .5; this.back = 0;
     for (const f of a.fingers) { const m = f.b.name.match(/Hand([A-Za-z]+)(\d)/); f.f = m[1]; f.r = REST[m[1]][+m[2] - 1] ?? .3; } this.curl = 0; this.thumb(node);
-    this.dress(); this.shapes(); this.fixR = this.fix(); this.fixL = this.fix();
+    this.flesh = new Flesh(a, this); this.dress(); this.shapes(); this.fixR = this.fix(); this.fixL = this.fix();
   }
   /** The free thumb's rest: its root turned so that the tip lies beside the forefinger. */
   thumb(node) {
@@ -48,27 +56,30 @@ export class Life {
   }
   // ---- cloth, hair, lids, shaft: what each vertex takes part in, and the shaders
   dress() {
+    this.teal = 0; this.a.model.traverse((o) => { if (/Minh|Huy/.test(o.name)) this.teal = 1; });
     const v = V(), U = this.U; let sk; this.a.model.traverse((o) => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; });
     // the bind pose in metres from the hips: packed files give every mesh its own scale and place
     const space = (sk) => { const inv = (n) => sk.boneInverses[sk.bones.findIndex((b) => b.name === n)], out = inv('Head').clone().invert(), s = 1 / V().setFromMatrixColumn(out, 0).length(), at0 = (n) => V().setFromMatrixPosition(inv(n).clone().invert()).multiplyScalar(s), hips = at0('Hips'); return { inv, out, s, hips, at: (n) => at0(n).sub(hips) }; };
     { const B = space(sk); this.bind = (n) => { const q = Q(); B.inv(n).clone().invert().decompose(V(), q, V()); return { x: B.at(n), q }; }; } this.lag = [];
     const soft = (o, kind) => {
-      const g = o.geometry, P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, A = new Float32Array(P.count * 4), names = o.skeleton.bones.map((b) => b.name), B = space(o.skeleton), H = B.inv('Head'), s = B.s, hips = B.hips, armA = B.at('LeftArm'), arm = B.at('LeftForeArm').sub(armA), al = arm.length();
+      const g = o.geometry, P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, A = new Float32Array(P.count * 4), names = o.skeleton.bones.map((b) => b.name), B = space(o.skeleton), H = B.inv('Head'), s = B.s, hips = B.hips, armA = B.at('LeftArm'), arm = B.at('LeftForeArm').sub(armA), al = arm.length(), eye = this.eye ||= V().setFromMatrixPosition(B.inv('LeftEye').clone().invert()).applyMatrix4(H), hs = eye.z / EYE;
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i); let lead = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, lead)) lead = k; const n = names[J.getComponent(i, lead)];
-        if (kind === 'skin' || kind === 'lash') { if (n === 'Head') { v.applyMatrix4(H); A[i * 4] = lid(Math.sign(v.x) * v.x - EYE[0], v.y - EYE[1], v.z - EYE[2]); } else if (/Chest|Spine2/.test(n)) { v.multiplyScalar(s).sub(hips); A[i * 4 + 3] = chest(v.y); } }
-        else if (kind === 'hair') { v.applyMatrix4(H); const e = Math.hypot(v.x / .088, (v.y - .055) / .125, (v.z - .002) / .105); A[i * 4 + 1] = smooth(1.02, 1.42, e); }
+        if (kind === 'skin' || kind === 'lash') { if (n === 'Head') { v.applyMatrix4(H); A[i * 4] = lid((Math.sign(v.x) * v.x - eye.x) / hs, (v.y - eye.y) / hs, (v.z - eye.z) / hs); } else if (/Chest|Spine2/.test(n)) { v.multiplyScalar(s).sub(hips); A[i * 4 + 3] = chest(v.y); } }
+        else if (kind === 'hair') { v.applyMatrix4(H); v.divideScalar(hs); const e = Math.hypot(v.x / .088, (v.y - .055) / .125, (v.z - .002) / .105); A[i * 4 + 1] = smooth(1.02, 1.42, e); }
         else if (kind === 'shirt') { v.multiplyScalar(s).sub(hips); const m = n.match(/^(Left|Right)(Arm|ForeArm)/); if (m) { const x = m[1] === 'Left' ? 1 : 2; v.x = Math.abs(v.x); A[i * 4 + 2] = x; A[i * 4 + 1] = smooth(.12, .72, v.sub(armA).dot(arm) / al / al) ** 1.5; } else { A[i * 4 + 1] = smooth(.16, -.17, v.y) ** 1.5; /* the hem flies, the belly stays on the body: from the ribs down it had stood out like a paunch */ A[i * 4 + 3] = chest(v.y); } }
         else if (kind === 'shorts') { v.multiplyScalar(s).sub(hips); A[i * 4 + 2] = v.x > 0 ? 0 : 1; A[i * 4 + 1] = smooth(-.08, -.42, v.y) ** 1.4 * smooth(0, .05, Math.abs(v.x)); }
       }
       if (kind === 'skin' && g.index) { /* skin deep under the shirt and the shorts is never seen, but comes through them where a joint folds: those faces go */
-        const legA = B.at('LeftLeg'), leg = B.at('LeftShin').sub(legA), ll = leg.length(), under = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) { let lead = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, lead)) lead = k; const n = names[J.getComponent(i, lead)]; v.fromBufferAttribute(P, i).multiplyScalar(s).sub(hips); if (/^(Hips|Spine1|Spine2|Chest)$/.test(n)) under[i] = v.y < .37 ? 1 : 0; else if (/(Shoulder)$/.test(n)) under[i] = v.y < .4 || Math.abs(v.x) > .11 ? 1 : 0; else if (/^(Left|Right)Arm$/.test(n)) { v.x = Math.abs(v.x); under[i] = v.sub(armA).dot(arm) / al / al < .56 ? 1 : 0; } else if (/Leg$/.test(n)) { v.x = Math.abs(v.x); under[i] = v.sub(legA).dot(leg) / ll / ll < .4 ? 1 : 0; } }
+        const legA = B.at('LeftLeg'), leg = B.at('LeftShin').sub(legA), ll = leg.length(), under = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) { let lead = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, lead)) lead = k; const n = names[J.getComponent(i, lead)]; v.fromBufferAttribute(P, i).multiplyScalar(s).sub(hips); if (/^(Hips|Spine1|Spine2|Chest)$/.test(n)) under[i] = v.y < .37 ? 1 : 0; else if (/(Shoulder)$/.test(n)) under[i] = v.y < .4 || Math.abs(v.x) > .11 ? 1 : 0; else if (/^(Left|Right)Arm$/.test(n)) { v.x = Math.abs(v.x); const in_ = v.x < .2; under[i] = v.sub(armA).dot(arm) / al / al < (in_ ? .5 : .3) ? 1 : 0; } else if (/Leg$/.test(n)) { v.x = Math.abs(v.x); under[i] = v.sub(legA).dot(leg) / ll / ll < .46 ? 1 : 0; } }
         const a = g.index.array, keep = []; for (let i = 0; i < a.length; i += 3) if (!(under[a[i]] && under[a[i + 1]] && under[a[i + 2]])) keep.push(a[i], a[i + 1], a[i + 2]); g.setIndex(new T.BufferAttribute(new a.constructor(keep), 1)); }
-      g.setAttribute('aLive', new T.BufferAttribute(A, 4)); const lag = { hair: [this.spring(7.5, .3, .009)], shirt: [this.spring(2.7, .32, .03), this.spring(4.2, .4, .024), this.spring(4.2, .4, .024)], shorts: [this.spring(3.4, .35, .034), this.spring(3.4, .35, .034)] }[kind]; const three = (f) => ({ value: [0, 1, 2].map(f) }), own = { uHead: { value: H.clone() }, uHeadI: { value: B.out }, uSway: three(() => V()), uAt: three(() => V()), uAxis: three(() => V()) }; if (lag) this.lag.push({ kind, lag, own });
-      const patch = (m) => { m.onBeforeCompile = (S) => { Object.assign(S.uniforms, U, own); S.vertexShader = S.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <begin_vertex>', LIDS).replace('#include <skinning_vertex>', T.ShaderChunk.skinning_vertex.replace(LATE, SOFT)); if (kind === 'shirt' || kind === 'shorts') S.fragmentShader = S.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  if ( ! gl_FrontFacing ) diffuseColor.rgb *= .16; /* the inside of a sleeve or a leg is in its own shade */'); if (kind === 'skin') S.fragmentShader = S.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n  iblIrradiance = mix( vec3( dot( iblIrradiance, vec3( .2126, .7152, .0722 ) ) ) * vec3( 1.06, .985, .93 ), iblIrradiance, .35 ); /* light spreads under skin: the green of the floor is only a breath on it */'); }; m.customProgramCacheKey = () => 'live' + (kind === 'shirt' || kind === 'shorts' ? 'in' : kind === 'skin' ? 'sk' : ''); return m; };
-      patch(o.material); if (kind === 'shirt' || kind === 'shorts') o.customDepthMaterial = patch(new T.MeshDepthMaterial());
+      g.setAttribute('aLive', new T.BufferAttribute(A, 4)); const lag = { hair: [this.spring(7.5, .3, .009)], shirt: [this.spring(2.7, .32, .03)] }[kind]; const three = (f) => ({ value: [0, 1, 2].map(f) }), own = { uBindS: { value: new T.Vector4(hips.x, hips.y, hips.z, s) }, uEye: { value: eye }, uHead: { value: H.clone() }, uHeadI: { value: B.out }, uSway: three(() => V()), uAt: three(() => V()), uAxis: three(() => V()) }; if (lag) this.lag.push({ kind, lag, own });
+      const worn = kind === 'shirt' || kind === 'shorts'; if (worn) (this.wear ||= {})[kind] = o;
+      const patch = (m, seen = true) => { m.onBeforeCompile = (S) => { Object.assign(S.uniforms, U, own, seen ? this.flesh.U : null); S.vertexShader = S.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <begin_vertex>', LIDS).replace('#include <skinning_vertex>', T.ShaderChunk.skinning_vertex.replace(LATE, SOFT)); if (worn) { Object.assign(S.uniforms, this.cloth.U); S.vertexShader = S.vertexShader.replace('#include <common>', '#include <common>\nvec3 gOff = vec3( 0.0 ), gNor;' + CAGE).replace(SOFT, WORN).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  gNor = objectNormal;').replace('#include <skinnormal_vertex>', WORN_N); } if (worn) S.fragmentShader = S.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  if ( ! gl_FrontFacing ) diffuseColor.rgb *= vPart > .5 ? .26 : mix( .26, .85, smoothstep( .0, .06, dot( normalize( cameraPosition - vWp ), vWp - .5 * ( uBarA[ 8 ].xyz + uBarA[ 9 ].xyz ) ) ) ); /* the inside of a sleeve or a leg is in its own shade; a fold on the near side that shows its back is not */'); if (kind === 'skin') S.fragmentShader = S.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n  iblIrradiance = mix( vec3( dot( iblIrradiance, vec3( .2126, .7152, .0722 ) ) ) * vec3( 1.06, .985, .93 ), iblIrradiance, .35 ); /* light spreads under skin: the green of the floor is only a breath on it */'); if (seen) flesh(S, kind === 'lash' ? 'plain' : kind, this.teal); }; m.customProgramCacheKey = () => 'live' + kind + seen + this.teal + (globalThis.flesh0 || ''); return m; };
+      patch(o.material); if (kind === 'shirt' || kind === 'shorts') o.customDepthMaterial = patch(new T.MeshDepthMaterial(), false);
     };
-    this.a.model.traverse((o) => { if (!o.isSkinnedMesh) return; const k = /Skin$/.test(o.name) ? 'skin' : /Lashes/.test(o.name) ? 'lash' : /Swept/.test(o.name) ? 'hair' : /jersey/i.test(o.name) ? 'shirt' : /shorts/i.test(o.name) ? 'shorts' : null; if (k) soft(o, k); });
+    this.a.model.traverse((o) => { if (!o.isSkinnedMesh) return; const k = /Skin$/.test(o.name) ? 'skin' : /Lashes/.test(o.name) ? 'lash' : /Swept/.test(o.name) ? 'hair' : /jersey/i.test(o.name) ? 'shirt' : /shorts/i.test(o.name) ? 'shorts' : null; if (k) { soft(o, k); return; } const B = space(o.skeleton), kd = /Eyes/.test(o.name) ? 'eyes' : 'plain', own = { uBindS: { value: new T.Vector4(B.hips.x, B.hips.y, B.hips.z, B.s) } }; if (o.material.userData.flesh) o.material = o.material.clone(); /* eyes and teeth come with one */ o.material.userData.flesh = 1; o.material.onBeforeCompile = (S) => { Object.assign(S.uniforms, this.flesh.U, own); flesh(S, kd); }; o.material.customProgramCacheKey = () => 'flesh' + kd + (globalThis.flesh0 || ''); });
+    this.cloth = new Cloth(this, this.wear, space);
     const C = this.a.club; C.updateWorldMatrix(true, true); const ci = C.matrixWorld.clone().invert(); C.traverse((o) => { if (!o.isMesh) return; const m = ci.clone().multiply(o.matrixWorld), own = { uClub: { value: m }, uClubI: { value: m.clone().invert() }, uBend: U.uBend }; o.material.onBeforeCompile = (S) => { Object.assign(S.uniforms, own); S.vertexShader = S.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uClub, uClubI; uniform vec2 uBend;').replace('#include <begin_vertex>', BEND); }; o.material.customProgramCacheKey = () => 'shaft'; });
   }
   spring(hz, z, most) { return { w: hz * 2 * Math.PI, z, most, c: null, v: V(), at: V() }; }
@@ -83,7 +94,7 @@ export class Life {
    *  (a performance that hangs or throws back its head keeps it). quick: his head is the camera, no lag. */
   look(to, w, dt, quick = false) {
     const a = this.a, I = a.i, H = I.Head, f = V(0, 0, 1).applyQuaternion(a.W[H]), c = V(0, 0, 1).applyQuaternion(a.W[I.Chest]), cy = Math.atan2(c.x, c.z), cp = Math.asin(clamp(c.y, -1, 1)), y0 = Math.atan2(f.x, f.z), p0 = Math.asin(clamp(f.y, -1, 1)), G = this.g ||= { y: y0, p: p0, vy: 0, vp: 0, ey: y0, ep: p0, w: 0 };
-    G.w = ease(G.w, to ? w : 0, 6, dt); const E = V(0, EYE[1], EYE[2]).applyQuaternion(a.W[H]).add(a.X[H]); let ty = y0, tp = p0;
+    G.w = ease(G.w, to ? w : 0, 6, dt); const E = V(0, this.eye.y, this.eye.z).applyQuaternion(a.W[H]).add(a.X[H]); let ty = y0, tp = p0;
     if (to && this.roams && !quick) { const r9 = Math.abs(wrap(Math.atan2(to.x - E.x, to.z - E.z) - cy)); this.gave9 = r9 > (this.gave9 ? .95 : 1.2); if (this.gave9) { to = null; G.w = ease(G.w, 0, 3, dt); ty = cy; tp = Math.min(0, p0); } } /* walking about he does not keep his eyes in their corners on what lies behind him: he looks where he goes */
     if (to) { const d = to.clone().sub(E), h = Math.hypot(d.x, d.z); ty = Math.atan2(d.x, d.z); tp = Math.atan2(d.y, h); const flat = smooth(.1, .6, h); ty = G.ey + wrap(ty - G.ey) * flat; /* straight overhead there is no left or right */ }
     // eyes: a leap of up to 500 degrees a second, then on it
@@ -100,7 +111,7 @@ export class Life {
   /** The eyes in the head as it stands now, lids and jaw. */
   face(dt) {
     const a = this.a, G = this.g, B = this.blink, q = a.W[a.i.Head].clone().invert(); if (!G) return; if ((this.jit.at -= dt) < 0) { this.jit = { x: (this.rnd() - .5) * .03, y: (this.rnd() - .5) * .02, at: .25 + .7 * this.rnd() }; }
-    const y = G.ey, p = G.ep, d = V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).applyQuaternion(q), look = Math.max(.35, Math.min(1, G.w * 1.6)), yaw = clamp(wrap(Math.atan2(d.x, d.z)) * look + this.jit.x, -.72, .72), up = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)) * look + this.jit.y, -.55, .42), R = Q().setFromEuler(new T.Euler(-up, yaw, 0, 'YXZ')); for (const e of this.eyes) e.b.quaternion.copy(R).multiply(e.q); this.gaze = { yaw, up };
+    const y = G.ey, p = G.ep, d = V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).applyQuaternion(q), look = Math.max(.35, Math.min(1, G.w * 1.6)), yaw0 = clamp(wrap(Math.atan2(d.x, d.z)) * look + this.jit.x, -.72, .72), up0 = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)) * look + this.jit.y, -.55, .42), far9 = Math.max(1, Math.hypot(yaw0 / .62, up0 / (up0 > 0 ? .3 : .52))) /* aside and up at once an eye goes less far: the iris had gone under the lid, and he stared with the white */, yaw = yaw0 / far9, up = up0 / far9, R = Q().setFromEuler(new T.Euler(-up, yaw, 0, 'YXZ')); for (const e of this.eyes) e.b.quaternion.copy(R).multiply(e.q); this.gaze = { yaw, up };
     B.t += dt; if ((B.at -= dt) < 0) { B.t = 0; B.at = mix(2.2, 5.5, this.rnd()) * (this.busy ? 1.6 : 1); } const shut = B.t < .07 ? smooth(0, .07, B.t) : B.t < .1 ? 1 : 1 - smooth(.1, .26, B.t); this.lid = ease(this.lid, clamp(-up * .8, -.24, .42), 30, dt); this.calm = ease(this.calm ?? 1, this.busy ? 0 : 1, 1.5, dt); this.U.uLid.value = mix(this.lid + .06 * this.effort + mix(.05, .17, this.calm) /* the lids of somebody who breathes easily hang a little; nobody stares wide-eyed at nothing */, 1.04, shut);
     if (this.jaw) this.jaw.b.quaternion.copy(Q().setFromAxisAngle(LEFT, .012 + .1 * smooth(.25, .8, this.effort) * (.7 + .5 * this.air))).multiply(this.jaw.q);
   }
@@ -133,13 +144,14 @@ export class Life {
   }
   // ---- after the pose: cloth, hair and shaft
   after(dt) {
-    const a = this.a, I = a.i, X = a.X, mid = (p, q, u) => X[I[p]].clone().lerp(X[I[q]], u), axis = (p, q) => X[I[q]].clone().sub(X[I[p]]).normalize();
+    this.flesh.step(dt); const a = this.a, I = a.i, X = a.X, axis = (p, q) => X[I[q]].clone().sub(X[I[p]]).normalize();
     for (const L of this.lag) L.lag.forEach((s, k) => {
-      const o = L.own, side = L.kind === 'shirt' ? (k === 1 ? 'Left' : 'Right') : k === 0 ? 'Left' : 'Right'; let A, P, D, g = 0;
+      const o = L.own; let A, P, D;
       if (L.kind === 'hair') { A = V(0, .12, 0).applyQuaternion(a.W[I.Head]).add(X[I.Head]); P = V(0, .055, 0).applyQuaternion(a.W[I.Head]).add(X[I.Head]); D = V(); }
-      else if (L.kind === 'shirt' && k === 0) { A = X[I.Hips].clone(); P = X[I.Hips]; D = axis('Hips', 'Neck1'); g = .028; } else if (L.kind === 'shirt') { A = mid(side + 'Arm', side + 'ForeArm', .6); P = X[I[side + 'Arm']]; D = axis(side + 'Arm', side + 'ForeArm'); g = .012; } else { A = mid(side + 'Leg', side + 'Shin', .6); P = X[I[side + 'Leg']]; D = axis(side + 'Leg', side + 'Shin'); g = .02; }
-      const d = this.trail(s, A, dt); if (g) { d.y -= g; d.addScaledVector(D, g * D.y); } o.uSway.value[k].copy(d); o.uAt.value[k].copy(P); o.uAxis.value[k].copy(D);
+      else { /* the shirt: only which way is out of his chest, for the breath */ A = P = X[I.Hips]; D = axis('Hips', 'Neck1'); o.uAt.value[0].copy(P); o.uAxis.value[0].copy(D); return; }
+      const d = this.trail(s, A, dt); o.uSway.value[k].copy(d); o.uAt.value[k].copy(P); o.uAxis.value[k].copy(D);
     });
+    this.cloth.step(dt);
     // the shaft: the head's weight against its own hurry, and the shudder of a hit
     const W = a.W[I.RightHand].clone().multiply(a.clubQ), h = V(0, .47, 0).applyQuaternion(W).add(a.clubP.clone().applyQuaternion(a.W[I.RightHand])).add(X[I.RightHand]), S = this.shaft ||= { p: h.clone(), v: V(), x: 0, z: 0, hit: 9, k: 0 }; if (dt > 0) { const v = h.clone().sub(S.p).divideScalar(dt), acc = v.clone().sub(S.v).divideScalar(dt); S.p.copy(h); if (v.length() < 90) S.v.copy(v); else S.v.set(0, 0, 0), acc.set(0, 0, 0); acc.applyQuaternion(W.invert()); const soft = 1 / (2 * Math.PI * 21) ** 2, lim = (x) => .042 * Math.tanh(x / .042); S.x = ease(S.x, lim(-acc.x * soft) * .5, 45, dt); S.z = ease(S.z, lim(-acc.z * soft), 45, dt); S.hit += dt; }
     { const q = a.W[I.RightHand].clone().multiply(a.clubQ), g = a.clubP.clone().applyQuaternion(a.W[I.RightHand]).add(X[I.RightHand]); this.stick = [-.05, .33, .38, .56].map((y) => V(0, y, 0).applyQuaternion(q).add(g)); this.stickN = V(0, 0, 1).applyQuaternion(q); }

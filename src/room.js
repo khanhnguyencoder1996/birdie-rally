@@ -21,7 +21,7 @@ const R = { phase: 'off', link: null, code: '', claim: 0, name: clean(store(loca
 
 const linkOf = (code) => (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : HOME) + '?phong=' + code;
 /** The address in the bar is the invitation too, and brings one back into the room after a reload; who made it comes back as the one who made it. */
-function address(code, claim) { store(sessionStorage, 'san05phong', code && claim ? code : null); try { const u = new URL(location.href); if (code) u.searchParams.set('phong', code); else u.searchParams.delete('phong'); history.replaceState(null, '', u); } catch {} }
+function address(code, claim) { store(sessionStorage, 'san05phong', code && claim ? code : null); try { const u = new URL(location.href); if (code) u.searchParams.set('phong', code); else u.searchParams.delete('phong'); history.replaceState(history.state, '', u); } catch {} }
 /** The friend, in a sentence. */
 const he = (first) => R.foe?.name || (R.link?.isHost ?? R.claim ? (first ? 'Bạn bè' : 'bạn bè') : first ? 'Chủ phòng' : 'chủ phòng');
 const here = () => !document.hidden && document.hasFocus(), ready = () => { if (here() && R.foe && R.link?.state === 'open') R.hereAt = performance.now(); return R.loaded && R.clicked && !!R.hereAt && performance.now() - R.hereAt < STAY; };
@@ -117,7 +117,7 @@ for (const id of ['o-target', 'o-sets']) $(id)?.addEventListener('change', () =>
 addEventListener('pageshow', (e) => { if (e.persisted && R.phase !== 'off') location.reload(); }); /* brought back from the browser's memory: its line is dead */
 
 /** What the page gives once the game stands: { duel, opt, msg, enter(): out of the menu and onto the court, home(): back to the menu, everything as before }. */
-export const room = { R, show, enter, leave, quits, hook(game) { R.game = game; R.loaded = true; tell(); look(); show(); } };
+export const room = { R, show, enter, leave, quits, keep() { if (R.code && R.phase !== 'off') address(R.code, R.claim); }, hook(game) { R.game = game; R.loaded = true; tell(); look(); show(); } };
 globalThis.phong = room; /* for a look inside: phong.R.link.story */
 
 // opened by a link: into the room at once, while the game is still loading; the click comes later
