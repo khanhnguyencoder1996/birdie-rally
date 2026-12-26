@@ -2,7 +2,7 @@
   "name": "diem-cham",
   "version": "0.6.0",
   "private": true,
-  "description": "Điểm chạm: cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt",
+  "description": "Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

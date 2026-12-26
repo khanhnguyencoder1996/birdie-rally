@@ -10,24 +10,23 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT + '/data', { recurs
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', outfile: OUT + '/game.js', logLevel: 'warning' });
 
 // models, motion, and only the pictures the hall uses
-const files = ['motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', 'crowd.bin', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
+const files = ['fonts/archivo-latin.woff2', 'fonts/archivo-viet.woff2', 'motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', 'crowd.bin', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
 const hash = createHash('sha256'); let total = 0;
 for (const n of files) { const to = `${OUT}/data/${n.replace('/', '_')}`; const small = 'assets/web/' + n; cpSync(existsSync(small) ? small : 'assets/' + n, to); /* assets/web: the players packed small for the network */ hash.update(readFileSync(to)); total += statSync(to).size; }
 hash.update(readFileSync(OUT + '/game.js')); const v = hash.digest('hex').slice(0, 10); // a new build is never mixed with an old one in a browser's cache
 
-const loader = `<script>{const T=${total};let got=0,bad=0;const load=document.getElementById('load');
-if(!matchMedia('(any-pointer:fine)').matches)document.querySelector('#menu p').textContent='Trò này cần chuột và bàn phím. Bạn mở lại trên máy tính nhé.';
-const get=async(n)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad)load.textContent='Đang tải… '+Math.min(99,Math.round(got/T*100))+' %'}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
-window.FILES=(n)=>get(n).catch((e)=>{bad=1;console.warn(e);throw Error('không tải được dữ liệu trò chơi. Bạn thử tải lại trang.')})}</script>`;
+const loader = `<script>{const T=${total};let got=0,bad=0;const pc=matchMedia('(any-pointer:fine)').matches;if(!pc){const l=document.getElementById('load');l.className='bad';l.textContent='Birdie Rally cần chuột và bàn phím. Mở lại trên máy tính nhé.'}
+const get=async(n)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad&&pc)loading(got/T)}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
+window.FILES=(n)=>get(n).catch((e)=>{bad=1;console.warn(e);throw Error('mạng bị ngắt. Tải lại trang nhé.')})}</script>`;
 let page = readFileSync('src/shell.html', 'utf8');
-page = page.replace('<title>Đang mở…</title>', '<title>Điểm chạm</title><meta name="description" content="Cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt bằng chuột và bàn phím.">');
-page = page.replace(/<p id="testers"[\s\S]*?<\/p>\n?/, ''); // only for the shared trial on claude.ai
+page = page.replace('<title>Đang mở…</title>', '<title>Birdie Rally</title><meta name="theme-color" content="#1f6b4e"><link rel="preload" as="font" type="font/woff2" crossorigin href="data/fonts_archivo-latin.woff2?v=' + v + '"><meta name="description" content="Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt bằng chuột và bàn phím.">');
+page = page.replace(/__FONT__([\w-]+\.woff2)/g, (_, n) => `data/fonts_${n}?v=${v}`);
 page = page.replace('__MAIN__', () => loader + `<script type="module" src="game.js?v=${v}"></script>`);
 writeFileSync(OUT + '/index.html', page);
 console.log(`dist/ ${files.length} data files, ${(total / 1e6).toFixed(1)} MB, version ${v}`);
 
 if (process.argv.includes('--serve')) {
-  const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+  const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
   const port = +(process.env.PORT || 5173);
   createServer((q, r) => { try { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (p.includes('..')) throw 0; const f = join(OUT, /[\\/]$/.test(p) ? p + 'index.html' : p), b = readFileSync(f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end('404'); } }).listen(port, '127.0.0.1', () => console.log('http://localhost:' + port));
 }

@@ -1,6 +1,6 @@
-# Điểm chạm · Sân 05
+# Birdie Rally
 
-Mở `DiemCham_05.html` bằng Chrome hoặc Edge (nhấp đúp, không cần cài gì), rồi bấm **Vào sân**.
+Mở `DiemCham_05.html` bằng Chrome hoặc Edge (nhấp đúp, không cần cài gì), rồi bấm **Đấu với máy** ngay trên mặt sân. Bốn ô của màn hình đầu là bốn lựa chọn: đấu với máy (chọn luôn mức Dễ, Vừa, Khó), đấu với bạn, tập đánh, cài đặt.
 
 ## Chơi trong ba câu
 1. **W A S D** để chạy tới vòng vàng trên sàn.
@@ -26,7 +26,7 @@ Mở `DiemCham_05.html` bằng Chrome hoặc Edge (nhấp đúp, không cần c�
 ## Chạy tới cầu
 Bạn tự chạy hoàn toàn, chân không tự bước tới cầu.
 - **Vòng vàng lớn trên sàn** là chỗ đứng tốt để đón cầu đang tới. Bước vào trong thì vòng đổi sang xanh. Vòng nằm ngoài hình thì mũi tên vàng ở mép màn hình chỉ hướng tới đó.
-- **Vòng nhỏ** là chỗ cầu sẽ rơi: vàng là trong sân, cam là ra ngoài, cứ để rơi.
+- **Vòng nhỏ** là chỗ cầu sẽ rơi: trắng là trong sân, cam là ra ngoài, cứ để rơi.
 - Đang chạy nhanh mà thả phím thì còn đi thêm khoảng 0,6 m trên bước hãm, nên thả sớm hơn một chút.
 - Không cần đứng đúng giữa vòng: lúc vung, vận động viên sải thêm một bước dài, vươn vai và duỗi tay về phía cầu.
 - Đánh xong thì chạy về giữa sân, cú sau sẽ gần hơn.
@@ -43,24 +43,25 @@ Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột*
 - Đứng vào ô là vận động viên tự vào thế giao. Dấu ngắm chọn chỗ rơi trong ô, giữ chuột lâu thì cầu cao hơn. **Chuột trái** giao thuận tay, **chuột phải** giao trái tay.
 - Chọn điểm mỗi ván (5, 11, 21) và thể thức (1 ván, hoặc 3 ván thắng 2). Phải hơn 2 điểm mới thắng ván.
 - Không muốn chờ giữa hai loạt cầu thì bấm chuột: cả hai về chỗ ngay.
-- Loạt cầu dài thì có số đếm chạm, cú đập hay thì báo tốc độ. Hết trận có bảng kết quả: điểm ăn trực tiếp, lỗi, cú nhanh nhất, loạt cầu dài nhất, số lần bay người cứu cầu.
+- Bảng điểm: ô đỏ là điểm của bạn, ô xanh là điểm của Minh, quả cầu nhỏ nằm bên người đang giao. Mỗi lần chỉ có một dòng chữ ngay dưới bảng: vì sao có điểm, loạt cầu bao nhiêu chạm, hay tốc độ cú đập.
+- Hết trận có tỉ số và ba con số: điểm ăn trực tiếp, cú nhanh nhất, loạt cầu dài nhất.
 
 ## Đấu với bạn bè
 Mỗi người một máy tính, có chuột và bàn phím, cùng mở trang web của trò chơi.
 
-1. Bấm **Đấu với bạn bè**, rồi **Tạo phòng**. Bấm **Chép link** và gửi cho người kia.
+1. Bấm **Đấu với bạn**, rồi **Tạo phòng**. Bấm **Chép link mời** và gửi cho người kia.
 2. Người kia mở link rồi bấm **Vào trận**. Khi cả hai đã sẵn sàng, trò chơi đếm 3 giây rồi vào sân.
-3. Không gửi được link thì đọc mã phòng (7 ký tự): người kia bấm **Đấu với bạn bè** và gõ mã.
+3. Không gửi được link thì đọc mã phòng (7 ký tự): người kia bấm **Đấu với bạn** và gõ mã.
 
 - Người tạo phòng chọn số điểm mỗi ván và số ván.
 - Ai cũng thấy mình ở sân gần, bạn mình ở sân bên kia, đúng động tác bạn mình đang làm.
 - Trận đấu không dừng khi bạn mở menu hoặc chuyển sang cửa sổ khác.
-- Góc trên bên trái ghi độ trễ của mạng. Mất mạng hay lỡ tải lại trang thì mở lại link là vào lại phòng và đánh tiếp tỉ số cũ, nếu quay lại trong một phút rưỡi.
+- Mạng chậm hay chập chờn thì góc trên bên trái mới hiện dòng báo. Mất mạng hay lỡ tải lại trang thì mở lại link là vào lại phòng và đánh tiếp tỉ số cũ, nếu quay lại trong một phút rưỡi.
 - Cả hai phải mở cùng một bản. Trò chơi vừa được cập nhật thì hai bên tải lại trang.
 - Hai máy nối thẳng với nhau, nên chỉ gửi link cho người bạn quen. Mạng nào chặn nối thẳng (thường là mạng công ty, trường học) thì trò chơi tự đi vòng qua máy chủ công cộng: vẫn chơi được nhưng trễ hơn.
 
 ## Hai mặt vợt
-- Dùng được cả hai mặt ở mọi vị trí. Cầu bên phải hợp mặt trong, cầu bên trái hợp mặt ngoài: tay vung được dài và mạnh. Nửa vòng vàng trên vòng gợi ý cho biết nút nào hợp với cầu đang tới (không bắt buộc).
+- Dùng được cả hai mặt ở mọi vị trí. Cầu bên phải hợp mặt trong, cầu bên trái hợp mặt ngoài: tay vung được dài và mạnh. Ở góc nhìn trong mắt, nửa vòng vàng cho biết nút nào hợp với cầu đang tới (không bắt buộc).
 - Đang giữ một nút mà bấm nút kia thì vợt lật sang mặt kia, lực vẫn giữ nguyên.
 - Bấm nút không hợp với một quả cầu ở quá xa phía bên kia thì tay tự lật sang mặt với tới được.
 
@@ -68,7 +69,7 @@ Mỗi người một máy tính, có chuột và bàn phím, cùng mở trang we
 Cầu bay cao, đứng vào vòng vàng, giữ chuột lấy lực rồi nhấn **Space** khi cầu sắp tới tầm (trước lúc chạm khoảng nửa giây). Vận động viên bật lên và đón cầu cao hơn khoảng 30 cm. Nhấn quá muộn hoặc cầu đã thấp thì vẫn là cú đánh đứng.
 
 ## Mức trợ giúp
-Chọn trong menu: **Nhiều** (mặc định), **Vừa**, **Ít**; mục **Chỉnh từng phần trợ giúp** để chỉnh riêng.
+Chọn trong **Cài đặt**: **Nhiều** (mặc định), **Vừa**, **Ít**; mục **Nâng cao** để chỉnh riêng từng phần.
 - Thanh **Hỗ trợ đỡ cầu** từ ba phần tư trở lên: vận động viên tự vung đúng lúc. Thấp hơn thì bạn tự canh lúc thả chuột.
 - Vợt luôn được vẽ đúng cỡ thật. Khi có hỗ trợ, vùng tính là chạm dây rộng hơn hình vẽ vài xăng-ti-mét, nên cầu sượt sát khung vẫn trúng. Kéo hỗ trợ xuống thấp thì vùng chạm trở về đúng mặt dây. **Cỡ đầu vợt** chỉnh được từ 1 tới 1,6 nếu bạn muốn vợt to hơn.
 - **Chậm lại khi cầu nhanh**: thời gian chậm đi một chút khi cầu tới quá nhanh.
@@ -76,20 +77,20 @@ Chọn trong menu: **Nhiều** (mặc định), **Vừa**, **Ít**; mục **Ch�
 
 ## Góc nhìn
 - **Sau lưng** (mặc định): máy quay đi theo người chơi, ngửa lên và lùi ra khi cầu bay cao.
-- **Trên cao, sau sân**: thấy cả sân, dễ tính chỗ cầu rơi.
+- **Trên cao**: thấy cả sân, dễ tính chỗ cầu rơi.
 - **Trong mắt**: nhìn như người chơi và giữ cách chơi cũ: chuột đưa vợt tới cầu, giữ để lấy đà, thả để đánh; lăn chuột mở hoặc úp mặt vợt, R để trả về.
-- Bản đồ sân góc trên bên phải: nửa dưới là sân bạn, chấm cam là bạn, chấm trắng là cầu, dấu ngắm nằm ở nửa trên.
+- Bản đồ sân ở góc trên bên phải tự hiện khi nhìn trong mắt. Ở góc nhìn sau lưng thì bật trong **Cài đặt, Nâng cao**.
 
 ## Tập đánh
-Trong menu bấm **Tập đánh**. Minh chỉ tung cầu, không đánh trả, không tính điểm. Góc trên đếm số cầu, số cú trúng, số cú vào sân; vòng vàng trên sân bên kia là chỗ cầu của bạn rơi trong sân, vòng cam là ngoài sân.
-- Chọn kiểu cầu ở mục **Cầu tập**: cao sâu cuối sân (tập phông, đập), bay ngang người, ngắn gần lưới, hoặc lẫn lộn.
+Ở màn hình đầu bấm **Tập đánh**. Minh chỉ tung cầu, không đánh trả, không tính điểm. Góc trên ghi số cú rơi trong sân trên tổng số cầu, góc dưới bên trái là tốc độ và chỗ cầu chạm trên mặt vợt; vòng trắng trên sân bên kia là chỗ cầu của bạn rơi trong sân, vòng cam là ngoài sân.
+- Bấm Esc rồi chọn kiểu cầu ở hàng **Cầu tập**: cao sâu cuối sân (tập phông, đập), bay ngang người, ngắn gần lưới, hoặc lẫn lộn.
 - Nhấn N để đếm lại từ đầu, bấm **Trận mới** để quay về thi đấu.
 
 ## Âm thanh
 Khán giả vỗ tay, trầm trồ theo loạt cầu. Chỉnh chung ở thanh **Âm thanh**, riêng tiếng chân ở thanh **Tiếng bước chân**, tắt nhanh bằng phím M.
 
 ## Mẹo
-- Khó quá: đối thủ mức **Mới chơi**, bật **Tập chậm**. Dễ quá: lên **Phong trào** hoặc **Thi đấu**, hoặc hạ **Mức trợ giúp** xuống Vừa.
-- Mức **Mới chơi** đánh vào chỗ bạn kịp tới, mức **Thi đấu** đánh vào chỗ trống và đập nhiều.
-- Máy yếu thì trò chơi tự giảm độ nét, hoặc chọn **Chất lượng hình** trong menu.
+- Khó quá: chọn mức **Dễ**, bật **Tập chậm**. Dễ quá: lên **Vừa** hoặc **Khó**, hoặc hạ **Trợ giúp** xuống Vừa.
+- Mức **Dễ** đánh vào chỗ bạn kịp tới, mức **Khó** đánh vào chỗ trống và đập nhiều.
+- Máy yếu thì trò chơi tự giảm độ nét, hoặc chọn **Hình ảnh** trong **Cài đặt**.
 - Xem hai máy tự đánh: thêm `?auto` vào cuối địa chỉ.

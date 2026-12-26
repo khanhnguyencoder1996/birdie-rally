@@ -1,4 +1,4 @@
-# Điểm chạm
+# Birdie Rally
 
 Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md). Chơi với máy, hoặc hai người chơi với nhau qua mạng bằng một đường link.
 
@@ -27,7 +27,7 @@ Không cần máy chủ riêng. Hai trình duyệt tìm nhau qua các máy chủ
 | `work/` | Công cụ đo và dựng trên máy của người làm (có đường dẫn riêng, không cần để chạy game) |
 | `build.mjs` | Dựng bản tĩnh |
 
-Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên dựng trên thân người của [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, xem `assets/LICENSE_rocketbox.md`), quần áo, tóc và tất do dự án tự dựng; khán giả nữ dùng thân người trong bộ Universal Base Characters của Quaternius (CC0). Chữ trên áo: Be Vietnam Pro (SIL OFL).
+Đồ họa dùng [three.js](https://threejs.org) (giấy phép MIT). Ảnh bề mặt nhà thi đấu lấy từ Poly Haven (CC0). Âm thanh được tổng hợp bằng mã trong `src/audio.js` và `src/cheer.js`. Người trong nhà thi đấu: hai vận động viên dựng trên thân người của [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, xem `assets/LICENSE_rocketbox.md`), quần áo, tóc và tất do dự án tự dựng; khán giả nữ dùng thân người trong bộ Universal Base Characters của Quaternius (CC0). Chữ trên áo: Be Vietnam Pro (SIL OFL). Chữ trên màn hình: Archivo (SIL OFL, `assets/fonts/`).
 
 Động tác lấy từ người thật và từ mô hình sinh chuyển động:
 - Các cú phông, trái tay, bước dài xuống cầu thấp, thế chờ và bước nhỏ: bộ dữ liệu [MultiSenseBadminton](https://doi.org/10.6084/m9.figshare.c.6725706) (CC0).

@@ -70,7 +70,7 @@ export class Duel {
     // the page round it
     this.words(); for (const i of ['new', 'drillgo']) $(i)?.style.setProperty('display', 'none'); for (const i of ['o-level', 'o-target', 'o-sets', 'o-feed']) if ($(i)) $(i).disabled = true;
     this.clicks = (e) => this.click(e); $('end').addEventListener('click', this.clicks, true); this.hides = () => this.leaves(document.hidden); document.addEventListener('visibilitychange', this.hides); if (!quiet) this.beat = setInterval(() => { if (document.hidden) this.run(0, E.step); }, 200); this.gone = !quiet && document.hidden;
-    this.idle(); if (quiet) { S.paused = false; S.playing = true; } else E.pause(false); link.send({ g: 1, k: 'hi', me: this.me }); if (this.gone) this.tell({ k: 'away' }); E.msg('Đang vào trận…', 3);
+    this.idle(); if (quiet) { S.paused = false; S.playing = true; } else E.pause(false); link.send({ g: 1, k: 'hi', me: this.me }); if (this.gone) this.tell({ k: 'away' }); E.msg('Đang vào trận', 3);
   }
   /** It is over, or the line is gone: the game against Minh is as it was. */
   stop(why) {
@@ -78,7 +78,7 @@ export class Duel {
     for (const [o, ks] of [[other, ['update']], [user, ['press']], [bot, ['update', 'read', 'rest']], [manner[1], ['idle', 'split', 'point']], [gaze[1], ['step']], [game, ['update', 'now', 'far']]]) for (const k of ks) delete o[k];
     game.on = K.on; game.target = K.target; game.need = K.need; other.walk = K.walk; Object.assign(other, K.vals); other.walk.action = null; other.state = 'ready'; other.t = 0; other.serveAs = other.serveHand = other.dv = null; foe.club.quaternion.copy(foe.clubQ); if (E.fun) E.fun.stop = 0; S.wait = 0;
     this.words(true); this.card(false); for (const i of ['new', 'drillgo']) $(i)?.style.removeProperty('display'); for (const i of ['o-level', 'o-target', 'o-sets', 'o-feed']) if ($(i)) $(i).disabled = false;
-    E.drill(false); for (let i = 0; i < 30; i++) other.update(1 / 60); if (!this.quiet) { E.pause(true); $('new').hidden = true; $('go').textContent = 'Vào sân'; } this.why = why;
+    E.drill(false); for (let i = 0; i < 30; i++) other.update(1 / 60); if (!this.quiet) E.pause(true); this.why = why;
   }
   /** Nothing is played until both are there. */
   idle() { const g = this.E.game; this.hush = true; this.E.drill(false); this.hush = false; g.over = true; g.state = 'point'; g.deadAt = g.t; g.bird = { mode: 'dead', p: null }; }
@@ -252,7 +252,7 @@ export class Duel {
   /** For one's own split step: when his hit will be seen here. And word of a friend who is not there. */
   warn(dt) {
     const E = this.E, g = E.game, N = this.S[this.S.length - 1], O = this.out; E.bot.t0 = 0; E.bot.plan = O && g.last === 0 && g.flying && N && N.due !== null && N.c === (O.c & 255) && this.D !== null ? { t: N.s + N.due + this.D } : null; if (E.bot.plan) this.soon9 = E.bot.plan;
-    if (this.away && !g.over && g.t - this.told > 1) { this.told = g.t; E.msg(this.link.state === 'joining' ? 'Đang nối lại…' : this.foe + ' đang tạm rời', 1.4); }
+    if (this.away && !g.over && g.t - this.told > 1) { this.told = g.t; E.msg(this.link.state === 'joining' ? 'Đang nối lại' : this.foe + ' đang tạm rời', 1.4); }
   }
 
   // ---- words on the page
@@ -262,9 +262,9 @@ export class Duel {
   words(back = false, root = document.body) { if (back) { for (const [n, s] of this.texts || []) n.nodeValue = s; this.texts = null; return; } const end = $('end'), all = root !== end, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); if (all) this.texts = []; for (let n; n = w.nextNode();) if (/Minh/.test(n.nodeValue) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) && !(all && end.contains(n))) { if (all) this.texts.push([n, n.nodeValue]); n.nodeValue = n.nodeValue.replace(/Minh/g, () => this.foe); } }
   /** The card at the end: what does not belong to a match with a friend is not there. */
   card(on = this.E.S.ended) {
-    if (on && !this.carded) this.words(false, $('end')); this.carded = on; const w = this.want, b = $('again'); for (const i of ['next', 'next-t', 'e-drill']) $(i)?.style[on ? 'setProperty' : 'removeProperty']('display', 'none'); if (!on) { b.textContent = 'Đấu lại'; b.disabled = false; return; }
-    b.classList.remove('b'); b.disabled = w[0]; b.textContent = w[0] ? 'Đang chờ ' + this.foe + '…' : w[1] ? this.foe + ' muốn đấu lại · Đồng ý' : 'Đấu lại';
+    if (on && !this.carded) this.words(false, $('end')); this.carded = on; const w = this.want, b = $('again'); for (const i of ['next']) $(i)?.style[on ? 'setProperty' : 'removeProperty']('display', 'none'); if (!on) { b.textContent = 'Đấu lại'; b.disabled = false; return; }
+    b.classList.remove('b'); b.disabled = w[0]; b.textContent = w[0] ? 'Đang chờ ' + this.foe : w[1] ? 'Đồng ý đấu lại' : 'Đấu lại';
   }
-  click(e) { const i = e.target?.id, E = this.E; if (!/^(again|e-menu|next|e-drill)$/.test(i || '')) return; e.stopImmediatePropagation(); e.preventDefault(); if (performance.now() - E.S.cardAt < 700) return; if (i === 'again') this.again(); else if (i === 'e-menu') { E.finish(false); this.carded = false; E.pause(true); } }
+  click(e) { const i = e.target?.id, E = this.E; if (!/^(again|e-menu|next|e-drill)$/.test(i || '')) return; e.stopImmediatePropagation(); e.preventDefault(); if (performance.now() - E.S.cardAt < 700) return; if (i === 'again') this.again(); else if (i === 'e-menu') { E.finish(false); this.carded = false; if (globalThis.phong?.R.phase === 'play') globalThis.phong.leave(); else E.pause(true); } }
 }
 const qa = new T.Quaternion(), qb = new T.Quaternion(), UP = V(0, 1, 0), sane = (a, n) => Array.isArray(a) && a.length === n && a.every((v) => Number.isFinite(v) && Math.abs(v) < 300);

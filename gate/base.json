@@ -1,6 +1,6 @@
 {
  "page": "http://127.0.0.1:8821/court_05/dist/index.html",
- "at": "20261225_211724",
+ "at": "20261226_083255",
  "rows": {
   "data trunk twist": {
    "value": 0,
@@ -11,19 +11,19 @@
    "noise": 0
   },
   "data trunk sideways": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data head turn": {
-   "value": 4,
+   "value": 0,
    "noise": 0
   },
   "data head forward": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data head sideways": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data one joint of the back": {
@@ -35,11 +35,11 @@
    "noise": 0
   },
   "data R collarbone": {
-   "value": 11,
+   "value": 0,
    "noise": 0
   },
   "data R arm behind": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data R arm across": {
@@ -47,7 +47,7 @@
    "noise": 0
   },
   "data R elbow": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data R elbow sideways": {
@@ -67,11 +67,11 @@
    "noise": 0
   },
   "data R forearm turned in": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data R thigh lifted": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data R thigh behind": {
@@ -79,11 +79,11 @@
    "noise": 0
   },
   "data R hip out": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data R knee": {
-   "value": 4,
+   "value": 0,
    "noise": 0
   },
   "data R knee sideways": {
@@ -91,7 +91,7 @@
    "noise": 0
   },
   "data R toes up": {
-   "value": 3,
+   "value": 0,
    "noise": 0
   },
   "data R foot turned out": {
@@ -99,7 +99,7 @@
    "noise": 0
   },
   "data R foot rolled": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data R toes bent": {
@@ -107,11 +107,11 @@
    "noise": 0
   },
   "data L collarbone": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data L arm behind": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data L arm across": {
@@ -127,19 +127,19 @@
    "noise": 0
   },
   "data L wrist": {
-   "value": 6,
+   "value": 0,
    "noise": 0
   },
   "data L wrist to the palm": {
-   "value": 8,
+   "value": 0,
    "noise": 0
   },
   "data L wrist to the thumb": {
-   "value": 19,
+   "value": 0,
    "noise": 0
   },
   "data L forearm turned in": {
-   "value": 3,
+   "value": 0,
    "noise": 0
   },
   "data L thigh lifted": {
@@ -147,15 +147,15 @@
    "noise": 0
   },
   "data L thigh behind": {
-   "value": 4,
+   "value": 0,
    "noise": 0
   },
   "data L hip out": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data L knee": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data L knee sideways": {
@@ -163,11 +163,11 @@
    "noise": 0
   },
   "data L toes up": {
-   "value": 3,
+   "value": 0,
    "noise": 0
   },
   "data L foot turned out": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data L foot rolled": {
@@ -243,19 +243,19 @@
    "noise": 0
   },
   "data speed LeftForeArm": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump LeftForeArm": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed LeftHand": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump LeftHand": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed RightShoulder": {
@@ -267,7 +267,7 @@
    "noise": 0
   },
   "data speed RightArm": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump RightArm": {
@@ -295,15 +295,15 @@
    "noise": 0
   },
   "data jump LeftLeg": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed LeftShin": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump LeftShin": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed LeftFoot": {
@@ -311,7 +311,7 @@
    "noise": 0
   },
   "data jump LeftFoot": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed LeftToeBase": {
@@ -331,7 +331,7 @@
    "noise": 0
   },
   "data speed RightShin": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump RightShin": {
@@ -339,15 +339,15 @@
    "noise": 0
   },
   "data speed RightFoot": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data jump RightFoot": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data speed RightToeBase": {
-   "value": 2,
+   "value": 0,
    "noise": 0
   },
   "data jump RightToeBase": {
@@ -355,11 +355,11 @@
    "noise": 0
   },
   "data way RightHand": {
-   "value": 4,
+   "value": 0,
    "noise": 0
   },
   "data way LeftHand": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data way Head": {
@@ -379,19 +379,19 @@
    "noise": 0
   },
   "data L foot in the floor": {
-   "value": 1,
+   "value": 0,
    "noise": 0
   },
   "data R foot in the floor": {
-   "value": 4,
+   "value": 0,
    "noise": 0
   },
   "data L planted foot travels": {
-   "value": 7,
+   "value": 0,
    "noise": 0
   },
   "data R planted foot travels": {
-   "value": 5,
+   "value": 0,
    "noise": 0
   },
   "data racket beside its place in the hand, khang": {
@@ -403,128 +403,132 @@
    "noise": 0
   },
   "body trunk twist": {
-   "value": 0.03621466241144383,
-   "noise": 0.0319
+   "value": 0.002182834191914782,
+   "noise": 0.002
   },
   "body trunk forward": {
    "value": 0,
    "noise": 0
   },
   "body trunk sideways": {
-   "value": 0.015843914805006677,
-   "noise": 0.0113
+   "value": 0,
+   "noise": 0
   },
   "body one joint of the back": {
    "value": 0,
    "noise": 0
   },
   "body head turn": {
-   "value": 0.009053665602860958,
-   "noise": 0.008
+   "value": 0.04583951803021043,
+   "noise": 0.0304
   },
   "body head forward": {
-   "value": 0.44362961454018696,
-   "noise": 0.1895
+   "value": 0.37326464681742777,
+   "noise": 0.1616
   },
   "body head sideways": {
    "value": 0,
    "noise": 0
   },
   "body one joint of the neck": {
-   "value": 0.0633756592200267,
-   "noise": 0.0886
+   "value": 0.008731336767659128,
+   "noise": 0.0106
   },
   "body collarbone": {
-   "value": 0.5477467689730879,
-   "noise": 0.4049
+   "value": 0.1855409063127565,
+   "noise": 0.1439
   },
   "body arm behind": {
-   "value": 0.11543423643647722,
-   "noise": 0.1099
+   "value": 0.004365668383829564,
+   "noise": 0.0042
   },
   "body arm across": {
-   "value": 0.0022634164007152395,
-   "noise": 0.002
+   "value": 0.01964550772723304,
+   "noise": 0.015
   },
   "body elbow": {
    "value": 0,
    "noise": 0
   },
   "body wrist": {
-   "value": 0.06790249202145719,
-   "noise": 0.026
+   "value": 0.01091417095957391,
+   "noise": 0.008
   },
   "body wrist to the palm": {
-   "value": 0.06563907562074195,
-   "noise": 0.0246
+   "value": 0.006548502575744347,
+   "noise": 0.0048
   },
   "body wrist to the thumb": {
-   "value": 0.11543423643647722,
-   "noise": 0.0318
+   "value": 0.03492534707063651,
+   "noise": 0.0135
   },
   "body forearm turned in": {
-   "value": 0.9273129324488194,
-   "noise": 0.2451
+   "value": 0.29055690072639223,
+   "noise": 0.0967
   },
   "body thigh lifted": {
-   "value": 0.10411715443290102,
-   "noise": 0.0445
+   "value": 0.006548502575744347,
+   "noise": 0.0048
   },
   "body thigh behind": {
-   "value": 0.20370747606437156,
-   "noise": 0.0527
+   "value": 0.1964550772723304,
+   "noise": 0.066
   },
   "body hip out": {
-   "value": 0.05884882641859623,
-   "noise": 0.0329
+   "value": 0.05238802060595477,
+   "noise": 0.0255
   },
   "body knee": {
    "value": 0,
    "noise": 0
   },
   "body toes up": {
-   "value": 0.07242932482288766,
-   "noise": 0.0159
+   "value": 0.04365668383829564,
+   "noise": 0.0094
   },
   "body foot turned out": {
-   "value": 0.05624728351187585,
-   "noise": 0.0339
+   "value": 0.0243819183693373,
+   "noise": 0.0271
   },
   "body foot rolled": {
-   "value": 0.23086847287295445,
-   "noise": 0.1012
+   "value": 0.10259320701999476,
+   "noise": 0.0413
   },
   "body toes bent": {
    "value": 0,
    "noise": 0
   },
   "body joints that jump (in 100 s)": {
-   "value": 21.992828023029965,
-   "noise": 3.0323
+   "value": 5.3867096406391335,
+   "noise": 1.0645
   },
   "body joints too fast (in 100 s)": {
-   "value": 6.482096680471989,
-   "noise": 1.9934
+   "value": 2.0200161152396747,
+   "noise": 0.6269
   },
   "body jerks of the body (in 100 s)": {
-   "value": 3.588303519546994,
-   "noise": 0.6436
+   "value": 2.356685467779621,
+   "noise": 0.6551
   },
   "body hand or foot too fast (in 100 s)": {
-   "value": 0.9260138114959985,
-   "noise": 0.486
+   "value": 2.0200161152396747,
+   "noise": 0.906
   },
   "body foot in the floor": {
-   "value": 0.003960978701251669,
-   "noise": 0.0038
+   "value": 0.00491137693180826,
+   "noise": 0.0042
   },
   "body standing foot slides": {
-   "value": 2.5408191075543223,
-   "noise": 0.2532
+   "value": 2.604555102977454,
+   "noise": 0.2762
   },
   "body arm or racket through the body": {
-   "value": 3.522484146411981,
-   "noise": 0.4241
+   "value": 0.44756316340260127,
+   "noise": 0.0941
+  },
+  "body player cut by the edge": {
+   "value": 0.26732469668928643,
+   "noise": 0.1509
   },
   "body hangs in the air": {
    "value": 0,
@@ -555,7 +559,7 @@
    "noise": 0
   },
   "rules late ones he still gets to": {
-   "value": 90.9090909090909,
+   "value": 90.625,
    "noise": 6.5217
   },
   "rules does not get up again": {
@@ -567,27 +571,27 @@
    "noise": 0
   },
   "rules hit beside the strings, 95 of 100 (cm)": {
-   "value": 2.3,
-   "noise": 2.611
+   "value": 0,
+   "noise": 0.0504
   },
   "rules hit beside the strings, worst (cm)": {
-   "value": 27.700000000000003,
-   "noise": 2.966
+   "value": 3.4000000000000004,
+   "noise": 0.3437
   },
   "rules beside the mark, half of them (m)": {
-   "value": 0.1434380271899033,
-   "noise": 0.0372
+   "value": 0.1653510423983085,
+   "noise": 0.0281
   },
   "rules beside the mark, 9 of 10 (m)": {
-   "value": 0.5163116539862525,
-   "noise": 0.1113
+   "value": 0.3477742232172632,
+   "noise": 0.046
   },
   "rules own strokes over the net": {
-   "value": 96.875,
-   "noise": 1.7099
+   "value": 98.27586206896552,
+   "noise": 2.0833
   },
   "rules held long against tapped (times)": {
-   "value": 1.48,
+   "value": 1.4,
    "noise": 0
   },
   "rules held longer but slower": {
@@ -619,8 +623,8 @@
    "noise": 0
   },
   "rules points that were judged": {
-   "value": 45,
-   "noise": 0.5528
+   "value": 50,
+   "noise": 0.7658
   },
   "rules pictures until a key moves him": {
    "value": 2,
@@ -631,7 +635,7 @@
    "noise": 0
   },
   "rules another way than the key (degrees)": {
-   "value": 2.7,
+   "value": 2.8,
    "noise": 0
   },
   "rules speed he gets to (m/s)": {
@@ -640,23 +644,23 @@
   },
   "rules longest swing (s)": {
    "value": 0.78,
-   "noise": 0.0607
+   "noise": 0.0646
   },
   "rules longest dive (s)": {
-   "value": 2.1,
-   "noise": 0.2604
+   "value": 2.23,
+   "noise": 0.2714
   },
   "rules longest recovery (s)": {
-   "value": 0.81,
-   "noise": 0.0814
+   "value": 0.82,
+   "noise": 0.0796
   },
   "rules longest wait between rallies (s)": {
    "value": 6.5,
-   "noise": 0.4982
+   "noise": 0.4921
   },
   "rules longest wait for a service (s)": {
-   "value": 2.5,
-   "noise": 0.1402
+   "value": 2.55,
+   "noise": 0.1279
   },
   "rules match, new match, practice go wrong": {
    "value": 0,
