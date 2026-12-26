@@ -57,6 +57,6 @@ export function rules(all, lim, want) {
   const mt = [by.match].filter((x) => x?.extra), wrong = ['match does not end', 'match ends wrong', 'new match does not start clean', 'practice does not feed', 'practice does not end']; put('match, new match, practice go wrong', mt, (r) => r.length ? sum(wrong.map((k) => count(k)(r))) : null, { text: mt[0] ? `sets ${mt[0].extra.past.join(', ')} in ${mt[0].extra.sec} s; ${wrong.filter((k) => mt[0].counts[k]).join(', ')}` : '' });
   // the menu with real clicks, and a match over the line
   const own = (name, r) => out.push(row('rules', name, r ? [r] : [], (x) => x.length ? x[0].wrong?.length ?? 1 : null, 0, { must: true, slack: 0, says: M[name].says, worst: r ? r.died || r.wrong?.join('; ') || r.told || '' : 'not run' }));
-  if (by.menu || full) own('menu goes wrong', by.menu); if (by.phone || full) own('phone goes wrong', by.phone); if (by.cloth || full) own('clothes go wrong', by.cloth); if (!by.online?.none /* a version without a match over the line */ && (by.online || full)) own('match over the line goes wrong', by.online);
+  if (by.menu || full) own('menu goes wrong', by.menu); if (by.phone || full) own('phone goes wrong', by.phone); if (by.walkon || full) own('walking on goes wrong', by.walkon); if (!by.online?.none /* a version without a match over the line */ && (by.online || full)) own('match over the line goes wrong', by.online);
   return out;
 }

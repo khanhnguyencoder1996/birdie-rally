@@ -1,6 +1,6 @@
 {
  "page": "http://127.0.0.1:8821/court_05/dist/index.html",
- "at": "20261226_213103",
+ "at": "20261226_230828",
  "rows": {
   "data trunk twist": {
    "value": 0,
@@ -491,8 +491,8 @@
    "noise": 0.039
   },
   "body foot rolled": {
-   "value": 0.09716074705818849,
-   "noise": 0.0378
+   "value": 0.09068336392097592,
+   "noise": 0.0375
   },
   "body toes bent": {
    "value": 0,
@@ -519,7 +519,7 @@
    "noise": 0.0042
   },
   "body standing foot slides": {
-   "value": 2.0261064017889647,
+   "value": 2.0261274754534866,
    "noise": 0.2558
   },
   "body arm or racket through the body": {
@@ -579,11 +579,11 @@
    "noise": 0.3163
   },
   "rules beside the mark, half of them (m)": {
-   "value": 0.12910311811528055,
+   "value": 0.12910311811555453,
    "noise": 0.0231
   },
   "rules beside the mark, 9 of 10 (m)": {
-   "value": 0.26056188228096333,
+   "value": 0.26056188228348054,
    "noise": 0.0515
   },
   "rules own strokes over the net": {
@@ -687,6 +687,14 @@
    "noise": 0
   },
   "rules menu goes wrong": {
+   "value": 0,
+   "noise": 0
+  },
+  "rules phone goes wrong": {
+   "value": 0,
+   "noise": 0
+  },
+  "rules clothes go wrong": {
    "value": 0,
    "noise": 0
   },

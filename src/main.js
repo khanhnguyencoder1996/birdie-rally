@@ -102,7 +102,7 @@ let fetched = null;
 function four(see) {
   return fetched ||= (async () => {
     const got = [0, 0], G = await Promise.all((Q.get('four') || 'nam,huy').split(',').map((n, i) => glb(n + '.glb', (k) => { got[i] = k; see?.((got[0] + got[1]) / 2); })));
-    G.forEach((g, k) => { const i = k + 2, a = new Actor(scene, g.scene, meta.joints, grasp); oneSkeleton(g.scene); if (coarse) a.life.cloth.few = a.life.cloth.half = true; const p = new Player(a, db, k ? 1.2 : -1.2, k ? -4.6 : 4.7, k ? 0 : Math.PI); p.long = true; a.group.visible = false; extra[k] = p; manner[i] = new Manner(p, db); gaze[i] = new Gaze(p, k ? user : other, i, k); minds[i] = new Bot(p, k ? user : other, k ? -1 : 1, opt.level); for (let j = 0; j < 20; j++) p.update(1 / 60); });
+    G.forEach((g, k) => { const i = k + 2, a = new Actor(scene, g.scene, meta.joints, grasp); oneSkeleton(g.scene); const p = new Player(a, db, k ? 1.2 : -1.2, k ? -4.6 : 4.7, k ? 0 : Math.PI); p.long = true; a.group.visible = false; extra[k] = p; manner[i] = new Manner(p, db); gaze[i] = new Gaze(p, k ? user : other, i, k); minds[i] = new Bot(p, k ? user : other, k ? -1 : 1, opt.level); for (let j = 0; j < 20; j++) p.update(1 / 60); });
     hall.dress(me, foe, ...extra.map((p) => p.actor)); extra.forEach((p) => p.actor.group.visible = true); await hall.warm?.(extra.map((p) => p.actor.group)); extra.forEach((p) => p.actor.group.visible = two()); return true;
   })().catch((e) => { fetched = null; throw e; });
 }
@@ -555,7 +555,7 @@ const gauge = { n: 0, t: 0, c: 0 }; function adapt(ms) { if (S.paused || opt.res
 place(); hud(); for (let i = 0; i < 30; i++) { control(1 / 60); user.update(1 / 60); other.update(1 / 60); } camera(1 / 60);
 /** Nothing of it in the tests (?qa): they begin where they always did. */
 const home = new Home({ cam, scene, shuttle, men, S, face, rests: (i) => { const m = manner[i]; if (m && !men[i].walk.action) { m.play(m.rnd() < .25 ? 'wipe' : 'rest', { stay: true }); if (m.now === 'rest' && m.rnd() < .45) men[i].fret9 = { t: -1.5 * m.rnd(), T: 3 + 2 * m.rnd() }; } } }); if (Q.has('qa') || S.auto) home.off = true; else { home.wait(); if (opt.two) setTimeout(bring, 300); }
-[me, foe].forEach((a) => oneSkeleton(a.model)); if (coarse) { me.life.cloth.few = foe.life.cloth.few = foe.life.cloth.half = true; } let t0 = 0; const perf = { n: 0, cpu: 0, worst: 0 };
+[me, foe].forEach((a) => oneSkeleton(a.model)); let t0 = 0; const perf = { n: 0, cpu: 0, worst: 0 };
 function tick(ms) { adapt(ms - t0); const dt = Math.min(.04, (ms - t0) / 1000 || .016); t0 = ms; frame(dt); requestAnimationFrame(tick); }
 /** The keys that lead to a place on the floor. */
 function way(X) { if (touch.on) return ['tl']; const x = X.x - user.pos.x, z = X.z - user.pos.z, k = []; if (Math.abs(z) > .3) k.push(z < 0 ? 'W' : 'S'); if (Math.abs(x) > .3) k.push(x < 0 ? 'A' : 'D'); return k.length ? k : ['W', 'A', 'S', 'D']; }

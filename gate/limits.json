@@ -626,9 +626,9 @@
    "limit": 0,
    "says": "On a phone something of the page does not do what two thumbs ask: the sound goes, the stick is dead, a button is out of reach (gate/phone.mjs)."
   },
-  "clothes go wrong": {
+  "walking on goes wrong": {
    "limit": 0,
-   "says": "Shirt and shorts: a knot of the cloth leaps or shivers, or an arm comes out beside its sleeve (gate/cloth.mjs)."
+   "says": "Walking about before he serves, an arm is held out stiffly instead of swinging (gate/walkon.mjs)."
   },
   "menu goes wrong": {
    "limit": 0,

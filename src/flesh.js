@@ -75,7 +75,7 @@ const STRIP = `
   }`;
 const LIGHT = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
 /** What is worn under something else counts as a finger's breadth deeper than it is: what lies over it is what one sees, also where the two touch. In metres, for a point vBi of the bind pose. */
-const UNDER = { shorts: '.045 * smoothstep( -.25, -.19, vBi.y )', skin: 'max( .012 * step( .3, vBi.y ) * smoothstep( .5, .46, vBi.y ), max( .015 * smoothstep( -.44, -.41, vBi.y ) * step( vBi.y, -.05 ) * step( ax, .3 ), .02 * step( .15, ax ) * step( .1, vBi.y ) * smoothstep( .215, .19, ( ax - .171 ) * .66 - ( vBi.y - .417 ) * .75 ) ) )' };
+const UNDER = { shorts: '.07 * smoothstep( -.3, -.2, vBi.y )', skin: 'max( .012 * step( .3, vBi.y ) * smoothstep( .5, .46, vBi.y ), max( .015 * smoothstep( -.44, -.41, vBi.y ) * step( vBi.y, -.05 ) * step( ax, .3 ), .02 * step( .15, ax ) * step( .1, vBi.y ) * smoothstep( .215, .19, ( ax - .171 ) * .66 - ( vBi.y - .417 ) * .75 ) ) )' };
 /** Puts it into a shader. kind: skin | eyes | hair | shirt | shorts | plain (socks, shoes, trim). */
 export function flesh(S, kind, teal = 0) {
   if (globalThis.flesh0) return S; /* to compare */
@@ -83,7 +83,7 @@ export function flesh(S, kind, teal = 0) {
   let v = S.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp, vBi; varying float vPart; uniform vec4 uBindS;${cloth ? (kind === 'shorts' ? '\n#define USE_SHORTS\n' : '\n') + FOLDS : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\n  vWp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vBi = position * uBindS.w - uBindS.xyz; vPart = ${kind === 'shirt' ? 'aLive.z' : '0.0'};${UNDER[kind] ? `\n  { float ax = abs( vBi.x ), k = ${UNDER[kind]}; if ( k > 0.0 ) { vec4 c = projectionMatrix * vec4( mvPosition.xyz + normalize( mvPosition.xyz ) * k, 1.0 ); gl_Position.z = c.z / c.w * gl_Position.w; } }` : ''}`);
   if (cloth) v = v.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     { vec3 b = position * uBindS.w - uBindS.xyz, n = normalize( objectNormal ), t = normalize( abs( n.y ) < .9 ? cross( vec3( 0, 1, 0 ), n ) : cross( vec3( 1, 0, 0 ), n ) ), u = cross( n, t ); const float e = .007; float part = ${kind === 'shirt' ? 'aLive.z' : '0.0'}; gH = fold_( b, part ); gOut = n; objectNormal = normalize( n - ( t * ( fold_( b + t * e, part ) - gH ) + u * ( fold_( b + u * e, part ) - gH ) ) / e ); vFold = gH; }`)
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\n  gOff = gOut * ( gH - ' + (kind === 'shorts' ? '.0004' : '.003') + ' ); transformed += gOff / uBindS.w;');
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += gOut * ( gH - ' + (kind === 'shorts' ? '.0004' : '.003') + ' ) / uBindS.w;');
   S.vertexShader = v;
   let f = S.fragmentShader.replace('#include <common>', PARS + (cloth ? '\nvarying float vFold;' : '') + (cloth ? `\n#define USE_TEAL ${teal ? 1 : 0}\n${kind === 'shorts' ? '#define USE_DRAWN_SHORTS\n' : ''}` + STRIP : '') + (kind === 'shirt' ? DAMP : '') + (kind === 'skin' ? '\nvec3 gSoft;' : ''));
   if (cloth) f = f.replace('#include <map_fragment>', `#include <map_fragment>\n  { /* the print lies straight on the back, whatever way the picture was wrapped */ vec2 at = vBi.z < 0.0 ? vec2( .4865 + 1.11 * vBi.x, .8527 - .6858 * vBi.y ) : vec2( .57 + 1.32 * ( vBi.x - .0466 ), .11 - .825 * ( vBi.y - .348 ) ); diffuseColor.rgb = strip_( vBi, vPart, ${kind === 'shirt' ? 'texture2D( map, at ).rgb' : 'vec3( 0.0 )'}, at ); }`);
