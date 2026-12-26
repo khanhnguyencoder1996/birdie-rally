@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "birdie-net",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // a new name of its own beside the site that lives on this domain; nothing that is there is touched
+  "routes": [{ "pattern": "birdie-net.musicroom.io.vn", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "ratelimits": [{ "name": "GATE", "namespace_id": "5051", "simple": { "limit": 60, "period": 60 } }],
+  // pages that may ask (the last two: the workshop); TURN_KEY_ID and TURN_KEY_TOKEN are secrets (wrangler secret put ...), without them there is no TURN, everything else works
+  "vars": { "ORIGINS": "https://birdie.musicroom.io.vn https://birdie-rally.vercel.app http://127.0.0.1:8821 http://localhost:8821" }
+}

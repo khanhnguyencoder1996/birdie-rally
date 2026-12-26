@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+# keys: only here and in the Cloudflare account, never in the repository
+.dev.vars*

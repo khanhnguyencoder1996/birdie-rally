@@ -1,0 +1,4 @@
+// turn.mjs : a small TURN server on this computer, for tests only (what Cloudflare's does when the game is on the net). DELAY=35 LOSS=1 : every packet leaves that many ms later (and up to a quarter more), one in a hundred never.
+import dgram from 'node:dgram'; import Turn from 'node-turn'; import { networkInterfaces } from 'node:os';
+const D = +(process.env.DELAY || 0), L = +(process.env.LOSS || 0) / 100, send = dgram.Socket.prototype.send; if (D) dgram.Socket.prototype.send = function (...a) { if (Math.random() >= L) setTimeout(() => { try { send.apply(this, a); } catch {} }, D * (1 + Math.random() / 4)); };
+const ip = process.argv[2] || Object.values(networkInterfaces()).flat().find((x) => x.family === 'IPv4' && x.address.startsWith('192.168.1.'))?.address, s = new Turn({ listeningPort: 3479, listeningIps: [ip], relayIps: [ip], authMech: 'long-term', credentials: { thu: 'thu' }, realm: 'thu' }); s.start(); console.log('turn on', ip, 3479);

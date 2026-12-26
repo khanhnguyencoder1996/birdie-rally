@@ -17,7 +17,7 @@ npm run build    # tạo bản tĩnh trong dist/
 Trên vercel.com chọn **Add New → Project**, chọn kho GitHub này rồi bấm **Deploy**. Mọi thiết lập đã nằm trong `vercel.json`. Từ đó mỗi lần đẩy lên nhánh `main`, Vercel tự dựng lại.
 
 ## Chơi hai người qua mạng
-Không cần máy chủ riêng. Hai trình duyệt tìm nhau qua các máy chủ tin nhắn công cộng (MQTT), rồi nối thẳng với nhau bằng WebRTC. Nội dung đi qua máy chủ công cộng được mã hóa bằng khóa sinh ra từ mã phòng. Mã ở `src/net.js` (đường nối), `src/room.js` (phòng), `src/pvp.js` (trận đấu).
+Hai trình duyệt tìm nhau qua một dịch vụ nhỏ trên Cloudflare (`line/`: mỗi phòng một Durable Object), rồi nối thẳng với nhau bằng WebRTC. Mạng nào chặn nối thẳng thì đi vòng qua TURN của Cloudflare. Các máy chủ tin nhắn công cộng (MQTT) đứng dự phòng. Nội dung đi qua các máy chủ này được mã hóa bằng khóa sinh ra từ mã phòng. Mã ở `src/net.js` (đường nối), `src/room.js` (phòng), `src/pvp.js` (trận đấu).
 
 ## Trong kho có gì
 | Thư mục | Nội dung |

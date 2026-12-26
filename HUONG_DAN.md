@@ -75,7 +75,7 @@ Mỗi người một máy, cùng mở trang web của trò chơi. Điện thoạ
 - Trận đấu không dừng khi bạn mở menu hoặc chuyển sang cửa sổ khác.
 - Mạng chậm hay chập chờn thì góc trên bên trái mới hiện dòng báo. Mất mạng hay lỡ tải lại trang thì mở lại link là vào lại phòng và đánh tiếp tỉ số cũ, nếu quay lại trong một phút rưỡi.
 - Cả hai phải mở cùng một bản. Trò chơi vừa được cập nhật thì hai bên tải lại trang.
-- Hai máy nối thẳng với nhau, nên chỉ gửi link cho người bạn quen. Mạng nào chặn nối thẳng (thường là mạng công ty, trường học) thì trò chơi tự đi vòng qua máy chủ công cộng: vẫn chơi được nhưng trễ hơn.
+- Hai máy nối thẳng với nhau, nên chỉ gửi link cho người bạn quen. Mạng nào chặn nối thẳng (thường là mạng công ty, trường học) thì trò chơi tự đi vòng qua máy chủ của Cloudflare: chậm hơn nối thẳng một chút, vẫn chơi bình thường.
 
 ## Hai mặt vợt
 - Dùng được cả hai mặt ở mọi vị trí. Cầu bên phải hợp mặt trong, cầu bên trái hợp mặt ngoài: tay vung được dài và mạnh. Ở góc nhìn trong mắt, nửa vòng vàng cho biết nút nào hợp với cầu đang tới (không bắt buộc).
