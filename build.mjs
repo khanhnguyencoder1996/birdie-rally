@@ -1,7 +1,7 @@
 // npm run build : the game as a static page in dist/ (what Vercel serves). npm run dev : the same, served on http://localhost:5173
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
@@ -16,17 +16,18 @@ await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 
 // models, motion, and only the pictures the hall uses
 const files = ['fonts/archivo-latin.woff2', 'fonts/archivo-viet.woff2', 'motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', 'crowd.bin', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
 /** Asked for only when doubles are chosen (main.js, four()): not part of the first wait. */
-const later = ['nam.glb', 'huy.glb'].filter((n) => existsSync('assets/' + n)), sizes = {};
-const hash = createHash('sha256'); let total = 0;
-for (const n of [...files, ...later]) { const to = `${OUT}/data/${n.replace('/', '_')}`; const small = 'assets/web/' + n; cpSync(existsSync(small) ? small : 'assets/' + n, to); /* assets/web: the players packed small for the network */ hash.update(readFileSync(to)); sizes[n] = statSync(to).size; if (!later.includes(n)) total += sizes[n]; }
-hash.update(readFileSync(OUT + '/game.js')); const v = hash.digest('hex').slice(0, 10); // a new build is never mixed with an old one in a browser's cache
+const later = ['nam.glb', 'huy.glb'].filter((n) => existsSync('assets/' + n)), sizes = {}, marks = {};
+/** Ten signs made from what is in it. Every file is asked for with its own: a new version of the game brings what has changed, the rest stays in the browser's cache. */
+const mark = (b) => createHash('sha256').update(b).digest('hex').slice(0, 10), hash = createHash('sha256'); let total = 0;
+for (const n of [...files, ...later]) { const to = `${OUT}/data/${n.replace('/', '_')}`; const small = 'assets/web/' + n; cpSync(existsSync(small) ? small : 'assets/' + n, to); /* assets/web: the players packed small for the network */ { const b = readFileSync(to); hash.update(b); marks[n] = mark(b); sizes[n] = b.length; } if (!later.includes(n)) total += sizes[n]; }
+hash.update(readFileSync(OUT + '/game.js')); const v = hash.digest('hex').slice(0, 10); // the mark of the whole, on game.js: two who play together must have the same (src/net.js)
 
-const loader = `<script>{const T=${total},L=${JSON.stringify(Object.fromEntries(later.map((n) => [n, sizes[n]])))};let got=0,bad=0;
-const get=async(n,see)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;if(L[n]){see&&see(l/L[n]);continue}got+=value.length;if(!bad)loading(got/T)}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
+const loader = `<script>{const T=${total},L=${JSON.stringify(Object.fromEntries(later.map((n) => [n, sizes[n]])))},V=${JSON.stringify(Object.fromEntries(Object.entries(marks).filter(([n]) => !n.startsWith('fonts/'))))};let got=0,bad=0;
+const get=async(n,see)=>{const r=await fetch('data/'+n.replace('/','_')+'?v='+V[n]);if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;if(L[n]){see&&see(l/L[n]);continue}got+=value.length;if(!bad)loading(got/T)}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
 window.FILES=(n,see)=>get(n,see).catch((e)=>{if(!L[n])bad=1;console.warn(e);throw Error('mạng bị ngắt. Tải lại trang nhé.')})}</script>`;
 let page = readFileSync('src/shell.html', 'utf8');
-page = page.replace('<title>Đang mở…</title>', '<title>Birdie Rally</title><meta name="theme-color" content="#1f6b4e"><link rel="preload" as="font" type="font/woff2" crossorigin href="data/fonts_archivo-latin.woff2?v=' + v + '"><meta name="description" content="Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt trên máy tính và điện thoại.">');
-page = page.replace(/__FONT__([\w-]+\.woff2)/g, (_, n) => `data/fonts_${n}?v=${v}`);
+page = page.replace('<title>Đang mở…</title>', '<title>Birdie Rally</title><meta name="theme-color" content="#1f6b4e"><link rel="preload" as="font" type="font/woff2" crossorigin href="data/fonts_archivo-latin.woff2?v=' + marks['fonts/archivo-latin.woff2'] + '"><meta name="description" content="Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt trên máy tính và điện thoại.">');
+page = page.replace(/__FONT__([\w-]+\.woff2)/g, (_, n) => `data/fonts_${n}?v=${marks['fonts/' + n]}`);
 page = page.replace('__MAIN__', () => loader + `<script type="module" src="game.js?v=${v}"></script>`);
 writeFileSync(OUT + '/index.html', page);
 console.log(`dist/ ${files.length} data files, ${(total / 1e6).toFixed(1)} MB${later.length ? `, for doubles ${(later.reduce((a, n) => a + sizes[n], 0) / 1e6).toFixed(1)} MB more` : ''}, version ${v}`);
