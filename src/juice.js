@@ -22,7 +22,7 @@ export class Juice {
   /** Overhead and down, the way a smash goes. */
   static smashes(h) { return h.kind === 'string' && h.pos.y > 1.85 && h.out.y < -.06 * h.out.length(); }
   hit(i, h, tr) {
-    const v = kmh(h), sm = Juice.smashes(h), f = sm ? smooth(FROM[i], FULL[i], v) : 0, mine = i === 0, live = !this.game.drill, n = this.game.count;
+    const v = kmh(h), sm = Juice.smashes(h), mine = i === 0, f = sm ? smooth(FROM[mine ? 0 : 1], FULL[mine ? 0 : 1], v) : 0, live = !this.game.drill, n = this.game.count;
     if (f > 0) { // it begins softly, well below the speed that is called out
       const w = mine ? 1 : .55, X = this.heard(h.pos, mine ? .8 : 0); Cheer.smash(f, X, w); this.jolt = Math.max(this.jolt, (.16 + .84 * f) * w * this.opt.shake); if (!this.opt.slow) this.stop = Math.max(this.stop, mix(.014, .06, f) * (mine ? 1 : .55)); this.glow = Math.max(this.glow, (.2 + .8 * f) * (mine ? 1 : .7));
     }
@@ -40,10 +40,13 @@ export class Juice {
   heard(X, d = 0) { const c = this.cam, dx = X.x - c.position.x, dz = X.z - c.position.z, D = Math.hypot(dx, X.y - c.position.y, dz) || 1, y = c.rotation.y; return { dist: d || Math.max(.6, D), pan: (dx * Math.cos(y) - dz * Math.sin(y)) / D * .75 }; }
   /** Whether nobody gets to it any more: his own winners always, the opponent's now and then, and only when it is really past him. */
   lost(left) {
-    const g = this.game, b = g.bird, tr = b.tr, i = g.last === 0 ? 1 : 0, p = i ? this.other : this.user, s = i ? -1 : 1, box = g.count === 1 ? s * g.court() : null; if (s * tr.p.z < 0 || !inCourt(tr.p, s, box)) return false;
+    const g = this.game, b = g.bird, tr = b.tr, i = g.last === 0 ? 1 : 0, s = i ? -1 : 1, all = this.men.filter((q, k) => (k & 1) === i), box = g.count === 1 ? s * g.court() : null; if (s * tr.p.z < 0 || !inCourt(tr.p, s, box)) return false;
     if (i === 0 && this.dice > (g.brink ? .8 : g.count > 9 ? .6 : .3)) return false;
-    if (i === 1) { const q = this.bot.plan; if (q && !(q.done && g.t > this.bot.t0 + q.t + .04) || g.t < this.bot.think) return false; } else if (p.state === 'wind' || p.state === 'swing' && p.t < p.meet + .05 || p.walk.action?.kind === 'dive') return false;
-    const e = g.t - b.t0; let near = 9; for (let t = 0; t <= left; t += .06) { const q = at(tr, e + t); near = Math.min(near, Math.hypot(q.x - p.pos.x - p.walk.vel.x * Math.min(t, .3), q.z - p.pos.z - p.walk.vel.z * Math.min(t, .3)) + .5 * Math.max(0, q.y - 2.4)); }
+    const e = g.t - b.t0; return all.every((p) => this.gone(p, i, e, left, tr)); }
+  /** That one of them does not get to it any more. */
+  gone(p, i, e, left, tr) {
+    const g = this.game, m = this.minds(this.men.indexOf(p)), q = m?.plan; if (m) { if (q && !(q.done && g.t > m.t0 + q.t + .04) || g.t < m.think) return false; } else if (p.state === 'wind' || p.state === 'swing' && p.t < p.meet + .05 || p.walk.action?.kind === 'dive') return false;
+    let near = 9; for (let t = 0; t <= left; t += .06) { const q = at(tr, e + t); near = Math.min(near, Math.hypot(q.x - p.pos.x - p.walk.vel.x * Math.min(t, .3), q.z - p.pos.z - p.walk.vel.z * Math.min(t, .3)) + .5 * Math.max(0, q.y - 2.4)); }
     return near > (i ? 1.15 : 2.5) || p.state === 'recover' && near > .9;
   }
   /** The game's clock: it holds its breath for a full hit, and runs at half speed for the last moment of a shuttle nobody reaches. Sounds go on. */

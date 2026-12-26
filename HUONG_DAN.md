@@ -1,6 +1,6 @@
 # Birdie Rally
 
-Chơi được trên máy tính và điện thoại. Mở trang web của trò chơi, hoặc trên máy tính mở `DiemCham_05.html` bằng Chrome hay Edge (nhấp đúp, không cần cài gì), rồi bấm **Đấu với máy** ngay trên mặt sân. Bốn ô của màn hình đầu là bốn lựa chọn: đấu với máy (chọn luôn mức Dễ, Vừa, Khó), đấu với bạn, tập đánh, cài đặt.
+Chơi được trên máy tính và điện thoại. Mở trang web của trò chơi, hoặc trên máy tính mở `DiemCham_05.html` bằng Chrome hay Edge (nhấp đúp, không cần cài gì), rồi bấm **Đấu với máy** ngay trên mặt sân. Bốn ô của màn hình đầu là bốn lựa chọn: đấu với máy (chọn luôn 1v1 hay 2v2, và mức Dễ, Vừa, Khó), đấu với bạn, tập đánh, cài đặt.
 
 ## Chơi trên điện thoại
 Cầm ngang hay cầm dọc đều được, bằng hai ngón cái.
@@ -53,6 +53,15 @@ Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột*
 - Không muốn chờ giữa hai loạt cầu thì bấm chuột: cả hai về chỗ ngay.
 - Bảng điểm: ô đỏ là điểm của bạn, ô xanh là điểm của Minh, quả cầu nhỏ nằm bên người đang giao. Mỗi lần chỉ có một dòng chữ ngay dưới bảng: vì sao có điểm, loạt cầu bao nhiêu chạm, hay tốc độ cú đập.
 - Hết trận có tỉ số và ba con số: điểm ăn trực tiếp, cú nhanh nhất, loạt cầu dài nhất.
+
+## Đánh đôi 2v2
+Trong ô **Đấu với máy**, chọn **2v2**. Nam vào cùng đội với bạn, đấu với Minh và Huy. Lần đầu chọn thì chờ vài giây để hai người ra sân.
+- **Vòng trắng dưới chân là bạn.** Vòng vàng hiện ra nghĩa là quả này của bạn: chạy vào và đánh như khi đấu 1v1.
+- Nam gọi **"Để tôi"** là quả đó Nam đánh. Bạn đứng yên hoặc lùi về phần sân trống.
+- Quả của bạn mà bạn không chạy tới kịp thì Nam cứu nếu còn kịp. Bạn muốn giành quả của Nam thì đứng gần hơn anh ấy và bấm đánh.
+- Nam tự bù chỗ bạn bỏ trống: bạn lên lưới thì Nam lùi, bạn lùi thì Nam lên. Khi đối thủ sắp đập thì hai người dàn ngang.
+- Sân đôi rộng hơn, tính cả hai dải biên. Giao cầu thì phải ngắn hơn: rơi trước vạch áp chót cuối sân.
+- Đội giao cầu ghi điểm thì người giao đổi ô và giao tiếp. Đội kia ghi điểm thì được giao. Trò chơi tự đưa bạn về đúng ô.
 
 ## Đấu với bạn bè
 Mỗi người một máy, cùng mở trang web của trò chơi. Điện thoại và máy tính đấu với nhau được.

@@ -1,5 +1,8 @@
 // Shuttle flight: quadratic drag, RK4. Metres, seconds, y up, the net on z = 0.
-export const G = 9.81, VT = 6.7, DRAG = G / VT ** 2, NET = 1.524, HALF = 6.7, SIDE = 2.59, CORK = .013;
+export const G = 9.81, VT = 6.7, DRAG = G / VT ** 2, NET = 1.524, HALF = 6.7, CORK = .013;
+/** Half the court's width, and how far back a service may come down: singles, or doubles with the tramlines and the shorter service court. */
+export let SIDE = 2.59, DEEP = HALF;
+export const widen = (two) => { SIDE = two ? 3.05 : 2.59; DEEP = two ? 5.94 : HALF; };
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 /** Height of the tape: 1.524 at the middle, 1.55 at the posts. */
@@ -50,4 +53,4 @@ export function aim(o, tx, tz, elev, maxSpeed = 95) {
   for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (fly(m) < d) lo = m; else hi = m; }
   const h = hi * Math.cos(elev); return { vx: cx * h, vy: hi * Math.sin(elev), vz: cz * h, speed: hi };
 }
-export const inCourt = (p, side, serve = null) => side * p.z > 0 && Math.abs(p.z) <= HALF + .02 && Math.abs(p.x) <= SIDE + .02 && (!serve || (Math.abs(p.z) >= 1.98 && p.x * serve >= -.02));
+export const inCourt = (p, side, serve = null) => side * p.z > 0 && Math.abs(p.z) <= (serve ? DEEP : HALF) + .02 && Math.abs(p.x) <= SIDE + .02 && (!serve || (Math.abs(p.z) >= 1.98 && p.x * serve >= -.02));

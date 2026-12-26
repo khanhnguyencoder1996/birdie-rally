@@ -1,7 +1,7 @@
 // A player who decides: reads the shuttle's path, gets behind it, picks a shot, and gives the racket the face and speed
 // that shot needs. The hit itself is the same contact as everybody's.
 import * as T from 'three';
-import { trace, at, aim, clamp, mix, smooth, SIDE, HALF, G } from './flight.js';
+import { trace, at, aim, clamp, mix, smooth, SIDE, HALF, DEEP, G } from './flight.js';
 import { demand } from './contact.js';
 import * as SW from './swing.js';
 import * as DV from './dive.js';
@@ -15,14 +15,18 @@ export const LEVELS = {
   normal: { tall: 2.54, jump: .4, speed: 3.95, swift: .9, react: .18, aim: .42, time: .0112, smash: .38, power: .87, margin: .54, press: .78, ease: 2.3, dive: .9 },
   hard: { tall: 2.64, jump: .65, speed: 4.45, swift: 1.05, react: .13, aim: .27, time: .008, smash: .55, power: .97, margin: .4, press: .97, ease: 1.35, dive: 1 },
 };
+/** Two of them cover the court better than one: on the easy level each is a little slower and gentler, so that somebody new wins more than he loses. */
+export const EASY2 = { ...LEVELS.easy, speed: 2.6, react: .42, aim: .9, smash: .06, press: .2, power: .68, dive: .15 };
+/** What two men across the net change about each shot: down and flat wins, up gives the attack away. */
+const PAIR = { smash: .7, kill: .6, drive: .45, push: .35, punch: .1, net: -.1, drop: -.1, clear: -.45, lift: -.15 };
 export class Bot {
-  constructor(me, other, side, level = 'normal', rnd = Math.random) { this.me = me; this.other = other; this.side = side; this.lv = LEVELS[level]; this.rnd = rnd; this.net = side > 0 ? Math.PI : 0; this.plan = null; }
+  constructor(me, other, side, level = 'normal', rnd = Math.random) { this.me = me; this.other = other; this.side = side; this.lv = LEVELS[level]; this.rnd = rnd; this.net = side > 0 ? Math.PI : 0; this.plan = null; this.rivals = null; /* doubles: both men over there */ this.post = null; /* and where his pair wants him when the shuttle is not his (pairs.js) */ }
   n() { return (this.rnd() + this.rnd() + this.rnd() - 1.5) / 1.5; }
   /** The other side has hit (or served): think again. */
-  read(tr, now, serve) { this.let9 = null; this.plan = null; this.vain = null; this.leap = this.rnd() < this.lv.jump; this.flies = this.lv.dive > 0 && this.rnd() < this.lv.dive; this.throws = this.rnd() < .85 /* and even at one he will not get to */; this.fancy = 1.05 + .5 * this.rnd(); this.tr = tr; this.t0 = now; this.think = now + this.lv.react * (serve ? 1.2 : 1) * (1 + .2 * this.n()); }
+  read(tr, now, serve) { this.box9 = !!serve; this.let9 = null; this.plan = null; this.vain = null; this.leap = this.rnd() < this.lv.jump; this.flies = this.lv.dive > 0 && this.rnd() < this.lv.dive; this.throws = this.rnd() < .85 /* and even at one he will not get to */; this.fancy = 1.05 + .5 * this.rnd(); this.tr = tr; this.t0 = now; this.think = now + this.lv.react * (serve ? 1.2 : 1) * (1 + .2 * this.n()); }
   rest() { this.plan = null; this.tr = null; if (this.me.state === 'wind') this.me.cancel(); }
   choose(now) {
-    const s = this.side, me = this.me, { f, r } = SW.facing(this.net), tr = this.tr, out = tr.end === 'floor' && (Math.abs(tr.p.x) > SIDE + .1 + .12 * this.n() || Math.abs(tr.p.z) > HALF + .12 + .15 * this.n()); this.leave = tr.end !== 'floor' || s * tr.p.z < 0 || out; if (this.leave) { this.why = 'leave ' + tr.end + ' ' + tr.p.x.toFixed(1) + ',' + tr.p.z.toFixed(1); return null; }
+    const s = this.side, me = this.me, { f, r } = SW.facing(this.net), tr = this.tr, out = tr.end === 'floor' && (Math.abs(tr.p.x) > SIDE + .1 + .12 * this.n() || Math.abs(tr.p.z) > (this.box9 ? DEEP : HALF) + .12 + .15 * this.n()); this.leave = tr.end !== 'floor' || s * tr.p.z < 0 || out; if (this.leave) { this.why = 'leave ' + tr.end + ' ' + tr.p.x.toFixed(1) + ',' + tr.p.z.toFixed(1); return null; }
     let best = null; const e = now - this.t0, leap = this.leap;
     for (const p of tr.path) {
       if (p.t < e + .18 || s * p.z < .35 || p.y < .22 || p.y > (leap && s * p.z < 5.6 ? 2.8 : this.tall || this.lv.tall || 2.6)) continue; const P = V(p.x, p.y, p.z);
@@ -30,7 +34,7 @@ export class Bot {
         const off = this.near ? (p.y > 1.7 ? [.12, .36] : sd > 0 ? [mix(.62, .84, clamp((p.y - .4) / .6, 0, 1)), .34] : [-.42, .52]) : p.y > 1.7 ? P.dot(r) < -.6 ? [-.48, .02] /* round the head he stands to the right of it */ : up5 ? [.27, .05] : [.2, mix(.12, -.1, smooth(1.9, 2.3, p.y))] : ((d5, l5) => sd > 0 ? [mix(l5, 1.16, d5), mix(mix(.36, .1, smooth(.9, 1.2, p.y)), -.4, d5)] : [-mix(mix(.52, 1.1, smooth(.7, 1.1, p.y)), 1.16, d5), mix(mix(.6, .22, smooth(.8, 1.1, p.y)), -.14, d5)])(smooth(3.9, 4.8, s * p.z), mix(.7, 1.05, clamp((p.y - .4) / .6, 0, 1))) /* beside him, and in the rear corners late: behind him already */;
         const spot = P.clone().addScaledVector(r, -off[0]).addScaledVector(f, -off[1]).setY(0); if (s * spot.z < .45) spot.z = s * .45;
         const far = spot.distanceTo(me.pos), run = Math.max(0, far - .25) / this.lv.speed + .34 * smooth(.05, .5, far), step = p.y < 1.3 && far > .9 ? Math.max(0, far - 1.25) / this.lv.speed + .5 : 9, up = p.y > (this.tall || this.lv.tall || 2.6) + .02, need = Math.min(run, step) + (up ? .2 : 0), slack = p.t - e - need;
-        const v = (slack < 0 ? slack * 9 : Math.min(slack, .35) * 1.2) + (up ? 1.3 : p.y > 1.7 ? .2 + 1.0 * smooth(1.8, (this.tall || this.lv.tall || 2.6) - .04, p.y) : p.y > 1.0 ? Math.max(.05, .45 - 1.1 * Math.abs(p.y - (this.fancy || 1.3))) : 0) /* a high one is met with a long arm, never with a folded one */ - (p.t - e) * .32 + (sd > 0 ? .12 : 0);
+        const v = (slack < 0 ? slack * 9 : Math.min(slack, .35) * 1.2) + (up ? 1.3 : p.y > 1.7 ? .2 + 1.0 * smooth(1.8, (this.tall || this.lv.tall || 2.6) - .04, p.y) : p.y > 1.0 ? Math.max(.05, .45 - 1.1 * Math.abs(p.y - (this.fancy || 1.3))) : 0) /* a high one is met with a long arm, never with a folded one */ - (p.t - e) * .32 + (sd > 0 ? .12 : 0) - (this.rivals ? .6 * smooth(.85, .3, p.y) : 0) /* with a partner behind him he goes in early and does not wait till it is at his shoes */;
         if (!best || v > best.v) best = { v, t: p.t, P, at: spot, sd, vin: V(p.vx, p.vy, p.vz), slack, up };
       }
     }
@@ -54,14 +58,14 @@ export class Bot {
   }
   /** How hard a shot would be to answer: the pace the other needs to get to it, 0 = standing there, 1 = flat out. They are seen a moment from now, going on the way they go. */
   pressure(x, z, T, h) {
-    const o = this.other, p = o.pos.clone().addScaledVector(o.walk.vel, .3), d = Math.hypot(x - p.x, z - p.z), arm = h > 1.6 ? 1.0 : 1.25;
+    let d = 99; for (const o of this.rivals || [this.other]) d = Math.min(d, Math.hypot(x - (o.pos.x + o.walk.vel.x * .3), z - (o.pos.z + o.walk.vel.z * .3))); const arm = h > 1.6 ? 1.0 : 1.25;
     return Math.max(0, d - arm) / Math.max(.12, T - .34) / 3.1;
   }
   /** Where to send it, and the launch that gets there over the net: every shot this place allows is thought through, and the one is taken that asks of the other
    *  what this level wants to ask. Late or stretched, it looks for time instead. */
   shot(P, was, up) {
     const s = this.side, R = this.rnd, lv = this.lv, deep = s * P.z, wide = SIDE - .22 - lv.margin * .4, p = this.plan, fast = p ? p.vin.length() : 0, late = clamp(1 - (p?.slack ?? .3) / .22, 0, 1) * (up ? 0 : 1), out = [];
-    const add = (name, z0, z1, el, like, n = 2) => { for (let i = 0; i < n; i++) out.push({ name, z: mix(z0, z1, R()), el: Array.isArray(el) ? mix(el[0], el[1], R()) : el, like, x: (R() * 2 - 1) * wide }); };
+    const add = (name, z0, z1, el, like, n = 2) => { if (this.rivals) like += PAIR[name] || 0; for (let i = 0; i < n; i++) out.push({ name, z: mix(z0, z1, R()), el: Array.isArray(el) ? mix(el[0], el[1], R()) : el, like, x: (R() * 2 - 1) * wide }); };
     if (P.y > 1.95) {
       if (up || deep < 5.6) add('smash', 3.2, 5.2, mix(-.3, -.13, clamp((deep - 1.5) / 3.5, 0, 1)), up ? 3 : lv.smash * 2.6 - .5, 3);
       add('drop', 1.2, 2.1, [.06, .16], .15, 3); add('clear', 5.5, 6.25, [.62, .85], .1); add('punch', 5.2, 6.1, [.34, .46], .05);
@@ -83,7 +87,7 @@ export class Bot {
   }
   /** The service: short to the middle line or wide, high to the back, or a flick over somebody who leans in. Not the same twice running, and the wait before it changes. */
   service() {
-    const R = this.rnd, lv = this.lv, d = Math.abs(this.other.pos.z), K = [['T', 1.2, 2.15, .4, .42], ['wide', .7, 2.3, 2.0, .46], ['high', .8, 5.95, 1.1, .98], ['flick', lv.press * .9, 5.4, 1.5, .66]]; let best = null;
+    const R = this.rnd, lv = this.lv, d = Math.abs(this.other.pos.z), K = this.rivals ? [['T', 2.4, 2.15, .4, .42], ['wide', .7, 2.3, 2.3, .46], ['flick', lv.press * .55, 5.2, 1.6, .66]] /* in doubles a high one is a gift */ : [['T', 1.2, 2.15, .4, .42], ['wide', .7, 2.3, 2.0, .46], ['high', .8, 5.95, 1.1, .98], ['flick', lv.press * .9, 5.4, 1.5, .66]]; let best = null;
     for (const [name, w, z, x, el] of K) { const v = Math.log(w) + (z < 3 ? (d - 3.45) : (3.45 - d)) * 1.3 - (this.lastServe === name ? .8 : 0) - .7 * Math.log(-Math.log(clamp(R(), 1e-6, 1 - 1e-6))); if (!best || v > best.v) best = { v, name, z: z + (z < 3 ? .25 * lv.margin : -.35 * lv.margin) + .12 * this.n(), x: x + .3 * this.n(), el }; }
     this.lastServe = best.name; return best;
   }
@@ -112,7 +116,7 @@ export class Bot {
     if (this.me.state === 'dive' || live && this.dives(now)) { const I = this.me.input; I.yaw = this.net; I.speed = this.lv.speed; I.swift = this.lv.swift || 0; I.due = I.way = I.to = null; const d = V(0, 0, this.side * 3.5).sub(this.me.pos).setY(0), l = d.length(); I.mx = l > .6 ? d.x / l : 0; I.mz = l > .6 ? d.z / l : 0; return; }
     const me = this.me, I = me.input, s = this.side; I.yaw = this.net; I.speed = this.lv.speed; I.swift = this.lv.swift || 0; I.soft = false; I.mx = I.mz = 0; I.to = null; I.due = this.plan && this.tr && this.t0 + this.plan.t - now > -.02 ? { t: this.t0 + this.plan.t - now, P: this.plan.P, up: this.plan.up } : null; I.bound = true; I.way = I.due && !this.plan.up ? { tr: this.tr, e: now - this.t0, at: (t) => { const q = now - this.t0 + t < this.tr.time ? at(this.tr, now - this.t0 + t) : null; return q && s * q.z > .3 ? V(q.x, q.y, q.z) : null; } } : null;
     // where he waits for the answer: behind the shot he played, a little to the side the straight answer comes to
-    const near = { net: 2.7, drop: 2.8, block: 2.8, kill: 2.9, smash: 3.0, drive: 3.2 }[this.lastShot] ?? 3.55; let goal = V(live && (!this.tr || this.plan?.done) ? clamp((this.lastX || 0) * .16, -.35, .35) : 0, 0, s * (live ? near : 3.3));
+    const near = { net: 2.7, drop: 2.8, block: 2.8, kill: 2.9, smash: 3.0, drive: 3.2 }[this.lastShot] ?? 3.55; let goal = V(live && (!this.tr || this.plan?.done) ? clamp((this.lastX || 0) * .16, -.35, .35) : 0, 0, s * (live ? near : 3.3)); if (this.post) goal.copy(this.post);
     if (live && this.tr && now >= this.think && !this.plan && !this.leave) { this.plan = this.choose(now); if (!this.plan) this.leave = true; }
     else if (live && this.plan && !this.plan.done && me.state === 'ready' && this.plan.P.y < 2.1 && now > (this.again || 0)) { /* there sooner than he thought: nobody stands and lets it fall past him to his waist, he takes it higher */
       this.again = now + .1; const L = this.leave, N = this.vain, w = this.why, q = this.choose(now); this.leave = L; this.vain = N; if (q && q.P.y > Math.max(1.8, this.plan.P.y + .25) && q.slack > .03 && this.t0 + q.t - now > .4) this.plan = q; else this.why = w;

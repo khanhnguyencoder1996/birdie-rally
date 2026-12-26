@@ -10,7 +10,7 @@ const at = (a, b, srv, more = '') => g(`(()=>{const G=qa.game;G.score=[${a},${b}
 /** Ends the rally now: w wins it. */
 const end = (w) => g(`(()=>{const G=qa.game;G.last=${w};G.count=2;G.land({fell:false,tr:{end:'floor',p:{x:0,y:0,z:${w ? 3 : -3}},path:[]}})})()`);
 /** The button that begins or goes on: on the first screen, or where the match was stopped. */
-const GO = async () => await g('document.getElementById("menu").dataset.at') === 'home' ? '#go' : '#back', MSG = `[...document.querySelectorAll('#slot .on')].map(e=>e.textContent).join(' ')`;
+const GO = async () => await g('document.getElementById("menu").dataset.at') === 'home' ? '#go span' : '#back', MSG = `[...document.querySelectorAll('#slot .on')].map(e=>e.textContent).join(' ')`;
 const T = {
   async start() { await p.key('KeyM'); await fresh(); await p.sleep(200); say('menu first', await g('!document.getElementById("menu").hidden&&qa.S.paused')); const ok = await p.on(await GO()); await sleep(300); say('go starts', ok && await g('!qa.S.paused&&document.getElementById("menu").hidden')); say('first hint before 2.6 s', await p.until(`/Giữ rồi thả/.test(${MSG})`, 2600)); },
   async serve() { await start(); await at(0, 0, 0); await sleep(300); await p.down(); await sleep(700); say('held', await g('qa.user.state') === 'wind'); await p.up(); say('service flies', await p.until('qa.game.flying&&qa.game.last===0', 1500)); await sleep(200); },

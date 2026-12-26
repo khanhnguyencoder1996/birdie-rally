@@ -7,7 +7,7 @@ const H = window.HOME, DOWN = 1.25 /* s from up there to behind him */, BIG = 5.
 /** Where the shuttle lies in each box, metres on the floor. */
 const LIES = [[-.72, 4.95], [1.98, 4.95], [-.62, 6.3], [2.05, 6.3]];
 export class Home {
-  /** o: { cam, scene, shuttle, user, other, S, light } */
+  /** o: { cam, scene, shuttle, men, S, light } */
   constructor(o) {
     Object.assign(this, o); this.menu = $('menu'); this.k = 1; this.p = V(); this.q = new T.Quaternion(); this.f = 50; this.base = false; this.top = new T.Quaternion(); this.eye = new T.PerspectiveCamera();
     const b = this.bird = o.shuttle.clone(); b.visible = false; b.scale.setScalar(BIG); o.scene.add(b); this.cells = [...document.querySelectorAll('.cell')]; this.on = 0; this.from = V(...this.lie(0)); this.t = 1;
@@ -18,8 +18,8 @@ export class Home {
   /** Whether one of the screens before a match is open. */
   get there() { return !this.S.playing && !this.menu.hidden; }
   /** The two of them, waiting beside the court. */
-  wait() { for (const [p, x, z] of [[this.user, 3.95, 2.5], [this.other, -3.95, -1.9]]) { p.walk.pos.set(x, 0, z); p.walk.wasAt = null; p.walk.action = null; p.walk.rate = 1; p.walk.clock = 0; p.serveAs = null; Object.assign(p.walk.sim, { x, z, vx: 0, vz: 0, ax: 0, az: 0 }); } for (let i = 0; i < 50; i++) this.idle(1 / 60); /* they stand there already when one first sees them */ }
-  idle(dt) { for (const p of [this.user, this.other]) { Object.assign(p.input, { mx: 0, mz: 0, to: null }); p.serveHand = p.serveAs = null; p.update(dt); } }
+  wait() { for (const [i, p] of this.men.entries()) { const tall = innerWidth / innerHeight < .8 /* a phone held upright does not see far to the sides */, [x, z] = [[3.95, 2.5], [-3.95, -1.9], tall ? [3.62, 1.1] : [4.35, 4.5], tall ? [-3.75, -3.7] : [-4.2, -3.6]][i]; p.walk.pos.set(x, 0, z); p.walk.wasAt = null; p.walk.action = null; p.walk.rate = 1; p.walk.clock = 0; p.serveAs = null; Object.assign(p.walk.sim, { x, z, vx: 0, vz: 0, ax: 0, az: 0 }); } for (let i = 0; i < 50; i++) this.idle(1 / 60); /* they stand there already when one first sees them */ }
+  idle(dt) { for (const p of this.men) { Object.assign(p.input, { mx: 0, mz: 0, to: null }); p.serveHand = p.serveAs = null; p.update(dt); } }
   /** Back to it, from the end of a match or out of the middle of one. */
   enter() { if (this.off) return; this.k = 0; this.wait(); }
   frame(dt, moved) {

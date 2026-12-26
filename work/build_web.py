@@ -8,18 +8,18 @@ def apart(s,d):
     """The racket's mesh goes onto a node of its own under the racket: the packing moves the node a mesh sits on, and the game reckons the hand from where the racket node is (the packed players had held it 26 cm beside the place)."""
     b=s.read_bytes(); l=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+l]); k=next(i for i,n in enumerate(j['nodes']) if n.get('name','').endswith('_Racket') and 'mesh' in n); j['nodes'].append({'name':'Racket body','mesh':j['nodes'][k].pop('mesh')}); j['nodes'][k]['children']=[len(j['nodes'])-1]+j['nodes'][k].get('children',[])
     t=json.dumps(j,separators=(',',':'),ensure_ascii=False).encode(); t+=b' '*(-len(t)%4); r=b[20+l:]; d.write_bytes(b[:8]+struct.pack('<I',20+len(t)+len(r))+struct.pack('<I',len(t))+b'JSON'+t+r)
-for n in ('khang','minh'):
+for n in ('khang','minh','nam','huy'):
     s,d=R/f'work/pack/{n}.glb',W/f'data/{n}.glb'
     if not d.exists() or d.stat().st_mtime<max(s.stat().st_mtime,Path(__file__).stat().st_mtime): apart(s,s.with_suffix('.apart.glb')); subprocess.run(['node',GT,'quantize',str(s.with_suffix('.apart.glb')),str(d)],check=True,stdout=subprocess.DEVNULL); s.with_suffix('.apart.glb').unlink()
 subprocess.run(['node','E:/tools/npm-global/node_modules/esbuild/bin/esbuild','src/main.js','--bundle','--format=esm',f'--alias:three/addons={T3}/examples/jsm',f'--alias:three={T3}/build/three.module.js',f'--outfile={W}/game.js','--log-level=warning'],cwd=R,check=True)
 used=(R/'src/hall.js').read_text(encoding='utf-8'); L=['fonts/archivo-latin.woff2','fonts/archivo-viet.woff2','motion.json','motion.bin','grasp.json','shuttle.glb','hall.glb','crowd.bin']+['tex/'+p.name for p in sorted((A/'tex').iterdir()) if p.name in used or p.name.startswith('lm_')]
 pack_motion.pack()
 for n in L: shutil.copyfile(A/'web'/n if n=='motion.bin' else A/n,W/'data'/n.replace('/','_'))
-size={n:(W/'data'/n.replace('/','_')).stat().st_size for n in L+['khang.glb','minh.glb']}; total=sum(size.values())
-get=f"""<script>window.WEB=1;{{const T={total};let got=0;
+size={n:(W/'data'/n.replace('/','_')).stat().st_size for n in L+['khang.glb','minh.glb','nam.glb','huy.glb']}; late={n:size[n] for n in ('nam.glb','huy.glb')}; total=sum(size.values())-sum(late.values())
+get=f"""<script>window.WEB=1;{{const T={total},Z={json.dumps(late)};let got=0;
 let bad=0;const why='không tải được dữ liệu trò chơi. Bạn thử tải lại trang. Nếu vẫn vậy, hãy nhờ người gửi liên kết mời bạn với quyền Người bình luận (Commenter).';
-const get=async(n)=>{{const r=await fetch('data/'+n.replace('/','_'));if(!r.ok)throw Error('Không tải được '+n);const R=r.body.getReader(),a=[];let l=0;for(;;){{const{{done,value}}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad)loading(got/T)}}const o=new Uint8Array(l);let k=0;for(const x of a){{o.set(x,k);k+=x.length}}return o.buffer}};
-window.FILES=(n)=>get(n).catch((e)=>{{bad=1;console.warn(e);throw Error(why)}})}}</script>"""
+const get=async(n,see)=>{{const r=await fetch('data/'+n.replace('/','_'));if(!r.ok)throw Error('Không tải được '+n);const R=r.body.getReader(),a=[];let l=0;for(;;){{const{{done,value}}=await R.read();if(done)break;a.push(value);l+=value.length;if(Z[n]){{see&&see(l/Z[n]);continue}}got+=value.length;if(!bad)loading(got/T)}}const o=new Uint8Array(l);let k=0;for(const x of a){{o.set(x,k);k+=x.length}}return o.buffer}};
+window.FILES=(n,see)=>get(n,see).catch((e)=>{{if(!Z[n])bad=1;console.warn(e);throw Error(why)}})}}</script>"""
 h=(R/'src/shell.html').read_text(encoding='utf-8')
 h=h.replace('<!doctype html><html lang="vi"><meta charset="utf-8">','<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">').replace('<title>Đang mở…</title>','<title>Birdie Rally</title><meta name="claude:search" content="Trò chơi cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt trên máy tính và điện thoại. Đấu với máy ở ba mức hoặc với bạn qua một đường link. A third-person 3D badminton game for the browser, with keys and mouse or two thumbs.">')
 h=h.replace('__FONT__','data/fonts_'); assert 'claude:search' in h and '__MAIN__' in h

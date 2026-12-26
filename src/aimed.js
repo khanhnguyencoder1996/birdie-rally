@@ -2,7 +2,7 @@
 // every place: a tap is soft and high, the longer he holds the faster and the flatter. The hit itself is the contact everybody has (contact.js, demand):
 // this only says which launch the strings are to give.
 import * as T from 'three';
-import { DRAG, G, CORK, HALF, SIDE, clamp, mix, smooth, tape } from './flight.js';
+import { DRAG, G, CORK, HALF, SIDE, DEEP, clamp, mix, smooth, tape } from './flight.js';
 import { demand } from './contact.js';
 
 /** A flight in its own upright plane, from height y: how far off it comes down, after how long, and how high it is when it has gone s. */
@@ -58,4 +58,4 @@ export function launch(P, vin, mark, f, { face = 1, up = 0, help = 1 } = {}) {
 /** How far the mark may go: a little inside the lines with much help, up to a third of a metre over them with little. */
 export const reach = (help) => { const m = mix(-.33, .28, smooth(.5, .95, help)); return { x: SIDE - m, near: .8, far: HALF - m }; };
 /** Where the mark lies as he serves: inside the service court, whatever side it is on. court: +1 the box on his right-hand side of the far half (x > 0), -1 the other. */
-export const inBox = (A, court) => ({ x: court * clamp(A.x * court, .3, SIDE - .22), z: -clamp(-A.z, 2.3, HALF - .35) });
+export const inBox = (A, court) => ({ x: court * clamp(A.x * court, .3, SIDE - .22), z: -clamp(-A.z, 2.3, DEEP - .35) });

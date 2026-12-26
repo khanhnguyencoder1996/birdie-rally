@@ -24,7 +24,7 @@ export class Feet {
   get left() { return this.b.leave; }
 }
 /** The court from above, the net across the middle, the player's half below: small, always the same way up. */
-export function radar(c, { user, other, bird, land, yaw, stand, aim }) {
+export function radar(c, { user, other, more, bird, land, yaw, stand, aim }) {
   const g = c.getContext('2d'), W = c.width, H = c.height, k = (H - 28) / (2 * HALF + 1.2), X = (x) => W / 2 + x * k, Z = (z) => H / 2 + z * k; g.clearRect(0, 0, W, H);
   g.fillStyle = '#0a2a21d9'; g.fillRect(X(-SIDE) - 9, Z(-HALF) - 9, 2 * SIDE * k + 18, 2 * HALF * k + 18);
   g.strokeStyle = '#ffffffb0'; g.lineWidth = 2; g.strokeRect(X(-SIDE), Z(-HALF), 2 * SIDE * k, 2 * HALF * k); g.beginPath(); for (const z of [-1.98, 1.98]) { g.moveTo(X(-SIDE), Z(z)); g.lineTo(X(SIDE), Z(z)); } g.moveTo(X(0), Z(-HALF)); g.lineTo(X(0), Z(-1.98)); g.moveTo(X(0), Z(1.98)); g.lineTo(X(0), Z(HALF)); g.stroke();
@@ -33,5 +33,5 @@ export function radar(c, { user, other, bird, land, yaw, stand, aim }) {
   if (land) { g.strokeStyle = land.out ? '#ff8a5c' : '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(land.x), Z(land.z), 6, 0, 7); g.stroke(); }
   if (aim) { const x = X(aim.x), z = Z(aim.z); g.strokeStyle = '#ff4a5c'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, z, 7, 0, 7); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + a * 4, z + b * 4); g.lineTo(x + a * 12, z + b * 12); } g.stroke(); }
   if (stand) { g.strokeStyle = '#ffc83d'; g.lineWidth = 3; g.beginPath(); g.arc(X(stand.x), Z(stand.z), 11, 0, 7); g.stroke(); }
-  const dot = (x, z, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(X(x), Z(z), r, 0, 7); g.fill(); }; dot(other.x, other.z, 7, '#35b6c4'); dot(user.x, user.z, 8, '#ff4a5c'); if (bird) dot(bird.x, bird.z, 3.5 + clamp(bird.y, 0, 5) * .7, '#fff');
+  const dot = (x, z, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(X(x), Z(z), r, 0, 7); g.fill(); }; if (more) { dot(more[0].x, more[0].z, 6, '#ff8f9a'); dot(more[1].x, more[1].z, 7, '#35b6c4'); } dot(other.x, other.z, 7, '#35b6c4'); dot(user.x, user.z, 8, '#ff4a5c'); if (bird) dot(bird.x, bird.z, 3.5 + clamp(bird.y, 0, 5) * .7, '#fff');
 }
