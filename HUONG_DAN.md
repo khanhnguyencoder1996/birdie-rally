@@ -1,13 +1,21 @@
 # Birdie Rally
 
-Mở `DiemCham_05.html` bằng Chrome hoặc Edge (nhấp đúp, không cần cài gì), rồi bấm **Đấu với máy** ngay trên mặt sân. Bốn ô của màn hình đầu là bốn lựa chọn: đấu với máy (chọn luôn mức Dễ, Vừa, Khó), đấu với bạn, tập đánh, cài đặt.
+Chơi được trên máy tính và điện thoại. Mở trang web của trò chơi, hoặc trên máy tính mở `DiemCham_05.html` bằng Chrome hay Edge (nhấp đúp, không cần cài gì), rồi bấm **Đấu với máy** ngay trên mặt sân. Bốn ô của màn hình đầu là bốn lựa chọn: đấu với máy (chọn luôn mức Dễ, Vừa, Khó), đấu với bạn, tập đánh, cài đặt.
 
-## Chơi trong ba câu
+## Chơi trên điện thoại
+Cầm ngang hay cầm dọc đều được, bằng hai ngón cái.
+1. **Ngón trái** đặt vào đâu bên nửa trái thì cần chạy hiện ra ở đó. Đẩy nhẹ thì chạy chậm, đẩy hết thì chạy nhanh.
+2. **Ngón phải** đặt xuống là lấy đà, **kéo** để dời dấu ngắm bên sân Minh, **thả** ra để đánh. Giữ càng lâu cầu càng mạnh.
+3. Ô **Đập** sáng vàng là quả cầu đủ cao để bật nhảy: đặt ngón phải vào ô đó, kéo để ngắm rồi thả như thường.
+
+Nút hai gạch ở góc trên bên phải là tạm dừng. Vận động viên tự chọn thuận tay hay trái tay. Máy yếu thì trò chơi tự bớt chi tiết hình. Máy nóng hoặc chậm thì chọn **Cài đặt, Hình ảnh, Nhẹ**.
+
+## Chơi trên máy tính trong ba câu
 1. **W A S D** để chạy tới vòng vàng trên sàn.
 2. **Rê chuột** để đặt dấu ngắm bên sân Minh: cầu bạn đánh sẽ rơi ở đó.
 3. **Bấm chuột** để đánh. Bấm rồi thả ngay thì cầu bổng và êm, giữ lâu thì nhanh và căng.
 
-## Điều khiển
+## Điều khiển bằng chuột và phím
 | Thao tác | Tác dụng |
 |---|---|
 | W A S D (hoặc phím mũi tên) | Chạy: W lên lưới, S lùi, A sang trái, D sang phải. Bấm là chạy ngay, thả là đứng lại trong khoảng 0,3 giây. Đang giữ chuột vẫn chạy bình thường |
@@ -47,9 +55,9 @@ Cầu thấp mà chạy và với đều không kịp thì cứ **bấm chuột*
 - Hết trận có tỉ số và ba con số: điểm ăn trực tiếp, cú nhanh nhất, loạt cầu dài nhất.
 
 ## Đấu với bạn bè
-Mỗi người một máy tính, có chuột và bàn phím, cùng mở trang web của trò chơi.
+Mỗi người một máy, cùng mở trang web của trò chơi. Điện thoại và máy tính đấu với nhau được.
 
-1. Bấm **Đấu với bạn**, rồi **Tạo phòng**. Bấm **Chép link mời** và gửi cho người kia.
+1. Bấm **Đấu với bạn**, rồi **Tạo phòng**. Bấm **Chép link mời** (trên điện thoại là **Gửi link mời**) và gửi cho người kia.
 2. Người kia mở link rồi bấm **Vào trận**. Khi cả hai đã sẵn sàng, trò chơi đếm 3 giây rồi vào sân.
 3. Không gửi được link thì đọc mã phòng (7 ký tự): người kia bấm **Đấu với bạn** và gõ mã.
 

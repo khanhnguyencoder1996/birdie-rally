@@ -1,6 +1,6 @@
 # Birdie Rally
 
-Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt bằng chuột và bàn phím. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md). Chơi với máy, hoặc hai người chơi với nhau qua mạng bằng một đường link.
+Cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt: chuột và bàn phím trên máy tính, hai ngón cái trên điện thoại. Cách chơi: [HUONG_DAN.md](HUONG_DAN.md). Chơi với máy, hoặc hai người chơi với nhau qua mạng bằng một đường link.
 
 ![Xem trước](xem_truoc.jpg)
 

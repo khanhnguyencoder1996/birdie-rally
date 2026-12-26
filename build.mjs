@@ -9,17 +9,21 @@ const OUT = 'dist', hall = readFileSync('src/hall.js', 'utf8');
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT + '/data', { recursive: true });
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', outfile: OUT + '/game.js', logLevel: 'warning' });
 
+// A constant that was taken out while something still asks for it (a page then breaks only when that line is reached): renamed by the packer is what is declared, so what keeps its name in capitals is not
+{ const t = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/ .*$/gm, '').replace(/(['"])(?:\\.|(?!\1)[^\n])*\1/g, '0'), caps = (s) => new Set([...t(s).matchAll(/(?<![\w$.'"`#-])([A-Z][A-Z_0-9]{2,})\b(?!\s*:)/g)].map((m) => m[1])), r = await build({ entryPoints: ['src/main.js'], bundle: true, minifyIdentifiers: true, format: 'esm', write: false, external: ['three', 'three/*'], logLevel: 'silent' });
+  const mine = caps(readdirSync('src').filter((n) => n.endsWith('.js')).map((n) => readFileSync('src/' + n, 'utf8')).join('\n')), left = [...caps(r.outputFiles[0].text)].filter((n) => mine.has(n) && !(n in globalThis) && !/^(NUM_|USE_|RECIPROCAL|SCRIPT|STYLE|INPUT|SELECT)/.test(n)); if (left.length) { console.error('names nobody declares:', left.join(', ')); process.exit(1); } }
+
 // models, motion, and only the pictures the hall uses
 const files = ['fonts/archivo-latin.woff2', 'fonts/archivo-viet.woff2', 'motion.json', 'motion.bin', 'grasp.json', 'shuttle.glb', 'hall.glb', 'khang.glb', 'minh.glb', 'crowd.bin', ...readdirSync('assets/tex').filter((n) => hall.includes(n) || n.startsWith('lm_')).map((n) => 'tex/' + n)];
 const hash = createHash('sha256'); let total = 0;
 for (const n of files) { const to = `${OUT}/data/${n.replace('/', '_')}`; const small = 'assets/web/' + n; cpSync(existsSync(small) ? small : 'assets/' + n, to); /* assets/web: the players packed small for the network */ hash.update(readFileSync(to)); total += statSync(to).size; }
 hash.update(readFileSync(OUT + '/game.js')); const v = hash.digest('hex').slice(0, 10); // a new build is never mixed with an old one in a browser's cache
 
-const loader = `<script>{const T=${total};let got=0,bad=0;const pc=matchMedia('(any-pointer:fine)').matches;if(!pc){const l=document.getElementById('load');l.className='bad';l.textContent='Birdie Rally cần chuột và bàn phím. Mở lại trên máy tính nhé.'}
-const get=async(n)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad&&pc)loading(got/T)}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
+const loader = `<script>{const T=${total};let got=0,bad=0;
+const get=async(n)=>{const r=await fetch('data/'+n.replace('/','_')+'?v=${v}');if(!r.ok)throw Error(n+' '+r.status);const R=r.body.getReader(),a=[];let l=0;for(;;){const{done,value}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad)loading(got/T)}const o=new Uint8Array(l);let k=0;for(const x of a){o.set(x,k);k+=x.length}return o.buffer};
 window.FILES=(n)=>get(n).catch((e)=>{bad=1;console.warn(e);throw Error('mạng bị ngắt. Tải lại trang nhé.')})}</script>`;
 let page = readFileSync('src/shell.html', 'utf8');
-page = page.replace('<title>Đang mở…</title>', '<title>Birdie Rally</title><meta name="theme-color" content="#1f6b4e"><link rel="preload" as="font" type="font/woff2" crossorigin href="data/fonts_archivo-latin.woff2?v=' + v + '"><meta name="description" content="Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt bằng chuột và bàn phím.">');
+page = page.replace('<title>Đang mở…</title>', '<title>Birdie Rally</title><meta name="theme-color" content="#1f6b4e"><link rel="preload" as="font" type="font/woff2" crossorigin href="data/fonts_archivo-latin.woff2?v=' + v + '"><meta name="description" content="Birdie Rally: cầu lông 3D nhìn từ sau lưng vận động viên, chơi ngay trong trình duyệt trên máy tính và điện thoại.">');
 page = page.replace(/__FONT__([\w-]+\.woff2)/g, (_, n) => `data/fonts_${n}?v=${v}`);
 page = page.replace('__MAIN__', () => loader + `<script type="module" src="game.js?v=${v}"></script>`);
 writeFileSync(OUT + '/index.html', page);

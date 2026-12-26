@@ -1,6 +1,7 @@
 // Playing with a friend, as far as it is no badminton: making a room and sending its link, coming in, who is ready, what to say when the line goes. The match itself is `duel` (src/pvp.js).
 import { Link, newCode, readCode, CODE } from './net.js';
 import { page } from './ui.js';
+import { coarse, awake } from './touch.js';
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search);
 /** Where the page is found by somebody else when it was opened here as a single file. */
 const HOME = 'https://birdie-rally.vercel.app/';
@@ -17,7 +18,6 @@ const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 
 /** phase: 'off' the menu as it always was | 'pick' make a room or go into one | 'room' in it, before the match | 'play' | 'stop' it cannot go on by itself: why, and what to do */
 const R = { phase: 'off', link: null, code: '', claim: 0, name: clean(store(localStorage, 'san05ten')), foe: null, clicked: false, loaded: false, game: null, goAt: 0, hereAt: 0, why: '', tail: null /* [heading, sentence]: why one is back in the room */, since: 0, early: [], cfg: {} };
-const PHONE = !matchMedia('(any-pointer:fine)').matches;
 
 const linkOf = (code) => (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : HOME) + '?phong=' + code;
 /** The address in the bar is the invitation too, and brings one back into the room after a reload; who made it comes back as the one who made it. */
@@ -27,7 +27,7 @@ const he = (first) => R.foe?.name || (R.link?.isHost ?? R.claim ? (first ? 'Bạ
 const here = () => !document.hidden && document.hasFocus(), ready = () => { if (here() && R.foe && R.link?.state === 'open') R.hereAt = performance.now(); return R.loaded && R.clicked && !!R.hereAt && performance.now() - R.hereAt < STAY; };
 
 // ---- in and out of the room
-function enter(code, claim, tail = null) {
+function enter(code, claim, tail = null) { if (coarse) awake(); /* a phone that goes dark drops the line */
   quit(); Object.assign(R, { code, claim, tail, phase: 'room', foe: null, goAt: 0, hereAt: 0, why: '', since: performance.now(), early: [] }); address(code, claim);
   const l = R.link = new Link({ state: (s, i) => { if (R.link === l) changed(s, i); }, note: (d) => { if (R.link === l) told(d); }, text: (d) => pass('text', d), bytes: (d) => pass('bytes', d) }, R.cfg);
   l.patience = 20000; if (claim) l.open(code); else l.join(code); show();
@@ -79,8 +79,8 @@ function show() {
   if (on && !menu.hidden && page.at !== 'room' && page.at !== 'tune') page.go('room'); else if (!on && page.at === 'room') page.go(document.body.classList.contains('ready') ? 'home' : 'load'); if (p !== 'play') tag.hidden = true; if (!on) { signal(); return; }
   const inRoom = p === 'room', open = inRoom && s === 'open', lone = inRoom && !open && i !== 'again', need = inRoom && !R.goAt && R.loaded && (open && F || !me) && (!R.clicked || open && !ready());
   put('r-h', p === 'pick' ? 'Đấu với bạn' : p === 'stop' ? { full: 'Phòng đã đủ người', version: 'Hai máy khác bản', net: 'Không kết nối được', moved: 'Phòng mở ở cửa sổ khác' }[R.why] || 'Không vào được phòng' : R.tail ? R.tail[0] : me ? 'Phòng của bạn' : F?.name ? F.name + ' mời bạn' : 'Bạn được mời');
-  put('r-p', PHONE && p !== 'pick' ? 'Trò này cần chuột và bàn phím. Mở link này trên máy tính nhé.' : p === 'pick' ? R.why || 'Mỗi người một máy tính.' : p === 'stop' ? { full: 'Tạo phòng khác rồi gửi link cho bạn bè.', version: 'Cả hai tải lại trang rồi vào lại phòng ' + R.code + '.', net: 'Kiểm tra Internet rồi thử lại. Mạng công ty, trường học có thể chặn.', moved: 'Đóng cửa sổ kia nếu muốn chơi ở đây.' }[R.why] || '' : R.tail ? R.tail[1] : me && lone ? 'Gửi link cho bạn bè, mở ra là vào thẳng đây.' : '');
-  off('r-p', !$('r-p').textContent); off('r-share', !(inRoom && me && (lone || !F) || PHONE && inRoom)); put('r-code', R.code); const L = R.code && linkOf(R.code); if ($('r-link').value !== L) $('r-link').value = L;
+  put('r-p', p === 'pick' ? R.why || 'Mỗi người một máy, điện thoại hay máy tính đều được.' : p === 'stop' ? { full: 'Tạo phòng khác rồi gửi link cho bạn bè.', version: 'Cả hai tải lại trang rồi vào lại phòng ' + R.code + '.', net: 'Kiểm tra Internet rồi thử lại. Mạng công ty, trường học có thể chặn.', moved: 'Đóng cửa sổ kia nếu muốn chơi ở đây.' }[R.why] || '' : R.tail ? R.tail[1] : me && lone ? 'Gửi link cho bạn bè, mở ra là vào thẳng đây.' : '');
+  off('r-p', !$('r-p').textContent); off('r-share', !(inRoom && me && (lone || !F))); put('r-code', R.code); const L = R.code && linkOf(R.code); if ($('r-link').value !== L) $('r-link').value = L;
   let say = '', c = ''; const long = t - R.since > 9000;
   if (inRoom) {
     if (R.goAt && s === 'open') { say = 'Bắt đầu sau ' + Math.max(1, Math.ceil((R.goAt - t) / 1000)); c = 'ok'; }
@@ -89,9 +89,9 @@ function show() {
     else if (i === 'again') { say = 'Mất kết nối, đang nối lại'; c = 'bad'; } else if (open || i === 'found') say = 'Đang nối hai máy';
     else if (me) say = l?.seen ? 'Đang chờ ' + (R.old || 'bạn bè') + ' vào' : !long ? 'Đang mở phòng' : 'Mạng chậm, vẫn đang mở phòng'; else say = long && !l?.seen ? 'Mạng chậm, vẫn đang thử' : !long ? 'Đang tìm phòng' : 'Chưa thấy ai, cứ để trang này mở';
   }
-  put('r-s', say); $('r-s').className = c; off('r-s', !say || PHONE); off('r-n', p === 'stop' || PHONE); off('r-make', !(p === 'pick' || p === 'stop' && R.why === 'full')); put('r-make', p === 'stop' ? 'Tạo phòng khác' : 'Tạo phòng');
-  { const host = me || l?.isHost, a = host || !F ? R.game?.opt.target || 11 : F.target, n = host || !F ? R.game?.opt.sets || 1 : F.sets; $('r-rule').lastChild.textContent = `${a} điểm, ${n === 2 ? '3 ván thắng 2' : '1 ván'}`; $('r-rule').disabled = !host; off('r-rule', !inRoom || PHONE || !host && !F); }
-  off('r-in', !need || PHONE); off('r-try', p !== 'stop'); put('r-try', R.why === 'version' ? 'Tải lại trang' : R.why === 'moved' ? 'Chơi ở đây' : 'Thử lại'); $('r-try').classList.toggle('b', R.why === 'full'); off('r-b', ['r-make', 'r-in', 'r-try'].every((id) => $(id).classList.contains('r-off'))); off('r-f', p !== 'pick'); signal();
+  put('r-s', say); $('r-s').className = c; off('r-s', !say); off('r-n', p === 'stop'); off('r-make', !(p === 'pick' || p === 'stop' && R.why === 'full')); put('r-make', p === 'stop' ? 'Tạo phòng khác' : 'Tạo phòng');
+  { const host = me || l?.isHost, a = host || !F ? R.game?.opt.target || 11 : F.target, n = host || !F ? R.game?.opt.sets || 1 : F.sets; $('r-rule').lastChild.textContent = `${a} điểm, ${n === 2 ? '3 ván thắng 2' : '1 ván'}`; $('r-rule').disabled = !host; off('r-rule', !inRoom || !host && !F); }
+  off('r-in', !need); off('r-try', p !== 'stop'); put('r-try', R.why === 'version' ? 'Tải lại trang' : R.why === 'moved' ? 'Chơi ở đây' : 'Thử lại'); $('r-try').classList.toggle('b', R.why === 'full'); off('r-b', ['r-make', 'r-in', 'r-try'].every((id) => $(id).classList.contains('r-off'))); off('r-f', p !== 'pick'); signal();
 }
 /** The small tag in the match: only when the line is slow or broken. */
 function signal() {
@@ -108,7 +108,8 @@ $('r-enter').oninput = (e) => { const c = readCode(e.target.value); if (e.target
 $('r-in').onclick = () => { R.clicked = true; wake(); tell(); look(); show(); };
 $('r-try').onclick = () => { if (R.why === 'version') { location.reload(); return; } R.clicked = true; wake(); enter(R.code, R.claim); };
 $('r-out').onclick = () => leave();
-$('r-copy').onclick = async () => { const f = $('r-link'); let ok = false; try { await navigator.clipboard.writeText(f.value); ok = true; } catch { f.select(); try { ok = document.execCommand('copy'); } catch {} } put('r-copy', ok ? 'Đã chép' : 'Bấm Ctrl + C'); setTimeout(() => put('r-copy', 'Chép link mời'), 1800); };
+const SHARE = coarse && !!navigator.share, ASK = SHARE ? 'Gửi link mời' : 'Chép link mời'; put('r-copy', ASK);
+$('r-copy').onclick = async () => { const f = $('r-link'); let ok = false; if (SHARE) { try { await navigator.share({ title: 'Birdie Rally', url: f.value }); return; } catch (e) { if (e.name === 'AbortError') return; } } /* the phone's own list of friends */ try { await navigator.clipboard.writeText(f.value); ok = true; } catch { f.select(); try { ok = document.execCommand('copy'); } catch {} } put('r-copy', ok ? 'Đã chép' : coarse ? 'Gửi mã ở trên nhé' : 'Bấm Ctrl + C'); setTimeout(() => put('r-copy', ASK), 1800); };
 $('r-name').value = R.name; $('r-name').oninput = (e) => { R.name = clean(e.target.value); store(localStorage, 'san05ten', R.name); clearTimeout(R.typing); R.typing = setTimeout(tell, 400); };
 /* letters typed here are not keys of the game */ for (const k of ['keydown', 'keyup']) box.addEventListener(k, (e) => { if (e.target.tagName === 'INPUT') e.stopPropagation(); });
 for (const k of ['focus', 'blur']) addEventListener(k, () => { if (R.phase === 'off') return; if (k === 'focus') calm(); tell(); look(); show(); }); document.addEventListener('visibilitychange', () => { if (R.phase !== 'off') { tell(); show(); } });
@@ -120,4 +121,4 @@ export const room = { R, show, enter, leave, quits, hook(game) { R.game = game; 
 globalThis.phong = room; /* for a look inside: phong.R.link.story */
 
 // opened by a link: into the room at once, while the game is still loading; the click comes later
-{ const c = Q.has('phong') && !window.WEB ? readCode(Q.get('phong')) : ''; if (c.length === CODE) { const mine = store(sessionStorage, 'san05phong') === c, go = () => { if (PHONE) { Object.assign(R, { code: c, phase: 'room' }); show(); } else enter(c, mine ? 1 : 0); }; if (document.prerendering) document.addEventListener('prerenderingchange', go, { once: true }); else go(); } else if (Q.has('phong') && !window.WEB) { R.phase = 'pick'; R.why = 'Link này sai mã phòng. Xin lại link, hoặc gõ mã vào ô dưới.'; show(); } else show(); }
+{ const c = Q.has('phong') && !window.WEB ? readCode(Q.get('phong')) : ''; if (c.length === CODE) { const mine = store(sessionStorage, 'san05phong') === c, go = () => enter(c, mine ? 1 : 0); if (document.prerendering) document.addEventListener('prerenderingchange', go, { once: true }); else go(); } else if (Q.has('phong') && !window.WEB) { R.phase = 'pick'; R.why = 'Link này sai mã phòng. Xin lại link, hoặc gõ mã vào ô dưới.'; show(); } else show(); }

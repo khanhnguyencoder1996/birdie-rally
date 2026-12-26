@@ -90,6 +90,8 @@ export function sample(g, k, p, c, v = Math.floor(Math.random() * (TAKES[k] || 1
   if (!b) { const x = MAKE[k](g.C.sampleRate, n > 1 ? i / (n - 1) : p, m), q = FULL / loudest(x, g.C.sampleRate), e = Math.min(g.C.sampleRate * .01 | 0, x.length); for (let j = 0; j < x.length; j++) x[j] *= q; for (let j = 0; j < e; j++) x[x.length - 1 - j] *= j / e; b = g.C.createBuffer(1, x.length, g.C.sampleRate); b.copyToChannel(x, 0); g.bank.set(id, b); }
   return b;
 }
+/** A phone lets sound begin, or go on after a call, only under a finger; and none is wanted from a page that lies in the pocket. */
+export const wake = () => { if (G && G.C.state !== 'running') G.C.resume(); }, sleep = () => { G?.C.suspend(); };
 export function start() {
   if (G) { G.C.resume(); return; } G = graph(new AudioContext({ latencyHint: 'interactive' }));
   // the rest of the bank a little at a time, so that no hit waits for it

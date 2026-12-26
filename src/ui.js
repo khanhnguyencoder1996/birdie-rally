@@ -37,7 +37,7 @@ const until = { msg: 0, hint: 0 };
 export function line(t, s, w) { const e = $('msg'); put('msg', t); if (w === 0 || w === 1) e.dataset.w = w; else delete e.dataset.w; e.classList.add('on'); until.msg = performance.now() + s * 1000; }
 /** What to do now, for somebody new: keys as they look (a letter, or 'ml' 'mr' 'mv' for the mouse), and a word or two. */
 export function hint(keys, t, s = .5) {
-  const e = $('hint'), k = keys.join() + '|' + t; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = keys.map((x) => /^m[lrv]$/.test(x) ? `<svg class="i"><use href="#${x}"/></svg>` : `<kbd>${x}</kbd>`).join(''); e.append(t); }
+  const e = $('hint'), k = keys.join() + '|' + t; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = keys.map((x) => /^[mt][lrv]$/.test(x) ? `<svg class="i"><use href="#${x}"/></svg>` : `<kbd>${x}</kbd>`).join(''); e.append(t); }
   e.classList.add('on'); until.hint = performance.now() + s * 1000;
 }
 export function fade() { const now = performance.now(); for (const k of ['msg', 'hint']) if (until[k] && now > until[k]) { until[k] = 0; $(k).classList.remove('on'); } }

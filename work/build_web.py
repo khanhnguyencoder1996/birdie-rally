@@ -16,12 +16,12 @@ used=(R/'src/hall.js').read_text(encoding='utf-8'); L=['fonts/archivo-latin.woff
 pack_motion.pack()
 for n in L: shutil.copyfile(A/'web'/n if n=='motion.bin' else A/n,W/'data'/n.replace('/','_'))
 size={n:(W/'data'/n.replace('/','_')).stat().st_size for n in L+['khang.glb','minh.glb']}; total=sum(size.values())
-get=f"""<script>window.WEB=1;{{const T={total};let got=0;const pc=matchMedia('(any-pointer:fine)').matches;if(!pc){{const l=document.getElementById('load');l.className='bad';l.textContent='Birdie Rally cần chuột và bàn phím. Mở lại trên máy tính nhé.'}}
+get=f"""<script>window.WEB=1;{{const T={total};let got=0;
 let bad=0;const why='không tải được dữ liệu trò chơi. Bạn thử tải lại trang. Nếu vẫn vậy, hãy nhờ người gửi liên kết mời bạn với quyền Người bình luận (Commenter).';
-const get=async(n)=>{{const r=await fetch('data/'+n.replace('/','_'));if(!r.ok)throw Error('Không tải được '+n);const R=r.body.getReader(),a=[];let l=0;for(;;){{const{{done,value}}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad&&pc)loading(got/T)}}const o=new Uint8Array(l);let k=0;for(const x of a){{o.set(x,k);k+=x.length}}return o.buffer}};
+const get=async(n)=>{{const r=await fetch('data/'+n.replace('/','_'));if(!r.ok)throw Error('Không tải được '+n);const R=r.body.getReader(),a=[];let l=0;for(;;){{const{{done,value}}=await R.read();if(done)break;a.push(value);l+=value.length;got+=value.length;if(!bad)loading(got/T)}}const o=new Uint8Array(l);let k=0;for(const x of a){{o.set(x,k);k+=x.length}}return o.buffer}};
 window.FILES=(n)=>get(n).catch((e)=>{{bad=1;console.warn(e);throw Error(why)}})}}</script>"""
 h=(R/'src/shell.html').read_text(encoding='utf-8')
-h=h.replace('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Đang mở…</title>','<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Birdie Rally</title><meta name="claude:search" content="Trò chơi cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt. Người chơi chạy bằng W A S D, rê chuột để đưa vợt, giữ để lấy đà, thả để vung, và nhảy đập bằng Space trong một nhà thi đấu 3D. Đối thủ do máy điều khiển, có ba mức. A third-person 3D badminton game.">')
+h=h.replace('<!doctype html><html lang="vi"><meta charset="utf-8">','<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">').replace('<title>Đang mở…</title>','<title>Birdie Rally</title><meta name="claude:search" content="Trò chơi cầu lông 3D nhìn từ sau lưng vận động viên, chạy trong trình duyệt trên máy tính và điện thoại. Đấu với máy ở ba mức hoặc với bạn qua một đường link. A third-person 3D badminton game for the browser, with keys and mouse or two thumbs.">')
 h=h.replace('__FONT__','data/fonts_'); assert 'claude:search' in h and '__MAIN__' in h
 (W/'index.html').write_text(h.replace('__MAIN__',get+'<script type="module" src="game.js"></script>'),encoding='utf-8')
 print(len(size),'data files',round(total/1e6,1),'MB'); print({n:round(s/1e6,2) for n,s in size.items() if s>4e5})

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Đang mở…</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Birdie Rally"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Đang mở…</title>
 <style>
 /* One typeface (Archivo, cut like the letters of a sports hall), the colours of the court itself: white paint, court green, and the two shirts. Nothing else. */
 @font-face{font-family:Archivo;src:url(__FONT__archivo-latin.woff2) format("woff2");font-weight:500 800;font-stretch:75% 100%;font-display:block}
@@ -59,10 +59,26 @@ body.eyes [data-v=back],body:not(.eyes) [data-v=eyes]{display:none!important}
 input[type=range]{appearance:none;width:11rem;height:1.6rem;margin:0;background:linear-gradient(#ffffff59,#ffffff59) center/100% 3px no-repeat;cursor:pointer}input[type=range]::-webkit-slider-thumb{appearance:none;width:.8rem;height:1.5rem;background:var(--paint)}input[type=range]::-moz-range-thumb{width:.8rem;height:1.5rem;background:var(--paint);border:0;border-radius:0}
 input[type=checkbox]{appearance:none;width:2.7rem;height:1.45rem;margin:0;border:2px solid #ffffff90;cursor:pointer;background:linear-gradient(#ffffff90,#ffffff90) 3px 50%/.95rem .85rem no-repeat;transition:background-position .12s}input[type=checkbox]:checked{border-color:#fff;background:linear-gradient(var(--ink),var(--ink)) calc(100% - 3px) 50%/.95rem .85rem no-repeat,var(--paint)}
 details{margin-top:1.6rem}summary{cursor:pointer;font-weight:600;color:#9fc4b4;padding:.3rem 0}summary:hover{color:#fff}
+
+/* ---- fingers in place of keys: the stick under the left thumb, "Đập" over the right one, and the way to stop */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#view,#leap{touch-action:none}
+#stick,#leap,#halt{position:fixed;display:none}.touch.live :is(#stick,#leap,#halt){display:grid;place-items:center}body.touch kbd,body.touch #keys{display:none!important}body.touch #o-view [value=eyes]{display:none}
+#stick{left:0;top:0;width:0;height:0;pointer-events:none;transform:translate(calc(6.2rem + var(--sl)),calc(100vh - 6.4rem - var(--sb)));transform:translate(calc(6.2rem + var(--sl)),calc(100dvh - 6.4rem - var(--sb)));opacity:.5;transition:opacity .15s}#stick.on{opacity:.95}
+#stick i{position:absolute;border-radius:50%}#stick .rim{left:-54px;top:-54px;width:108px;height:108px;border:2px solid #ffffffb0;background:#0a2a2130}#stick .knob{left:-23px;top:-23px;width:46px;height:46px;background:#fffffff0;box-shadow:0 2px 10px #0a2a2150}
+#leap{right:calc(1.3rem + var(--sr));bottom:calc(9.4rem + var(--sb));width:4.9rem;height:4.9rem;border:2px solid #ffffffb0;background:#0a2a2160;font-size:1.3rem;font-weight:750}#leap.can{background:var(--go);border-color:var(--go);color:var(--ink)}#leap.on{background:var(--paint);border-color:var(--paint);color:var(--ink)}
+#halt{right:calc(.7rem + var(--sr));top:calc(.7rem + var(--st));width:3.1rem;height:3.1rem;background:#0a2a21a0}#halt::after{content:"";position:absolute;inset:-.7rem}#halt::before{content:"";width:1.15rem;height:1.35rem;border:solid var(--paint);border-width:0 .36rem}
+body.touch #score,body.touch #drill{top:calc(.7rem + var(--st))}body.touch #slot{top:calc(4.2rem + var(--st))}body.touch #mute{right:calc(.7rem + var(--sr));top:calc(.6rem + var(--st));padding:.9rem}body.touch #map{display:none}
+body.touch #meter{left:50%;transform:translateX(-50%);bottom:calc(1rem + var(--sb))}body.touch .sheet{padding:calc(1.2rem + var(--st)) calc(1.5rem + var(--sr)) calc(1.6rem + var(--sb)) calc(1.7rem + var(--sl));width:min(36rem,100vw)}body.touch .sheet header button{padding:.8rem .8rem .8rem .3rem}
+body.touch .row{min-height:3.5rem}body.touch .row .seg button{padding:.75rem .85rem}body.touch input[type=range]{height:2.6rem}body.touch input[type=range]::-webkit-slider-thumb{width:1.3rem;height:2rem}body.touch #room input{font-size:max(16px,1rem)}body.touch summary{padding:.8rem 0}
+body.touch #o-level{left:calc(4.2*var(--u));bottom:calc(2.4*var(--u))}body.touch #o-level button{padding:calc(1.9*var(--u)) calc(1.3*var(--u));font-size:calc(3*var(--u));box-shadow:none}body.touch #o-level button[aria-checked=true]{text-decoration:underline;text-decoration-thickness:calc(.45*var(--u));text-underline-offset:calc(.9*var(--u))}
+body.touch #stop{padding:calc(2.6rem + var(--st)) 0 calc(1rem + var(--sb)) calc(max(7vw,1.6rem) + var(--sl))}body.touch .word{padding:.42rem 0;font-size:2.5rem;opacity:1}body.touch #end{padding:1.2rem calc(1rem + var(--sr)) 1.2rem 50vw;grid-template-columns:minmax(0,1fr)}body.touch #sets.many{gap:.9rem}body.touch #sets.many b{font-size:2.05rem;min-width:2.95rem;height:3.4rem}body.touch #stats{gap:1.4rem;margin:1.2rem 0 1.5rem}body.touch .row .seg button{min-width:3.4rem;text-align:center}body.touch .do{padding:0 1.35rem}body.touch .acts{gap:.6rem}body.touch .row:has(#o-map){display:none}
+@media (max-aspect-ratio:8/10){.sheet{border-right:0;width:100vw!important}body #end,body.touch #end{align-content:end;padding:0 1.6rem calc(2.4rem + var(--sb));background:linear-gradient(0deg,#0a2a21f5 30%,#0a2a21c0 52%,#0a2a2100 74%)}#stats{gap:1.5rem}#stats div{max-width:8rem}#sets b{font-size:4rem;min-width:5.6rem;height:5.8rem}#stop .row{flex-wrap:wrap;gap:.3rem 1rem}#stop{background:linear-gradient(0deg,#0a2a21e8,#0a2a2199)}#leap{bottom:calc(16rem + var(--sb))}#score .nm{max-width:8.4rem;padding:0 .8rem}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bird" viewBox="0 0 24 24"><path d="M2.600 2.300 6.400 1l2.700 13.400H7.800zM7.700.7l3.600-.5.300 14.200h-1.300zM16.300.7l-3.600-.5-.3 14.200h1.300zM21.400 2.300 17.600 1l-2.700 13.400h1.300zM7.700 16h8.600v2.900a4.300 4.300 0 0 1-8.600 0z"/></symbol>
 <symbol id="ml" viewBox="0 0 24 24"><path d="M12 1.5h.8c3.7 0 6.2 2.9 6.2 6.7v7.3c0 4-2.9 7-7 7s-7-3-7-7V8.2c0-3.8 2.5-6.7 6.2-6.7zM12.9 3.4v6.3h4.2V8.2c0-2.8-1.7-4.7-4.2-4.8zM6.9 11.6v3.9c0 3 2 5.1 5.1 5.1s5.1-2.1 5.1-5.1v-3.9z" fill-rule="evenodd"/></symbol><symbol id="mr" viewBox="0 0 24 24"><use href="#ml" transform="matrix(-1 0 0 1 24 0)"/></symbol>
 <symbol id="mv" viewBox="0 0 24 24"><path d="M12 5c2.8 0 4.6 2.1 4.6 4.8v4.5c0 2.8-1.9 4.8-4.6 4.8s-4.6-2-4.6-4.8V9.800C7.400 7.100 9.200 5 12 5zm0 1.900c-1.700 0-2.700 1.200-2.700 2.900v4.500c0 1.800 1 2.900 2.700 2.900s2.700-1.100 2.700-2.900V9.800c0-1.700-1-2.900-2.700-2.900zM11.100 8.300h1.800v2.800h-1.800zM4.600 8.600v6.800L.8 12zM19.400 8.600v6.800l3.800-3.400z"/></symbol>
+<symbol id="tl" viewBox="0 0 24 24"><path d="M3 4h18a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 21 20H3a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 3 4zm.400 1.900v12.200h17.200V5.900zM8 9.400a3.100 3.100 0 1 1 0 6.200 3.100 3.100 0 0 1 0-6.200z" fill-rule="evenodd"/></symbol><symbol id="tr" viewBox="0 0 24 24"><use href="#tl" transform="matrix(-1 0 0 1 24 0)"/></symbol>
 <symbol id="on" viewBox="0 0 24 24"><path d="M3 9v6h4.200l5.300 4.400V4.600L7.200 9zM15 8.200l1.300-1.500a7 7 0 0 1 0 10.600L15 15.800a5 5 0 0 0 0-7.600zM17.700 5.100 19 3.600a11 11 0 0 1 0 16.800l-1.300-1.500a9 9 0 0 0 0-13.800z"/></symbol><symbol id="off" viewBox="0 0 24 24"><path d="M3 9v6h4.200l5.300 4.400V4.600L7.200 9zM15.300 9.700l1.400-1.400 2.300 2.300 2.300-2.300 1.400 1.400-2.300 2.300 2.300 2.300-1.400 1.400-2.300-2.300-2.300 2.300-1.400-1.400 2.300-2.300z"/></symbol><symbol id="left" viewBox="0 0 24 24"><path d="M10.700 3.800 12.400 5.500 7.100 10.800H21v2.400H7.100l5.300 5.300-1.700 1.700L2.500 12z"/></symbol></svg>
 <canvas id="view"></canvas>
 <div id="score"><div id="p0"><span class="nm">Bạn</span><u id="g0"></u><svg><use href="#bird"/></svg><b id="s0">0</b></div><div id="p1"><span class="nm">Minh</span><u id="g1"></u><svg><use href="#bird"/></svg><b id="s1">0</b></div></div>
@@ -72,6 +88,7 @@ details{margin-top:1.6rem}summary{cursor:pointer;font-weight:600;color:#9fc4b4;p
 <canvas id="map" width="236" height="432" hidden></canvas><svg id="way" viewBox="0 0 54 40" hidden><path d="M27 37 4 15h13V3h20v12h13z"/></svg><div id="net" hidden><i></i><span>Lưới</span></div>
 <div id="ring" hidden><svg width="56" height="56"><circle cx="28" cy="28" r="3"/><circle id="arc" cx="28" cy="28" r="24"/></svg></div>
 <div id="meter"><div id="bed"><div id="dot"></div></div><div id="kmh"></div></div><div id="roll"></div>
+<div id="stick"><i class="rim"></i><i class="knob"></i></div><button id="leap">Đập</button><button id="halt" aria-label="Tạm dừng"></button>
 <div id="end" hidden><h2 id="who"></h2><div id="sets"></div><div id="stats"></div><div class="acts"><button id="next" class="do" hidden></button><button id="again" class="do">Đấu lại</button><button id="e-menu" class="do b">Về sảnh</button></div></div>
 <div id="menu" data-at="load">
 <div id="court"><svg class="ln a" viewBox="0 0 61 67" preserveAspectRatio="none"><path id="paint" d="M0 0h61v.5H0zM0 0h.4v67H0zM60.600 0h.4v67h-.4zM4.600 0h.4v67h-.4zM56 0h.4v67H56zM0 19.800h61v.4H0zM0 59h61v.4H0zM0 66.600h61v.4H0zM30.300 19.800h.4V67h-.4z"/></svg><svg class="ln b" viewBox="0 0 61 67" preserveAspectRatio="none"><use href="#paint"/></svg>
@@ -93,7 +110,7 @@ details{margin-top:1.6rem}summary{cursor:pointer;font-weight:600;color:#9fc4b4;p
 <label class="row"><span>Khán giả</span><input id="o-crowd" type="range" min="0" max="1" step=".05"></label>
 <label class="row"><span>Tiếng bước chân</span><input id="o-steps" type="range" min="0" max="1" step=".05"></label>
 <label class="row"><span>Tắt tiếng<kbd>M</kbd></span><input id="o-mute" type="checkbox"></label>
-<label class="row"><span>Độ nhạy chuột</span><input id="o-sens" type="range" min=".3" max="2.5" step=".05"></label>
+<label class="row"><span>Độ nhạy</span><input id="o-sens" type="range" min=".3" max="2.5" step=".05"></label>
 <div class="row"><span>Hình ảnh</span><div id="o-res" class="seg"><button value="auto">Tự động</button><button value="high">Cao</button><button value="mid">Vừa</button><button value="low">Nhẹ</button></div></div>
 <details><summary>Nâng cao</summary>
 <label class="row"><span>Hỗ trợ đỡ cầu</span><input id="o-help" type="range" min="0" max="1" step=".05"></label>
@@ -111,9 +128,9 @@ details{margin-top:1.6rem}summary{cursor:pointer;font-weight:600;color:#9fc4b4;p
 </div>
 <script>
 // Where one stands to see the court from above, and #court laid onto its floor: the same view the game then takes, so that the drawn lines lie on the real ones.
-var HOME = { p: [0, 6.3, 10.5], t: [0, 0, 2.95], f: 45, tan: 1 };
+var HOME = { p: [0, 6.3, 10.5], t: [0, 0, 2.95], f: 45, tan: 1 }, WIDE = [HOME.p, HOME.t], TALL = [[0, 6.35, 9.7], [0, 0, 2.35]]; // upright one looks down a little more steeply, still under the beams
 function lay() {
-  var W = innerWidth, H = innerHeight, c = document.getElementById('court'), p = HOME.p, t = HOME.t, y = t[1] - p[1], z = t[2] - p[2], l = Math.hypot(y, z), fy = y / l, fz = z / l, tan = HOME.tan = Math.tan(HOME.f * Math.PI / 360) * Math.max(1, 1.2 / (W / H));
+  var W = innerWidth, H = innerHeight, set = W / H < .8 ? TALL : WIDE; HOME.p = set[0]; HOME.t = set[1]; var c = document.getElementById('court'), p = HOME.p, t = HOME.t, y = t[1] - p[1], z = t[2] - p[2], l = Math.hypot(y, z), fy = y / l, fz = z / l, tan = HOME.tan = Math.tan(HOME.f * Math.PI / 360) * Math.max(1, 1.2 / (W / H));
   var at = function (X, Z) { var Y = -p[1], q = Z - p[2], d = Y * fy + q * fz; return [W / 2 + (X - p[0]) / d / tan * H / 2, H / 2 - (-fz * Y + fy * q) / d / tan * H / 2]; }, a = at(-3.05, 0), b = at(3.05, 0), e = at(3.05, 6.7), g = at(-3.05, 6.7), u = (e[0] - g[0]) / 61, w = 61 * u, h = 67 * u;
   var x1 = b[0] - e[0], x2 = g[0] - e[0], y1 = b[1] - e[1], y2 = g[1] - e[1], sx = a[0] - b[0] + e[0] - g[0], sy = a[1] - b[1] + e[1] - g[1], D = x1 * y2 - x2 * y1, G = (sx * y2 - x2 * sy) / D, K = (x1 * sy - sx * y1) / D;
   c.style.setProperty('--u', u.toFixed(3) + 'px'); c.style.width = w + 'px'; c.style.height = h + 'px';
@@ -121,8 +138,11 @@ function lay() {
 }
 lay(); addEventListener('resize', lay);
 // The court is painted as the game comes in.
-function loading(k) { document.getElementById('court').style.setProperty('--p', k); document.getElementById('load').textContent = Math.min(99, Math.round(k * 100)) + ' %'; }
+var old = !window.DecompressionStream || !window.WebGL2RenderingContext;
+function loading(k) { if (old) return; document.getElementById('court').style.setProperty('--p', k); document.getElementById('load').textContent = Math.min(99, Math.round(k * 100)) + ' %'; }
 function broken(t) { var e = document.getElementById('load'); document.title = 'ERR ' + t; e.className = 'bad'; e.textContent = 'Không mở được trò chơi: ' + t; }
-addEventListener('error', function (e) { broken(e.message); }); addEventListener('unhandledrejection', function (e) { broken(e.reason && e.reason.message || e.reason); });
+function late() { broken('trình duyệt này đã cũ. Cập nhật máy hoặc trình duyệt rồi mở lại nhé.'); }
+if (old) late();
+addEventListener('error', function (e) { if (old) late(); else broken(e.message); }); addEventListener('unhandledrejection', function (e) { if (old) late(); else broken(e.reason && e.reason.message || e.reason); });
 </script>
 __MAIN__
