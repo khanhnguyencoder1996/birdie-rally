@@ -33,7 +33,8 @@ Viết ngày 25/12/2026, sau khi chủ game nói chưa hài lòng với nhân v�
 Hai luật đi kèm:
 
 - **Lỗi bạn báo thì phải có bài kiểm bắt được nó trước, rồi mới sửa.** Như vậy lỗi đó không quay lại được nữa.
-- **Cầu theo người, không bẻ người theo cầu.** Cú đánh ghi từ người thật được giữ nguyên; cầu được lái nhẹ vào đúng mặt vợt.
+- **Giữ nguyên người thật.** Cú đánh ghi từ người thật được giữ nguyên, tay chỉ với thêm đúng phần còn thiếu và cả cánh tay cùng chia nhau phần đó, không khớp nào vượt giới hạn. Cầu bay đúng đường thật.
+- **Quy tắc làm mượt không đè lên bản ghi.** Bản ghi vốn đã mượt; phần lớn cú giật là do chính các quy tắc đó gây ra.
 
 ## Chạy cổng
 
@@ -42,7 +43,7 @@ cd gate
 bash gate.sh work/main.html --pages 2
 ```
 
-Mất khoảng hai phút, không cần card đồ hoạ. Cổng đo 167 mục, so với giới hạn của người thật và so với bản đang chạy trên web. Kết quả có ba loại:
+Mất khoảng hai phút, không cần card đồ hoạ. Cổng đo 168 mục, so với giới hạn của người thật và so với bản đang chạy trên web. Kết quả có ba loại:
 
 | Kết quả | Nghĩa là | Được lên web không |
 |---|---|---|

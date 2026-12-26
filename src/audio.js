@@ -63,7 +63,7 @@ const MAKE = {
 export const make = MAKE; MAKE.shaft = MAKE.grip = MAKE.frame;
 /** How loud each kind is, in dB under a full smash heard by the one who plays it (p: force). The shuttle: 20 dB from a drop at 27 m/s to a smash at
  *  80 m/s (Klein-Soetebier et al. 2021), softer touches kept in hearing. */
-const dB = (v) => 20 * Math.log10(v), beat = (p) => dB(p ** 2.1 + .24 * Math.sqrt(p) * (1 - p) + 1e-4), LEVEL = { string: beat, frame: (p) => beat(p) - 3, shaft: (p) => beat(p) - 3, grip: (p) => beat(p) - 5, swing: (p) => -16 + 40 * Math.log10(mix(.2, 1, p)), cloth: (p) => -36 + 8 * p, breath: (p) => -33 + 5 * p, floor: () => -18, net: () => -18, step: (p) => -22.3 + 6 * p, squeak: () => -21, land: () => -13, dive: (p) => -13 + 4 * p, point: () => -21, lost: () => -28 }, FULL = .12, WAIT = { point: .45, lost: .3 };
+const dB = (v) => 20 * Math.log10(v), beat = (p) => dB(p ** 2.1 + .24 * Math.sqrt(p) * (1 - p) + 1e-4), LEVEL = { string: beat, frame: (p) => beat(p) - 3, shaft: (p) => beat(p) - 3, grip: (p) => beat(p) - 5, swing: (p) => -16 + 40 * Math.log10(mix(.2, 1, p)), cloth: (p) => -36 + 8 * p, breath: (p) => -33 + 5 * p, floor: () => -18, net: () => -18, step: (p) => -22.5 + 6 * p, squeak: () => -21, land: () => -13, dive: (p) => -13 + 4 * p, point: () => -21, lost: () => -28 }, FULL = .12, WAIT = { point: .45, lost: .3 };
 /** What the hall gives back: 24 x 28 m, 8.4 m high on average (5,600 m3): DIN 18041 asks 1.8 s there; steel deck and block walls keep the lows, the air takes the highs */
 let IR = null; function answer(C) {
   if (IR?.sampleRate === C.sampleRate) return IR;

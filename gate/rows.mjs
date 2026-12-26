@@ -20,6 +20,7 @@ export function body(all, lim) {
   put('body jerks', 'jerks of the body (in 100 s)', (R) => 100 * sum(R.map((r) => sum(WHO.map((w) => r.sums['jerk moments ' + w] || 0)))) / secs(R)); put('hand or foot too fast', 'hand or foot too fast (in 100 s)', rate('hand or foot too fast'));
   put('foot in the floor', 'foot in the floor', share('sunk', 'feet'), { unit: '%' }); put('standing foot slides', 'standing foot slides', share('skates', 'stands'), { unit: '%' });
   put('goes through the body', 'arm or racket through the body', (R) => 100 * sum(R.map((r) => sum(WHO.map((w) => r.sums['through ' + w] || 0)))) / Math.max(1, 2 * sum(R.map((r) => r.steps))), { unit: '%' });
+  put('cut by the edge of the picture', 'player cut by the edge', share('cut', 'pictures'), { unit: '%' });
   put('hangs in the air', 'hangs in the air', count('hangs in the air'));
   put('player where nobody can be', 'player where nobody can be', count('player where nobody can be')); put('not a number', 'numbers that are none', count('not a number'));
   return out;

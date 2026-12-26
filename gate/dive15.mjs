@@ -1,0 +1,6 @@
+// node dive15.mjs <page> <job> : every dive: how fast he has to fly and can, how far the arm still was from the shuttle at the meeting
+import { JOBS, script } from './jobs.mjs'; import { game } from './page.mjs';
+const [page, id] = process.argv.slice(2), j = JOBS.find((x) => x.id === id), P = await game(page, { seed: j.seed, level: j.level });
+await P.ev(`(()=>{window.TR=[];let n=0;const s=qa.step,L=[null,null];qa.step=(d)=>{const r=s(d);n++;[qa.user,qa.other].forEach((p,i)=>{const D=p.state==='dive'?p.dv:null;if(D&&L[i]!==D){L[i]=D;D.z9=9}if(D&&D.t<=D.T+.09){const c=p.club.g.clone().set(0,.47,0).applyQuaternion(p.club.q).add(p.club.g),l=c.distanceTo(D.X);if(l<D.z9){D.z9=l;D.o9=p.actor.report.off9;D.c9=c.sub(D.X).toArray().map(x=>x.toFixed(2)).join(',')}}if(D&&D.t>D.T+.09&&!D.said){D.said=1;TR.push([n,i,D.K.t.name,'T '+D.T.toFixed(2),'y '+D.X.y.toFixed(2),'need '+D.q.need.toFixed(1),'most '+D.q.most.toFixed(1),'short '+D.q.short.toFixed(2),'strings to shuttle '+D.z9.toFixed(2)+' ('+D.c9+')','arm left '+(D.o9||0).toFixed(2),'E '+(D.E?D.E.length().toFixed(2):'-'),(qa.game.last===i?'HIT':'miss')].join(' | '))}});return r}})()`);
+try { await P.ev(script(j)); } catch (e) { console.log(String(e).slice(0, 200)); }
+console.log(JSON.parse(await P.ev('JSON.stringify(TR)')).join('\n')); await P.end(); process.exit(0);

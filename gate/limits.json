@@ -394,6 +394,11 @@
    "slack": 0.3,
    "says": "The shoes stand on the floor, not in it."
   },
+  "player cut by the edge": {
+   "limit": 3,
+   "slack": 1,
+   "says": "Whoever plays sees himself from head to shoes, wherever he runs."
+  },
   "standing foot slides": {
    "limit": 4,
    "slack": 1,

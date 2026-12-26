@@ -233,6 +233,7 @@ if __name__=='__main__':
     mf=Path(os.environ.get('STROKES',root/'work/strokes.json'))
     for e in (json.load(open(mf,encoding='utf8')) if mf.exists() else []):
         r=stroke(e); sets.append(r); print('stroke',e['name'],e['cat'],len(r['q']),'load',e['load'],'hit',e['hit'],'free',e['free'])
+    DROP=set(json.load(open(root/'work/real/marks.json',encoding='utf8')).get('drop',[])) if (root/'work/real/marks.json').exists() else set(); sets=[r for r in sets if r['name'].removesuffix('_m') not in DROP] # taken out of every list, not only of the strokes
     for r in sets: mend(r)
     if not os.environ.get('NOARM'): # the racket arm: nothing leaves here with a wrist no wrist can do (work/real/arm_solve.py)
         sys.path.insert(0,str(root/'work/real')); import arm_solve; arm_solve.fix(sets,N,BODY,PA,rig,restT,lowarm.club(root/'assets/khang.glb'),jobs=3)
@@ -246,3 +247,5 @@ if __name__=='__main__':
         b=a.tobytes(); meta['arrays'][k]=dict(offset=len(blob),type=str(a.dtype.str),shape=a.shape); blob+=b+bytes(-len(b)%4)
     out=Path(os.environ.get('OUT',root/'assets')); (out/'motion.bin').write_bytes(blob); json.dump(meta,open(out/'motion.json','w'))
     print(at,'frames',len(blob),'bytes')
+    if not os.environ.get('NOMEND'): # what still asks more than a body gives is brought back to it
+        import subprocess; [print(subprocess.run(['node',str(root/'gate/mend.mjs'),str(out)],capture_output=True,text=True,encoding='utf8').stdout[-600:]) for _ in range(3)]

@@ -6,7 +6,7 @@ import { facing } from './swing.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), P3 = (p) => V(p.x, p.y, p.z);
 /** The two services: where the shuttle is held (to the server's right, ahead, up) and how long it falls before the strings are there. */
 /** A hit counts where the strings one sees are this near to it, m: the picture of the shuttle makes up .25 (main.js, aside), the strings themselves reach .13. */
-const ASTRAY = .4, DIVE_ASTRAY = .5;
+const ASTRAY = .1, DIVE_ASTRAY = .12;
 export const SERVE = { fs: { r: .22, f: .9, y: 1.2, fall: .365 } /* met low and well ahead, at the height of the thigh, so that the arm swings long */, bs: { r: -.2, f: .7, y: .95, fall: .09 } /* where the performance has its strings, or the arm is folded up for it */, plain: { r: 0, f: .56, y: 1.1, fall: .1 } };
 export class Match {
   constructor({ players, racket, events, target = 21 }) { // players[0] on z > 0 (the viewer), players[1] on z < 0
