@@ -591,6 +591,32 @@
    "slack": 1,
    "says": "Whoever serves does serve."
   },
+  "walking between rallies: turns (degrees/s)": {
+   "limit": 170,
+   "slack": 15,
+   "says": "Who walks to his place turns no faster than people do."
+  },
+  "walking between rallies: push (m/s2)": {
+   "limit": 4,
+   "slack": 0.4,
+   "says": "He sets off and stops as people who walk, nothing pushes him."
+  },
+  "walking between rallies: speed (m/s)": {
+   "limit": 1.7,
+   "slack": 0.15,
+   "says": "He walks to his place, he is not hurried there."
+  },
+  "standing about: share of it with steps on the spot (%)": {
+   "limit": 3,
+   "slack": 1,
+   "says": "Who has nowhere to go stands; no recorded steps run on under him on the spot."
+  },
+  "into the service stance: the racket hand goes up in (s), the quickest tenth": {
+   "limit": 0.38,
+   "slack": 0.06,
+   "more": true,
+   "says": "He takes up his stance to serve in his own time, the racket is not snatched up."
+  },
   "match, new match, practice go wrong": {
    "limit": 0,
    "slack": 0,

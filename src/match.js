@@ -40,7 +40,7 @@ export class Match {
     const t1 = this.t + dt, b = this.bird;
     if (b.mode === 'hand' && this.far && this.server) { b.p = this.far.held(); this.t = t1; return; } // in the friend's hand: as he has it
     if (b.mode === 'hand') {
-      const g = this.giver, h0 = this.drop?.h || this.hand(g), h = h0.clone().add(this.near(g)); const tp = !this.drop && this.pl[g].tipAt, e = tp ? smooth(.6, 1, this.pl[g].handW) : 1; b.p = tp ? { x: mix(tp.x, h.x, e), y: mix(tp.y, h.y, e), z: mix(tp.z, h.z, e), vx: 0, vy: -1, vz: 0 } : { x: h.x, y: h.y, z: h.z, vx: 0, vy: -1, vz: 0 }; this.pl[g].serveHand = h.clone().addScaledVector(V(0, 1, 0), .06);
+      const g = this.giver, h0 = this.drop?.h || this.hand(g), h = h0.clone().add(this.near(g)); const tp = !this.drop && this.pl[g].tipAt, e = tp ? smooth(.6, 1, this.pl[g].handW) : 1; b.p = tp ? { x: mix(tp.x, h.x, e), y: mix(tp.y, h.y, e), z: mix(tp.z, h.z, e), vx: 0, vy: -1, vz: 0 } : { x: h.x, y: h.y, z: h.z, vx: 0, vy: -1, vz: 0 }; this.pl[g].serveHand = !this.drop && this.pl[g].walk?.action?.kind === 'trip' ? null /* on his way the arm swings, the shuttle is in his pocket */ : h.clone().addScaledVector(V(0, 1, 0), .06);
       if (this.drop && t1 >= this.drop.t) { this.bird = { mode: 'fly', tr: trace({ x: h0.x, y: h0.y, z: h0.z, vx: 0, vy: -.02, vz: 0 }), t0: this.drop.t /* the moment itself, not the frame it lies in: on a forehand service that made up to four centimetres */, p: b.p, served: true }; this.drop = null; this.pl[g].serveHand = null; /* let go: the hand sinks on its own */ }
       this.t = t1; return;
     }

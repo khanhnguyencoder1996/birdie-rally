@@ -25,7 +25,9 @@ const TRUNK = [['Hips', -.17, .08], ['Spine2', .04, .24], ['Chest', .18, .5]];
 /** The thumb laid up along the back of the handle, for the outside face (work/thumb.js finds it). */
 const THUMB_UP = { RightHandThumb1: [.0957, .0363, .3787, .9198], RightHandThumb2: [-.1437, -.1196, -.1144, .9757], RightHandThumb3: [-.1739, -.0637, .0229, .9824] };
 /** How far each finger of a free hand is curled toward the closed one, first joint to last. */
-const REST = { Index: [.3, .3, .3, .25], Middle: [.3, .4, .38, .35], Ring: [.35, .46, .44, .45], Pinky: [.45, .5, .62, .55], Thumb: [.35, .5, .3] };
+const REST = { Index: [.3, .62, .5, .45] /* a pointing finger is not at rest */, Middle: [.3, .4, .38, .35], Ring: [.35, .46, .44, .45], Pinky: [.45, .5, .62, .55], Thumb: [.35, .22, .2] };
+/** Where the thumb of a hanging hand points, in the hand's own frame (along the middle finger's bone, to the little finger, out of the back of the hand): beside the forefinger, a little before it. Left to the bones alone it stood off like a claw. */
+const THUMB_AT = [8.2, .3, -1.9];
 
 export class Life {
   constructor(a, seed = 7) {
@@ -35,8 +37,14 @@ export class Life {
     this.U = { uLid: { value: 0 }, uBreath: { value: 0 }, uBend: { value: new T.Vector2() } };
     // the right hand's fingers: closed as fitted to the handle, and open (the other hand's rest, mirrored)
     this.grip = a.fingers.map((f) => { const b = node(f.b.name.replace('Left', 'Right')), m = f.b.name.match(/Hand([A-Za-z]+)(\d)/); return { b, on: b.quaternion.clone(), off: Q().set(f.a.x, -f.a.y, -f.a.z, f.a.w), f: m[1], k: +m[2], up: THUMB_UP[b.name] && Q().fromArray(THUMB_UP[b.name]) }; }); this.tight = .5; this.back = 0;
-    for (const f of a.fingers) { const m = f.b.name.match(/Hand([A-Za-z]+)(\d)/); f.f = m[1]; f.r = REST[m[1]][+m[2] - 1] ?? .3; } this.curl = 0;
+    for (const f of a.fingers) { const m = f.b.name.match(/Hand([A-Za-z]+)(\d)/); f.f = m[1]; f.r = REST[m[1]][+m[2] - 1] ?? .3; } this.curl = 0; this.thumb(node);
     this.dress(); this.shapes(); this.fixR = this.fix(); this.fixL = this.fix();
+  }
+  /** The free thumb's rest: its root turned so that the tip lies beside the forefinger. */
+  thumb(node) {
+    const T3 = this.a.fingers.filter((f) => f.f === 'Thumb').sort((x, y) => x.b.name < y.b.name ? -1 : 1), p = (n) => node('LeftHand' + n)?.position.clone(), end = p('ThumbEnd') || p('Thumb4'), M = p('Middle1'), I = p('Index1'), P = p('Pinky1'); if (T3.length < 3 || !end || !M || !I || !P) return;
+    const x = M.normalize(), z = I.clone().cross(P).normalize(), y = z.clone().cross(x).normalize(), want = V().addScaledVector(x, THUMB_AT[0]).addScaledVector(y, THUMB_AT[1]).addScaledVector(z, THUMB_AT[2]).normalize(), q = T3.map((f) => f.a.clone().slerp(f.q, f.r)), tip = end.clone(); for (const k of [2, 1]) tip.applyQuaternion(q[k]).add(T3[k].b.position); tip.applyQuaternion(q[0]).normalize();
+    T3[0].n = q[0].premultiply(Q().setFromUnitVectors(tip, want)); T3[1].n = q[1]; T3[2].n = q[2];
   }
   // ---- cloth, hair, lids, shaft: what each vertex takes part in, and the shaders
   dress() {
@@ -76,6 +84,7 @@ export class Life {
   look(to, w, dt, quick = false) {
     const a = this.a, I = a.i, H = I.Head, f = V(0, 0, 1).applyQuaternion(a.W[H]), c = V(0, 0, 1).applyQuaternion(a.W[I.Chest]), cy = Math.atan2(c.x, c.z), cp = Math.asin(clamp(c.y, -1, 1)), y0 = Math.atan2(f.x, f.z), p0 = Math.asin(clamp(f.y, -1, 1)), G = this.g ||= { y: y0, p: p0, vy: 0, vp: 0, ey: y0, ep: p0, w: 0 };
     G.w = ease(G.w, to ? w : 0, 6, dt); const E = V(0, EYE[1], EYE[2]).applyQuaternion(a.W[H]).add(a.X[H]); let ty = y0, tp = p0;
+    if (to && this.roams && !quick) { const r9 = Math.abs(wrap(Math.atan2(to.x - E.x, to.z - E.z) - cy)); this.gave9 = r9 > (this.gave9 ? .95 : 1.2); if (this.gave9) { to = null; G.w = ease(G.w, 0, 3, dt); ty = cy; tp = Math.min(0, p0); } } /* walking about he does not keep his eyes in their corners on what lies behind him: he looks where he goes */
     if (to) { const d = to.clone().sub(E), h = Math.hypot(d.x, d.z); ty = Math.atan2(d.x, d.z); tp = Math.atan2(d.y, h); const flat = smooth(.1, .6, h); ty = G.ey + wrap(ty - G.ey) * flat; /* straight overhead there is no left or right */ }
     // eyes: a leap of up to 500 degrees a second, then on it
     { const dy = wrap(ty - G.ey), dp = tp - G.ep, l = Math.hypot(dy, dp), s = Math.min(l, Math.max(l * (1 - Math.exp(-dt * 42)), 0), 10 * dt * (quick ? 9 : 1)); if (l > 1e-6) { G.ey = wrap(G.ey + dy * s / l); G.ep += dp * s / l; } if (l > .45 && this.blink.t > .6 && this.rnd() < .12) this.blink.t = 0; }
@@ -92,7 +101,7 @@ export class Life {
   face(dt) {
     const a = this.a, G = this.g, B = this.blink, q = a.W[a.i.Head].clone().invert(); if (!G) return; if ((this.jit.at -= dt) < 0) { this.jit = { x: (this.rnd() - .5) * .03, y: (this.rnd() - .5) * .02, at: .25 + .7 * this.rnd() }; }
     const y = G.ey, p = G.ep, d = V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).applyQuaternion(q), look = Math.max(.35, Math.min(1, G.w * 1.6)), yaw = clamp(wrap(Math.atan2(d.x, d.z)) * look + this.jit.x, -.72, .72), up = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)) * look + this.jit.y, -.55, .42), R = Q().setFromEuler(new T.Euler(-up, yaw, 0, 'YXZ')); for (const e of this.eyes) e.b.quaternion.copy(R).multiply(e.q); this.gaze = { yaw, up };
-    B.t += dt; if ((B.at -= dt) < 0) { B.t = 0; B.at = mix(2.2, 5.5, this.rnd()) * (this.busy ? 1.6 : 1); } const shut = B.t < .07 ? smooth(0, .07, B.t) : B.t < .1 ? 1 : 1 - smooth(.1, .26, B.t); this.lid = ease(this.lid, clamp(-up * .8, -.24, .42), 30, dt); this.U.uLid.value = mix(this.lid + .06 * this.effort, 1.04, shut);
+    B.t += dt; if ((B.at -= dt) < 0) { B.t = 0; B.at = mix(2.2, 5.5, this.rnd()) * (this.busy ? 1.6 : 1); } const shut = B.t < .07 ? smooth(0, .07, B.t) : B.t < .1 ? 1 : 1 - smooth(.1, .26, B.t); this.lid = ease(this.lid, clamp(-up * .8, -.24, .42), 30, dt); this.calm = ease(this.calm ?? 1, this.busy ? 0 : 1, 1.5, dt); this.U.uLid.value = mix(this.lid + .06 * this.effort + mix(.05, .17, this.calm) /* the lids of somebody who breathes easily hang a little; nobody stares wide-eyed at nothing */, 1.04, shut);
     if (this.jaw) this.jaw.b.quaternion.copy(Q().setFromAxisAngle(LEFT, .012 + .1 * smooth(.25, .8, this.effort) * (.7 + .5 * this.air))).multiply(this.jaw.q);
   }
   // ---- breath, and the small movements that keep a standing body up
@@ -108,10 +117,19 @@ export class Life {
     this.tight = ease(this.tight, tight, tight > this.tight ? 26 : 5, dt); this.back = ease(this.back, back, 9, dt); const t = this.t, L = 1 - this.tight, u = smooth(0, 1, this.back), play = Math.max(0, Math.sin(t * .8) * Math.sin(t * 2.3 + 1)); // now and then the fingers settle again
     for (const f of this.grip) { const o = { Index: .1, Middle: .07, Ring: .1, Pinky: .16, Thumb: .05 }[f.f] * L * (1 + .8 * play * (f.f === 'Index' || f.f === 'Pinky' ? 1 : .3)); f.b.quaternion.copy(f.on).slerp(f.off, f.k === 1 ? o * .4 : o); if (this.tight > .6 && f.f !== 'Thumb' && f.k > 1) f.b.quaternion.slerp(f.off, -.05 * (this.tight - .6)); if (f.up && u > 0) f.b.quaternion.slerp(f.up, u); }
   }
+  /** The free hand shut to a fist: every finger is rolled down about the line of the knuckles, joint by joint, to the palm; the thumb lies over them as it lies round the handle. */
+  fist() {
+    const F = this.a.fingers, of = (n, k) => F.find((f) => f.f === n && +f.b.name.slice(-1) === k), at = (n) => of(n, 1).b.position, h = at('Pinky').clone().sub(at('Index')), o = at('Middle').clone().normalize(), kid = (f) => f.b.children.find((c) => /Hand/.test(c.name))?.position; h.addScaledVector(o, -h.dot(o)).normalize(); const p = h.clone().cross(o); /* across the knuckles, out along the hand, out of the palm */
+    const frame = (d, x) => { const e = x.clone().addScaledVector(d, -x.dot(d)).normalize(); return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(d, e, d.clone().cross(e))); };
+    for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) { const R = [Q()], dir = []; for (let k = 1; k < 5; k++) { const f = of(n, k); if (!f) break; R[k] = R[k - 1].clone().multiply(f.a); dir[k] = kid(f) ? kid(f).clone().applyQuaternion(R[k]).normalize() : dir[k - 1].clone(); } const x = dir[2].clone().cross(dir[3]).normalize(); if (x.dot(h) < 0) x.negate(); of(n, 1).shut = of(n, 1).a.clone(); let up = R[1]; /* the first bone lies in the palm and stays */
+      for (let k = 2; k < 5 && of(n, k); k++) { const g = [1.38, 3.05, 4.05][k - 2], D = o.clone().multiplyScalar(Math.cos(g)).addScaledVector(p, Math.sin(g)), w = frame(D, h).multiply(frame(dir[k], x).invert()).multiply(R[k]); of(n, k).shut = up.clone().invert().multiply(w); up = w; } }
+    { const [a, b, c] = [1, 2, 3].map((k) => of('Thumb', k)), w = a.q.clone().multiply(b.q), t = w.clone().multiply(c.q); a.shut = a.q.clone(); b.shut = b.q.clone(); c.shut = c.q.clone(); const e = c.b.children.find((k) => /Hand|End/.test(k.name)); if (e) c.shut = w.clone().invert().multiply(Q().setFromUnitVectors(e.position.clone().applyQuaternion(t).normalize(), h.clone().addScaledVector(o, -.12).addScaledVector(p, -.1).normalize())).multiply(t); }
+    for (const f of F) f.shut ||= f.q.clone();
+  }
   /** The free hand: hanging fingers, more closed when he runs, more open as it reaches. pinch 0..1: closed on the feathers. */
   free(pinch, dt) {
-    const a = this.a, v = this.hv ||= { p: a.X[a.i.LeftHand].clone(), s: 0 }, p = a.X[a.i.LeftHand], sp = dt > 0 ? Math.min(6, p.distanceTo(v.p) / dt) : 0; v.p.copy(p); v.s = ease(v.s, sp, 6, dt); const lift = smooth(-.1, .35, p.y - a.X[a.i.LeftArm].y); this.curl = ease(this.curl, clamp(.12 * v.s / 3 - .5 * lift, -.45, .35), 7, dt);
-    const t = this.t; for (const f of a.fingers) { const r = clamp(f.r * (1 + this.curl * (f.f === 'Thumb' ? .4 : 1)) * (f.f === 'Index' ? 1 - .5 * lift : 1) + .02 * Math.sin(t * 1.1 + f.r * 20), 0, 1); f.b.quaternion.copy(f.a).slerp(f.q, mix(r, f.k, pinch)); }
+    const a = this.a, v = this.hv ||= { p: a.X[a.i.LeftHand].clone(), s: 0 }, p = a.X[a.i.LeftHand], sp = dt > 0 ? Math.min(6, p.distanceTo(v.p) / dt) : 0; v.p.copy(p); v.s = ease(v.s, sp, 6, dt); const lift = smooth(-.1, .35, p.y - a.X[a.i.LeftArm].y); this.curl = ease(this.curl, clamp(.12 * v.s / 3 - .5 * lift + (this.roams ? 0 : .3) /* in play it is loosely closed, not held out flat */, -.45, .6), 7, dt);
+    const t = this.t, c9 = this.clench || 0; for (const f of a.fingers) { const r = clamp(f.r * (1 + this.curl * (f.f === 'Thumb' ? .4 : 1)) * (f.f === 'Index' ? 1 - .5 * lift : 1) + .02 * Math.sin(t * 1.1 + f.r * 20), 0, 1); if (f.n) { f.b.quaternion.copy(f.n).slerp(f.q, clamp(.12 * this.curl + .015 * Math.sin(t * .9), 0, .2)); if (lift > 0) f.b.quaternion.slerp(f.a, .35 * lift); if (pinch > 0) f.b.quaternion.slerp(f.a.clone().slerp(f.q, f.k), pinch); } else f.b.quaternion.copy(f.a).slerp(f.q, mix(r, f.k, pinch)); if (c9 > .01) { if (!f.shut) this.fist(); f.b.quaternion.slerp(f.shut, c9); } }
   }
   // ---- after the pose: cloth, hair and shaft
   after(dt) {

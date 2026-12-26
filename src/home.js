@@ -19,7 +19,7 @@ export class Home {
   get there() { return !this.S.playing && !this.menu.hidden; }
   /** The two of them, waiting beside the court. */
   wait() { for (const [i, p] of this.men.entries()) { const tall = innerWidth / innerHeight < .8 /* a phone held upright does not see far to the sides */, [x, z] = [[3.95, 2.5], [-3.95, -1.9], tall ? [3.62, 1.1] : [4.35, 4.5], tall ? [-3.75, -3.7] : [-4.2, -3.6]][i]; p.walk.pos.set(x, 0, z); p.walk.wasAt = null; p.walk.action = null; p.walk.rate = 1; p.walk.clock = 0; p.serveAs = null; Object.assign(p.walk.sim, { x, z, vx: 0, vz: 0, ax: 0, az: 0 }); } for (let i = 0; i < 50; i++) this.idle(1 / 60); /* they stand there already when one first sees them */ }
-  idle(dt) { for (const p of this.men) { Object.assign(p.input, { mx: 0, mz: 0, to: null }); p.serveHand = p.serveAs = null; p.update(dt); } }
+  idle(dt) { for (const [i, p] of this.men.entries()) { this.rests?.(i); Object.assign(p.input, { mx: 0, mz: 0, to: null, easy: true /* nobody stands beside the court in his playing stance */, look: null, due: null }); p.walk.receive = false; p.serveHand = p.serveAs = null; p.update(dt); } }
   /** Back to it, from the end of a match or out of the middle of one. */
   enter() { if (this.off) return; this.k = 0; this.wait(); }
   frame(dt, moved) {
